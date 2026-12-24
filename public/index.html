@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Luz del Rey</title>
 <meta name="claude:search" content="Luz del Rey es un juego retro pixelado de plataformas cooperativo para dos personas, en línea o en un mismo celular. Una pareja recorre cinco reinos, rescata a sus ocho gatos y dos perras, usa sus poderes, comparte frutos, vence jefes y personaliza su propio reino.">
 <meta name="description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
@@ -76,7 +76,7 @@ main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;paddin
 #pad .p .pow canvas{width:34px;height:28px;margin-top:-3px}
 #voz button{height:34px;font-size:7px;background:#3a2f70;box-shadow:inset 2px 2px 0 #6a5cb0,inset -2px -2px 0 #241b4c}
 </style>
-<div id="bar"><button id="bHome" aria-label="Volver al reino">⌂</button><div id="msg" aria-live="polite"></div><button id="fus">✦ ¡Fusión! ✦</button><button id="bSnd" aria-label="Sonido">♪</button><button id="bFull" aria-label="Pantalla completa">⛶</button></div>
+<div id="bar"><button id="bHome" aria-label="Volver al reino">⌂</button><div id="msg" aria-live="polite"></div><button id="fus">✦ ¡Fusión! ✦</button><button id="bSnd" aria-label="Sonido">♪</button><button id="bRot" aria-label="Cambiar entre vertical y horizontal">⟳</button><button id="bFull" aria-label="Pantalla completa">⛶</button></div>
 <div id="pad">
 <div class="p" data-p="0"><b>Juan Luis</b><button class="mv" data-k="0l" aria-label="Juan Luis izquierda">◀</button><button class="mv" data-k="0j" aria-label="Juan Luis saltar">▲</button><button class="mv" data-k="0r" aria-label="Juan Luis derecha">▶</button><button class="dar" data-k="0d" data-t="S">Dar fruto</button><button class="pow" data-k="0p" data-t="Q"></button></div>
 <div class="p" data-p="1"><b>Janira</b><button class="mv" data-k="1l" aria-label="Janira izquierda">◀</button><button class="mv" data-k="1j" aria-label="Janira saltar">▲</button><button class="mv" data-k="1r" aria-label="Janira derecha">▶</button><button class="dar" data-k="1d" data-t="↓">Dar fruto</button><button class="pow" data-k="1p" data-t="-"></button></div>
@@ -121,7 +121,40 @@ main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;paddin
 #box .salta{margin-top:auto;min-height:40px;padding:6px 18px;background:#2a1d5c;box-shadow:none;border-color:#6a5cb0;font-size:8px}
 #box .oir{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514;min-height:54px;font-size:10px}
 #box .off{filter:brightness(0) opacity(.5)}
-#bFull{display:none}
+#bFull,#bRot{display:none}
+@media (pointer:coarse){#bRot{display:block}#bar{grid-template-columns:40px 1fr 38px 38px}}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
+main{max-width:none}
+canvas#c{position:absolute;inset:0;height:100%}
+#bar{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100vw - 430px);min-width:230px;min-height:36px;border:3px solid #ffd76a;background:rgba(29,21,71,.9);z-index:2;grid-template-columns:32px 1fr 30px 30px}
+#msg{font-size:7px;padding:3px 0;line-height:1.5}#fus{font-size:9px;margin:2px}
+#pad,main.online #pad{position:absolute;inset:auto max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-end;padding:0;pointer-events:none}
+main.menu #pad,main.menu #bar{display:none}
+.p{width:192px;pointer-events:auto;gap:5px}.p button{height:46px;opacity:.86}
+.p b{text-shadow:2px 2px 0 #0d0a24}
+main.online .p{position:absolute;inset:0 0 0 0;width:auto;height:0;display:none;pointer-events:none}
+main.online .p>*{pointer-events:auto}
+main.online #pad{height:142px}
+main.online.j0 .p[data-p="0"],main.online.j1 .p[data-p="1"]{display:block;height:142px}
+main.online #pad .p>*{position:absolute;bottom:0}
+main.online .p [data-k$=l]{left:0;width:84px;height:84px}
+main.online .p [data-k$=r]{left:92px;width:84px;height:84px}
+main.online .p [data-k$=j]{right:0;width:88px;height:88px}
+main.online #pad .p .dar{right:96px;width:84px;height:40px}
+main.online #pad .p .pow{right:0;bottom:96px;width:106px;height:46px}
+main.online #pad .p b{left:0;bottom:92px;font-size:7px;padding:4px 0}
+main.online #voz{position:absolute;left:50%;transform:translateX(-50%);bottom:48px;width:calc(100vw - 430px);min-width:230px;padding:0;pointer-events:auto;opacity:.86}
+#voz button{height:26px;font-size:6px;padding:0}
+#box{padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
+#box h1{font-size:18px}
+#box .col{max-width:560px}
+#box.home .col{max-width:660px;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#box.home .col>.go{font-size:9px;min-height:44px}#box.home .col>.par{font-size:8px}
+#box.home .col>.go:first-child:nth-last-child(2){grid-column:1/-1}
+#box.home .two{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#box.home .two>*{grid-column:auto!important;min-height:36px;font-size:7px}
+#box .toca{margin-bottom:4vh}
+#box.intro{align-items:flex-start}#box .verso{max-width:36vw;text-align:left;font-size:9px;line-height:2}#box .salta{align-self:flex-end;min-height:34px}
+}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
 main{max-width:none}
 canvas#c{position:absolute;inset:0;height:100%}

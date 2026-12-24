@@ -221,7 +221,8 @@ const R = (x, y, w, h, c) => { x2.fillStyle = c; x2.fillRect(Math.round(x), Math
 const spr = (s, x, y, flip) => { x = Math.round(x); y = Math.round(y); if (flip) { x2.save(); x2.translate(x + s.width, y); x2.scale(-1, 1); x2.drawImage(s, 0, 0); x2.restore(); } else x2.drawImage(s, x, y); };
 const glowTex = (c, r) => once('gl' + c + r, () => { const k = canvas(r * 2, r * 2), x = k.getContext('2d'), h = hex(c); for (let j = 0; j < r * 2; j++) for (let i = 0; i < r * 2; i++) { const d = Math.hypot(i - r, j - r) / r, v = Math.max(0, 1 - d) ** 1.6, q = Math.floor(v * 6 + BAY[(j & 3) * 4 + (i & 3)]) / 6; if (q > 0) { x.fillStyle = `rgba(${h},${q * .75})`; x.fillRect(i, j, 1, 1); } } return k; });
 const glow = (x, y, r, c, a = 1) => { x2.save(); x2.globalAlpha = a; x2.globalCompositeOperation = 'lighter'; x2.drawImage(glowTex(c, r), Math.round(x - r), Math.round(y - r)); x2.restore(); };
-function sizeNow() { const r = devicePixelRatio || 1, W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } K = Math.max(1, Math.min(Math.round(W / 325), Math.floor(H / 330) || 1)); vw = Math.ceil(W / K); vh = Math.ceil(H / K); if (lo.width !== vw || lo.height !== vh) { lo.width = vw; lo.height = vh; } }
+const LAND = matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:600px)'); let camY = 0;
+function sizeNow() { const r = devicePixelRatio || 1, W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } K = Math.max(1, Math.min(Math.round(W / 325), LAND.matches ? Math.round(H / 285) : Math.floor(H / 330) || 1)); vw = Math.ceil(W / K); vh = Math.ceil(H / K); if (lo.width !== vw || lo.height !== vh) { lo.width = vw; lo.height = vh; } }
 const layers = i => once('bg' + i, () => THEMES[i].bg());
 function backdrop(ti, cx, base) {
   const th = THEMES[ti], s = skyTex(th.sky, Math.max(200, base - 40)); R(0, 0, vw, vh, th.sky[th.sky.length - 1]); for (let x = 0; x < vw; x += 64) x2.drawImage(s, x, 0);
@@ -248,7 +249,7 @@ function drawHero(p) {
   if (G.shield > 0) { glow(p.x, p.y - 22, 34, '#c792ff', .5 + Math.sin(T * 8) * .15); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + T * 2; R(p.x + Math.cos(a) * 27, p.y - 22 + Math.sin(a) * 29, 2, 2, '#f0dcff'); } }
 }
 function drawWorld() {
-  const L = G.L, P = G.P, th = THEMES[G.lv], pal = th.g, b = G.boss, oy = Math.max(vh - (GY + 74), (vh - (GY + 74)));
+  const L = G.L, P = G.P, th = THEMES[G.lv], pal = th.g, b = G.boss, oy0 = vh - (GY + (LAND.matches ? 58 : 74)), alto = yo() >= 0 ? P[yo()].y : Math.min(P[0].y, P[1].y); camY += (Math.max(0, (LAND.matches ? 112 : 96) - (alto + oy0)) - camY) * .1; const oy = oy0 + Math.round(camY);
   let want = Math.max(0, Math.min(L.end - vw, (yo() >= 0 ? P[yo()].x + P[yo()].face * 26 : (P[0].x + P[1].x) / 2 + 14) - vw / 2)); if (b.on && !b.dead) want = (L.boss.x0 + L.boss.x1) / 2 - vw / 2 + Math.max(-45, Math.min(45, yo() >= 0 ? P[yo()].x - (L.boss.x0 + L.boss.x1) / 2 : (P[0].x + P[1].x - L.boss.x0 - L.boss.x1) / 2)); cam += (want - cam) * (yo() >= 0 ? .09 : .13);
   const sh = shake > 0 ? Math.round(Math.sin(T * 70) * shake * 9) : 0, cx = Math.round(cam) + sh; backdrop(G.lv, cx, oy + GY);
   x2.save(); x2.translate(-cx, oy); const vis = (x, m = 90) => x > cx - m && x < cx + vw + m;
@@ -343,12 +344,21 @@ function homeScreen() {
   const c = el('div', '', 'col'); if (ONLINE && !NET.on) btn('JUGAR A DISTANCIA', roomScreen, 'go', c); if (NET.on) btn('JUGAR', () => NET.peer ? mapScreen() : roomScreen(), 'go', c); else { btn('JUGAR SOLO', soloScreen, 'go solo', c); btn(PC.matches ? 'De a dos en este equipo' : 'De a dos en este teléfono', () => { SOLO.on = false; mapScreen(); }, 'par', c); }
   const t = el('div', '', 'two', c); if (NET.on) btn('Sala ' + NET.code, roomScreen, '', t); btn('Mi reino', custom, '', t); btn('Los diez', album, '', t); btn('Cómo jugar', help, '', t);
   const s = btn(SND.on ? 'Música: sí' : 'Música: no', () => { toggleSound(); s.textContent = SND.on ? 'Música: sí' : 'Música: no'; }, '', t);
+  if (TOUCH.matches) btn(LAND.matches ? 'Ver en vertical' : 'Ver en horizontal', rotate, '', t).id = 'girar';
   if (t.children.length % 2) t.lastChild.style.gridColumn = '1/-1';
 }
 function soloScreen() { show(); el('h2', 'Jugar solo'); const c = el('div', '', 'col'); el('p', '¿A quién mueves tú? El juego mueve a tu pareja: te sigue, coopera y te rescata.', '', c); const w = el('div', '', 'two', c); NAMES.forEach((n, i) => { const b = btn('', () => { SOLO.on = true; SOLO.me = i; mapScreen(); }, 'who', w); b.append(portrait(i)); el('div', n, '', b); }); el('p', '¡Ven! lo llama a tu lado, ¡Espera! lo deja quieto y ¡Salta! lo hace saltar.', '', c); btn('Volver', homeScreen, '', c); }
 /* ---------- computador ---------- */
 const PC = matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)');
 function fullScreen(solo) { const d = document; try { if (d.fullscreenElement) { if (!solo) d.exitFullscreen(); } else d.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {}); } catch (e) {} }
+// Horizontal en el teléfono: basta girarlo; el botón lo fuerza donde el navegador lo permite.
+const TOUCH = matchMedia('(pointer:coarse)');
+async function rotate() {
+  const d = document, giro = () => { const t = 'Gira tu teléfono para verlo en horizontal.'; if (mode === 'play') say(t); else { const b = $('girar'); if (b) b.textContent = 'Gira tu teléfono'; } };
+  if (LAND.matches) { try { window.screen.orientation?.unlock?.(); } catch (e) {} if (d.fullscreenElement) await d.exitFullscreen().catch(() => {}); return; }
+  try { if (!d.fullscreenElement) await d.documentElement.requestFullscreen({ navigationUI: 'hide' }); await window.screen.orientation.lock('landscape'); } catch (e) { giro(); }
+}
+LAND.addEventListener?.('change', () => { if (mode === 'home' && box.className === 'home' && $('girar')) homeScreen(); });
 let screen = '';
 function roomChanged() { if (mode === 'home' && box.className === 'home') homeScreen(); else if (screen === 'sala') roomScreen(); if (mode === 'home') homeInit(); }
 const link = () => location.origin + '/s/' + NET.code;
@@ -399,7 +409,7 @@ function intro(next) {
   narrate(i => { if (scene) scene.i = i; t.classList.remove('ve'); void t.offsetWidth; t.textContent = i < 0 ? '' : VOZ.txt[i]; t.classList.add('ve'); }, end);
 }
 function drawIntro() {
-  const S = scene, base = vh - 96, oy = base - GY, li = Math.min(1, S.t / 7), fin = S.i >= 8 ? 1 : 0, c = vw / 2, ly = base - Math.min(250, vh * .42); S.g = (S.g || 0) + (fin - (S.g || 0)) * .02;
+  const S = scene, base = vh - 96, oy = base - GY, li = Math.min(1, S.t / 7), fin = S.i >= 8 ? 1 : 0, c = vw / 2, ly = base - Math.min(250, vh * (LAND.matches ? .5 : .42)); S.g = (S.g || 0) + (fin - (S.g || 0)) * .02;
   backdrop(4, T * 2, base); x2.globalAlpha = .62 * (1 - li * .55); R(0, 0, vw, vh, '#050312'); x2.globalAlpha = 1;
   // rayos y resplandor de lo alto
   x2.save(); x2.globalCompositeOperation = 'lighter'; for (let k = 0; k < 9; k++) { const a = Math.PI / 2 + (k - 4) * .2 + Math.sin(T * .25 + k) * .05, w = 9 + k % 3 * 6; x2.globalAlpha = (.05 + .035 * Math.sin(T * .8 + k * 2)) * li; x2.fillStyle = '#ffdf8a'; for (let q = 40; q < 420; q += 5) x2.fillRect(Math.round(c + Math.cos(a) * q - w * q / 260), Math.round(ly + Math.sin(a) * q), Math.max(2, Math.round(w * q / 130)), 5); } x2.restore();
@@ -423,7 +433,7 @@ for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => set
 const MAP = { KeyA: '0l', KeyD: '0r', KeyW: '0j', KeyS: '0d', KeyQ: '0p', ArrowLeft: '1l', ArrowRight: '1r', ArrowUp: '1j', ArrowDown: '1d', Minus: '1p', Slash: '1p' };
 addEventListener('keydown', e => { if (mode !== 'play') return; audio(); const k = MAP[e.code]; if (k) { e.preventDefault(); press(yo() >= 0 ? yo() + k[1] : k, true); } if (e.repeat) return; if (e.code === 'KeyE') swapPet(Math.max(0, yo())); if (e.code === 'Period') swapPet(yo() >= 0 ? yo() : 1); if (e.code === 'KeyF') fullScreen(); if (e.code === 'Space') { e.preventDefault(); fuse(); } });
 addEventListener('keyup', e => { const k = MAP[e.code]; if (k) press(yo() >= 0 ? yo() + k[1] : k, false); }); addEventListener('blur', () => { for (const k in keys) press(k, false); });
-$('fus').onclick = fuse; $('bFull').onclick = () => fullScreen(); $('bHome').onclick = () => { audio(); homeScreen(); }; const sn = () => { $('bSnd').style.opacity = SND.on ? 1 : .4; }; $('bSnd').onclick = () => { audio(); toggleSound(); sn(); }; sn();
+$('fus').onclick = fuse; $('bFull').onclick = () => fullScreen(); $('bRot').onclick = rotate; $('bHome').onclick = () => { audio(); homeScreen(); }; const sn = () => { $('bSnd').style.opacity = SND.on ? 1 : .4; }; $('bSnd').onclick = () => { audio(); toggleSound(); sn(); }; sn();
 
 document.querySelectorAll('#voz button').forEach((b, n) => { b.onclick = () => { if (mode !== 'play') return; if (NET.on) { cheer(NET.me, n); ev('saludo', n); } else if (SOLO.on) { cheer(SOLO.me, n); const o = 1 - SOLO.me; if (n === 0) { SOLO.stay = 0; SOLO.call = 1; } if (n === 1) SOLO.stay = 1; if (n === 2) { press(o + 'j', true); SOLO.hop = .38; } if (n === 3) setTimeout(() => cheer(o, 3), 500); } }; });
 const arranca = () => { homeScreen(); const m = location.pathname.match(/^\/s\/([A-HJ-NP-Z2-9]{6})$/), s = store.get('ldr-sala'); if (ONLINE && m && m[1] !== s) roomScreen(m[1]); else if (ONLINE && s) connect(s, +(store.get('ldr-who') ?? 0)); pullV(); };

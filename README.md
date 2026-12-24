@@ -33,6 +33,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 |---|---|
 | 📱 **Cada uno en su teléfono** | Uno crea la sala y manda el enlace por WhatsApp. También se puede jugar de a dos en un mismo equipo. |
 | 🧍 **Modo individual** | Mueves a uno y el juego mueve a tu pareja: te sigue, hace de escalera, pisa las placas, pelea y te rescata. |
+| 🔄 **Vertical u horizontal** | En el teléfono, al girarlo o con el botón ⟳. |
 | 🖥️ **Computador** | Vista a pantalla completa, con teclado. |
 | 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
