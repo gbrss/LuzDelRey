@@ -525,15 +525,15 @@ document.querySelectorAll('#voz button').forEach((b, n) => { b.onclick = () => {
 const arranca = () => { homeScreen(); const m = location.pathname.match(/^\/s\/([A-HJ-NP-Z2-9]{6})$/), s = store.get('ldr-sala'); if (ONLINE && m && m[1] !== s) roomScreen(m[1]); else if (ONLINE && s) connect(s, +(store.get('ldr-who') ?? 0)); pullV(); };
 /* ---------- portada ---------- */
 // El navegador no deja sonar nada hasta el primer toque: ese toque despierta la escena y su melodía, y recién ahí aparece «Comenzar».
-let PORTA = null;
+let PORTA = null; const conLogo = () => !!document.querySelector('#carga:not(.fuera)');
 function portada() {
   mainEl.className = 'menu'; homeInit(); show('home'); PORTA = { on: 0, t: 0 }; music(PORTADA); pista(PORTADA).catch(() => {}); const a = el('div', '', 'porta'); el('div', 'UNA AVENTURA PARA DOS', 'logo', a); el('h1', 'Luz del Rey', '', a); const b = el('div', '', 'pie'), t = el('button', PC.matches ? 'HAZ CLIC EN LA PANTALLA' : 'TOCA LA PANTALLA', 'toca', b); t.type = 'button';
   const fin = () => { removeEventListener('keydown', toque); removeEventListener('click', toque); }, vive = () => {
     if (!PORTA || PORTA.on) return; PORTA.on = 1; PORTA.t = 0; box.classList.add('viva'); b.innerHTML = ''; const c = btn('COMENZAR', () => { fin(); PORTA = null; arranca(); }, 'go entra', b); setTimeout(() => c.isConnected && PC.matches && c.focus(), 1400);
-  }, toque = e => { if (!PORTA) return fin(); if (PORTA.on || e.type === 'keydown' && ['Tab', 'Shift'].includes(e.key)) return; audio(); e.preventDefault?.(); vive(); setTimeout(() => sfx('portada'), 120); };
+  }, toque = e => { if (!PORTA) return fin(); if (conLogo()) return audio(); if (PORTA.on || e.type === 'keydown' && ['Tab', 'Shift'].includes(e.key)) return; audio(); e.preventDefault?.(); vive(); setTimeout(() => sfx('portada'), 120); };
   addEventListener('click', toque); addEventListener('keydown', toque);
   // si el teléfono ya permite sonido (por ejemplo, instalado como app), parte sola
-  try { audio(); setTimeout(() => { if (SND.ctx?.state === 'running') vive(); }, 700); } catch (e) {}
+  try { audio(); const sola = () => { if (conLogo()) setTimeout(sola, 100); else if (SND.ctx?.state === 'running') vive(); }; setTimeout(sola, 700); } catch (e) {}
 }
 /** Luz, León y Paloma de la portada, detrás de la pareja */
 function drawPortada(oy) {
@@ -560,7 +560,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pageshow', e => { if (e.persisted) rehace(); }); for (const c of [cv, lo]) c.addEventListener('contextrestored', rehace);
 setInterval(() => { if (!document.hidden && vacios()) rehace(); }, 1000);
-requestAnimationFrame(() => requestAnimationFrame(() => { const c = $('carga'); if (c) setTimeout(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 500); }, Math.max(0, 1300 - performance.now())); })); // ya hay algo dibujado; el logo alcanza a verse
+requestAnimationFrame(() => requestAnimationFrame(() => { const c = $('carga'); if (c) setTimeout(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 1000); }, Math.max(0, 3000 - (c.firstElementChild.getAnimations?.()[0]?.currentTime ?? performance.now()))); })); // ya hay algo dibujado; el logo alcanza a verse
 let last = performance.now(), acc = 0;
 function loop(t) { acc += Math.min(.1, (t - last) / 1000); last = t; let n = 0; while (acc > 1 / 60 && n++ < 6) { step(1 / 60); acc -= 1 / 60; } if (n > 6) acc = 0; draw(); if (!window.NOLOOP) requestAnimationFrame(loop); }
 requestAnimationFrame(loop);

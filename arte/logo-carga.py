@@ -1,7 +1,7 @@
 # Logo de Kadmiel en pixel art para la pantalla de carga. Uso: python3 arte/logo-carga.py salida.png
 import sys, math, random
 from PIL import Image, ImageDraw, ImageFont
-W, H, N = 168, 56, 8
+W, H, N = 168, 56, 36  # 3 segundos a 12 cuadros; los 4 últimos se repiten si la carga tarda
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerifCondensed-BoldItalic.ttf', 25)
 hx = lambda s: tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (255,)
 ORO = [hx(c) for c in ('fff0a0', 'f2c84b', 'c8922a', '7d5216')]
@@ -13,7 +13,20 @@ x = 40
 for c, dx in zip('KADMIEL', (18, 18, 20, 25, 12, 17, 0)):
     b = d.textbbox((0, 0), c, font=F); d.text((x - b[0], 23 - b[1]), c, font=F, fill=1); x += dx
 bb = m.getbbox(); L = m.load(); print('letras', bb)
+luz = lambda c, k: tuple(min(255, round(v + (255 - v) * k)) for v in c[:3]) + (255,)
+APAGA = [hx(c) for c in ('5a2018', '521a18', '4a1518', '421218', '3a0f16', '320c14')]
+def estrella(put, x, y, r):
+    for k in range(-r, r + 1):
+        a = abs(k); c = hx('ffffff') if a < r * .5 else hx('ffe99a') if a < r * .8 else hx('ff9f43')
+        put(x + k, y, c); put(x, y + k, c)
+    for k in range(-(r // 3), r // 3 + 1): put(x + k, y + k, hx('fff6c0')); put(x + k, y - k, hx('fff6c0'))
+    if r > 6:
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1): put(x + a, y + b, hx('ffffff'))
 def cuadro(n):
+    frente = 32 + n * 8.5            # hasta dónde se han encendido arcoíris y letras
+    onda = 24 + (n - 17) * 17        # segunda pasada: un brillo cruza los dos a la vez
+    fogonazo = {27: .25, 28: .55, 29: .35, 30: .15}.get(n, 0)
     im = Image.new('RGBA', (W, H)); p = im.load(); rnd = random.Random(7)
     def put(x, y, c):
         if 0 <= x < W and 0 <= y < H: p[x, y] = c
@@ -21,27 +34,29 @@ def cuadro(n):
     cx, cy = (bb[0] + bb[2]) / 2, 42
     for y in range(H):
         for x in range(W):
-            if y > cy or y >= bb[1] - 1: continue
+            if y > cy or y >= bb[1] - 1 or x > frente: continue
             k = math.hypot((x - cx) / 62, (y - cy) / 39.6)
             i = int((1 - k) * 40 / 1.35)
             if k <= 1 and i < 6:
                 f = (bb[1] + 3 - y) / 7
-                if f >= 1 or ((x * 2 + y * 3) % 5) / 5 < f - .1: put(x, y, ARC[i])
+                if f >= 1 or ((x * 2 + y * 3) % 5) / 5 < f - .1: put(x, y, luz(ARC[i], max(.75 if frente - x < 5 else .35 if frente - x < 12 else 0, .6 if 0 <= onda - x < 7 else .3 if -4 <= onda - x < 13 else 0, fogonazo * .7)))
     # letras con borde oscuro, luz arriba y un destello que las recorre
     y0, y1 = bb[1], bb[3]
     for y in range(H):
         for x in range(W):
             if L[x, y]: continue
             if any(0 <= x+a < W and 0 <= y+b < H and L[x+a, y+b] for a in (-1, 0, 1) for b in (-2, -1, 0, 1)): put(x, y, hx('3a0a14') if y > y0 else hx('1c0610'))
-    g = 20 + n * 25
     for y in range(y0, y1):
         for x in range(W):
             if not L[x, y]: continue
             c = LET[min(5, (y - y0) * 6 // (y1 - y0))]
             if not L[x, y-1]: c = hx('ffe99a')
             elif y + 1 < H and not L[x, y+1]: c = hx('a5260f')
-            q = x + (y - y0) // 2 - g
-            if q in (0, 1, 2, 5): c = hx('fffbe0')
+            q = x + (y - y0) // 2
+            if q > frente: c = APAGA[min(5, (y - y0) * 6 // (y1 - y0))]
+            elif frente - q < 5 or 0 <= onda - q < 4 or onda - q == 6: c = hx('fffbe0')
+            elif frente - q < 10: c = luz(c, .4)
+            c = luz(c, fogonazo)
             put(x, y, c)
     # candelabro de nueve luces
     c0 = 18
@@ -65,7 +80,12 @@ def cuadro(n):
         put(fx + (1 if s < 2 else -1), t, hx('ff8a1e')); put(fx + (1 if s < 2 else -1), t - 1, hx('ff8a1e'))
         if s in (1, 3): put(fx, t - 3, hx('ff6a14'))
         if not i: put(fx - 1, t, hx('ffb52e')); put(fx + 1, t, hx('ffb52e')); put(fx, t - 3, hx('ffb52e'))
+    r = {25: 2, 26: 5, 27: 8, 28: 11, 29: 8, 30: 4, 31: 2}.get(n)
+    if r: estrella(put, bb[2] - 11, y0 + 1, r)
+    for f, x, y in ((26, 44, 24), (27, 104, 6), (28, 72, 38), (29, 126, 39)):
+        r = {0: 2, 1: 4, 2: 2}.get(n - f)
+        if r: estrella(put, x, y, r)
     return im
 hoja = Image.new('RGBA', (W, H * N))
 for n in range(N): hoja.paste(cuadro(n), (0, n * H))
-hoja.quantize(64, method=2).save(sys.argv[1])
+hoja.quantize(128, method=2).save(sys.argv[1])
