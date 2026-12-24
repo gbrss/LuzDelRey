@@ -15,5 +15,8 @@ const U = process.env.URL || 'http://127.0.0.1:8787'; let bad = 0; const ok = (n
   await A.close(); await B.waitForFunction(() => !NET.peer); ok('el otro queda de anfitrión', await B.evaluate(() => NET.host));
   await B.evaluate(() => { V.stars[0] = 3; V.name = 'Reino de prueba'; save(); }); await B.waitForTimeout(300); await B.close();
   await C.evaluate(() => localStorage.clear()); await C.goto(U + '/s/' + code); await C.click('text=ENTRAR'); await C.waitForTimeout(700); ok('el reino queda guardado en la sala', await C.evaluate(() => V.stars[0] === 3 && V.name === 'Reino de prueba')); await C.evaluate(() => homeScreen()); await C.waitForTimeout(300); await C.screenshot({ path: '/tmp/casa.png' });
+  // un teléfono con menos avance no borra lo guardado
+  await C.evaluate(() => { raw({ k: 'reino', V: { ...V, stars: [1, 2, 0, 0, 0], pets: [4, 99, 'x'] } }); }); await C.waitForTimeout(400); await C.evaluate(() => localStorage.clear()); await C.goto(U + '/s/' + code); await C.click('text=ENTRAR'); await C.waitForTimeout(700);
+  ok('el avance solo suma', await C.evaluate(() => V.stars.join() === '3,2,0,0,0' && V.pets.join() === '4'));
   await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FALLA', e.message); process.exit(1); });

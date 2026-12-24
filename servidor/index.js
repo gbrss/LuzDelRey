@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
+import { guardar, leer, limpiar, unir } from './progreso.js';
 
 const CODIGO = /^[A-HJ-NP-Z2-9]{6}$/;
-const DIAS = 180 * 864e5;
 
 export default {
   async fetch(req, env) {
@@ -28,7 +28,7 @@ export default {
   }
 };
 
-/** Una sala = dos jugadores. Reenvía mensajes entre ellos y guarda el reino compartido. */
+/** Una sala = dos jugadores. Reenvía mensajes entre ellos y guarda en D1 el reino compartido. */
 export class Sala extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -36,32 +36,40 @@ export class Sala extends DurableObject {
   }
 
   async fetch(req) {
-    const q = new URL(req.url).searchParams, id = (q.get('id') || '').slice(0, 40), pide = q.get('who') === '1' ? 1 : 0;
+    const url = new URL(req.url), q = url.searchParams, codigo = url.pathname.split('/')[2], id = (q.get('id') || '').slice(0, 40), pide = q.get('who') === '1' ? 1 : 0;
     const [cliente, ws] = Object.values(new WebSocketPair());
     if (!id) return new Response('Falta el jugador', { status: 400 });
     // El mismo teléfono que vuelve reemplaza a su conexión anterior.
+    const V = await this.reino(codigo);
     let otros = this.ctx.getWebSockets().filter(s => s.readyState === 1);
     for (const s of otros) if (s.deserializeAttachment()?.id === id) { s.serializeAttachment({ ...s.deserializeAttachment(), fuera: 1 }); s.close(4001, 'Reemplazado'); }
     otros = otros.filter(s => !s.deserializeAttachment()?.fuera);
     if (otros.length >= 2) { this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ id, fuera: 1 }); ws.send(JSON.stringify({ k: 'llena' })); ws.close(4002, 'Sala llena'); return new Response(null, { status: 101, webSocket: cliente }); }
     const otro = otros[0], who = otro ? 1 - otro.deserializeAttachment().who : pide;
-    this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ id, who });
-    const V = await this.ctx.storage.get('reino');
-    ws.send(JSON.stringify({ k: 'hola', who, peer: !!otro, host: !otro, V: V || null }));
+    this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ id, who, codigo });
+    ws.send(JSON.stringify({ k: 'hola', who, peer: !!otro, host: !otro, V }));
     if (otro) this.enviar(otro, JSON.stringify({ k: 'par', on: true }));
-    await this.ctx.storage.setAlarm(Date.now() + DIAS);
     return new Response(null, { status: 101, webSocket: cliente });
   }
 
   enviar(s, m) { try { s.send(m); } catch {} }
   par(ws) { return this.ctx.getWebSockets().find(s => s !== ws && s.readyState === 1 && !s.deserializeAttachment()?.fuera); }
 
+  async reino(codigo) {
+    if (this.V === undefined) try { this.V = await leer(this.env.DB, codigo); } catch (e) { console.error('D1 leer', e); return null; }
+    return this.V;
+  }
+
   async webSocketMessage(ws, m) {
-    if (typeof m !== 'string' || m.length > 16384 || ws.deserializeAttachment()?.fuera) return;
-    if (m.startsWith('{"k":"reino"')) { try { const { V } = JSON.parse(m); if (V && typeof V === 'object' && m.length < 4096) await this.ctx.storage.put('reino', V); } catch { return; } }
+    const yo = ws.deserializeAttachment(); if (typeof m !== 'string' || m.length > 16384 || !yo || yo.fuera) return;
+    if (m.startsWith('{"k":"reino"')) {
+      let V; try { V = limpiar(JSON.parse(m).V); } catch { return; }
+      const antes = await this.reino(yo.codigo), junto = unir(antes, V), nuevo = JSON.stringify(junto) !== JSON.stringify(antes);
+      m = JSON.stringify({ k: 'reino', V: junto });
+      if (nuevo) { this.V = junto; try { await guardar(this.env.DB, yo.codigo, junto); } catch (e) { console.error('D1 guardar', e); } }
+    }
     const o = this.par(ws); if (o) this.enviar(o, m);
   }
   async webSocketClose(ws) { const a = ws.deserializeAttachment(); if (a?.fuera) return; ws.serializeAttachment({ ...a, fuera: 1 }); const o = this.par(ws); if (o) this.enviar(o, JSON.stringify({ k: 'par', on: false })); }
   async webSocketError(ws) { return this.webSocketClose(ws); }
-  async alarm() { if (!this.ctx.getWebSockets().length) await this.ctx.storage.deleteAll(); else await this.ctx.storage.setAlarm(Date.now() + DIAS); }
 }

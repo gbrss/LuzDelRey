@@ -7,12 +7,15 @@
 **Una aventura cooperativa en línea para dos. Nadie puede ganar solo.**
 
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
-![Durable Objects](https://img.shields.io/badge/Durable_Objects-SQLite-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Durable Objects](https://img.shields.io/badge/Durable_Objects-salas-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![D1](https://img.shields.io/badge/D1-progreso-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 ![WebSockets](https://img.shields.io/badge/WebSockets-en_vivo-3d55c4?style=for-the-badge)
 ![JavaScript](https://img.shields.io/badge/JavaScript-sin_dependencias-ffcf4a?style=for-the-badge&logo=javascript&logoColor=black)
 ![PWA](https://img.shields.io/badge/PWA-instalable-2f9e68?style=for-the-badge&logo=pwa&logoColor=white)
 
-[Jugar](#-cómo-se-juega) · [Los diez](#-los-diez) · [Arquitectura](#-arquitectura) · [Publicar](#-publicar) · [Pruebas](#-pruebas)
+**[👉 Jugar ahora](https://luzdelrey.zldxbrsss.workers.dev)**
+
+[Reglas](#-cómo-se-juega) · [Los diez](#-los-diez) · [Arquitectura](#-arquitectura) · [Publicar](#-publicar) · [Pruebas](#-pruebas)
 
 </div>
 
@@ -61,14 +64,15 @@ flowchart LR
   B["📱 Jugador 2<br/>simula a su personaje"] <-- WebSocket --> S
   subgraph Cloudflare
     W["Worker<br/>páginas y vista previa"] --> S["Durable Object<br/>una sala por código"]
-    S --> D[("SQLite<br/>reino compartido")]
+    S --> D[("D1<br/>progreso del reino")]
   end
 ```
 
 - **Respuesta inmediata:** cada teléfono mueve a su propio jugador sin esperar a la red. Los golpes y las recogidas las decide el teléfono de quien los vive.
 - **Mundo sincronizado:** el anfitrión envía 10 fotos por segundo del mundo. El invitado las aplica solo cuando ya incluyen sus últimas acciones, así nada parpadea.
 - **Cortes:** la partida se pausa, reconecta sola y vuelve al último altar. Si el anfitrión sale, el otro toma su lugar.
-- **Salas:** código de 6 caracteres, máximo dos jugadores. El reino guardado se borra tras 180 días sin uso.
+- **Salas:** código de 6 caracteres, máximo dos jugadores.
+- **Progreso en D1:** nombre, adornos, estrellas, animales y nivel espiritual de cada sala. El servidor une lo de ambos jugadores, así el avance solo suma.
 
 ```
 public/            juego (HTML, JavaScript y sonido, sin compilación)
@@ -78,7 +82,9 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/red.js        partida en línea
   js/voz.js        lectura en voz alta
   js/sonido.js     música y efectos
-servidor/index.js  Worker y Durable Object de las salas
+servidor/index.js     Worker y Durable Object de las salas
+servidor/progreso.js  lectura y guardado en D1
+migrations/           tablas de D1
 pruebas/           robots que juegan el juego completo
 ```
 
@@ -91,7 +97,7 @@ npx wrangler login
 npm run deploy
 ```
 
-Para que cada cambio se publique solo: panel de Cloudflare → **Workers & Pages → Create → Import a repository** y elegir este repo. Comando de despliegue: `npx wrangler deploy`. El Worker debe llamarse `luzdelrey`.
+Para que cada cambio se publique solo: panel de Cloudflare → **Workers & Pages → Create → Import a repository** y elegir este repo. Comando de despliegue: `npx wrangler d1 migrations apply luzdelrey --remote && npx wrangler deploy`. El Worker debe llamarse `luzdelrey`.
 
 La vista previa de WhatsApp usa el dominio desde el que se abre, así que funciona igual con un dominio propio.
 

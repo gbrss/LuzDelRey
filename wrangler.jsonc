@@ -6,5 +6,8 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/s/*", "/ws/*"] },
   "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  "d1_databases": [{ "binding": "DB", "database_name": "luzdelrey", "database_id": "ed5bf49c-0a1c-4090-ac3e-d7dad337efe3", "migrations_dir": "migrations" }],
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": true }
 }
