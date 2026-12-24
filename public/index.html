@@ -236,6 +236,17 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 #box.home .col>.sigue{grid-column:1/-1}@media (orientation:landscape){#box.home .col:has(.sigue + .sigue)>.sigue{grid-column:span 3;font-size:7px}}#box .sigue{background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a,0 4px 0 #070514;font-size:10px}
 #box .solo{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514}
 </style>
+<style>
+/* oro vivo: bandas de metal y un brillo que corre por el borde, a pasos para que siga siendo pixel art */
+@property --oro{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes oro{to{--oro:100%}}
+#bar,#elige .caja,#bHome,#bOpc{--metal:repeating-linear-gradient(110deg,#8a5a14 calc(var(--oro) + 0%) calc(var(--oro) + 6%),#c8922a 0 calc(var(--oro) + 16%),#f2c84b 0 calc(var(--oro) + 28%),#ffe27a 0 calc(var(--oro) + 34%),#fffbe0 0 calc(var(--oro) + 39%),#ffe27a 0 calc(var(--oro) + 43%),#fff0b0 0 calc(var(--oro) + 45%),#f2c84b 0 calc(var(--oro) + 58%),#d9a032 0 calc(var(--oro) + 72%),#f2c84b 0 calc(var(--oro) + 82%),#c8922a 0 calc(var(--oro) + 92%),#8a5a14 0 calc(var(--oro) + 100%));animation:oro 3.2s steps(40) infinite}
+#bar,#elige .caja{border-image:var(--metal) 4!important}
+#bar{border-bottom-color:#ffd76a;box-shadow:inset 0 2px 0 #6b430f,inset 0 -2px 0 #6b430f}
+#elige .caja{box-shadow:0 0 0 2px #4a2c08,inset 0 0 0 2px #6b430f,0 0 22px rgba(255,184,74,.4)}
+#bar>#bHome,#bar>#bOpc{background:var(--metal) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+#bar>#bHome:active,#bar>#bOpc:active{color:#fff}
+</style>
 <div id="elige" role="dialog" aria-label="Elegir mascota"></div>
 <div id="box"></div>
 </main>
