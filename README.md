@@ -38,6 +38,10 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
+| 🗺️ **Tres etapas por reino** | Rescatar a un animal, ayudar al guardián del otro reino y vencer al jefe. |
+| 🌟 **Nivel espiritual** | Llega a 20 y da dones: más vida, fusión más larga y animales que descansan menos. |
+| 🤲 **Bendecir** | Llenos los dos, dan fruto al guardián hasta completar su barra. |
+| ⚙️ **Opciones** | Emergentes dentro del juego: volúmenes, vibración, pantalla y dificultad. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
 | 🏰 **Reino propio** | Las estrellas abren cielos, suelos y adornos. Se guarda para los dos. |
 | 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
@@ -86,6 +90,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/juego.js      física, reglas, dibujo y pantallas
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
+  js/avance.js     dificultad, nivel espiritual, misiones y opciones
   js/partida.js    pausar y continuar una partida
   js/voz.js        la voz de la apertura
   js/sonido.js     música

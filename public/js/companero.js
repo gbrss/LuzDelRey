@@ -52,6 +52,7 @@ const PAL = (() => {
     },
     cage(a, c) { if (c.free || Math.abs(h.x - c.x) > 90) return; walk(c.x + (h.x > c.x ? -16 : 16)); return true; },
     rock(a, d) { if (d.k !== 'rock' || !d.hp || h.x < a - 20) return; if (h.pet === 9) { walk(Math.min(h.x - 40, a + 60)); return true; } if (p.pet !== 9) { if (!V.pets.includes(9)) return; for (let k = 0; k < 10 && p.pet !== 9; k++) swapPet(p.i); } if (Math.abs(p.x - a - 100) < 9) { p.face = 1; if (p.cd <= 0) act('p'); } go(a + 102, 3); return true; },
+    viento(a, d) { if (d.k !== 'viento' || h.x < a - 30 || p.x > a + 262 || h.x < a + 125 && h.y > GY - 120) return; if (p.y < GY - 178 && p.x > a + 60) go(a + 290); else if (p.x > a + 132 && p.y < GY - 150) go(a + 290); else walk(a + 92); return true; },
     bounce(a) { if (h.x < a - 30 || p.x > a + 262 || h.x < a + 125 && h.y > GY - 120) return; if (p.y < GY - 166 && p.x > a + 112) go(a + 290); else if (p.boost && !p.on) go(p.y < GY - 172 ? a + 180 : a + 114); else walk(a + 92); return true; }
   };
 
@@ -82,7 +83,7 @@ const PAL = (() => {
     if (SOLO.stay) return go(p.x);
     const c = G.L.chunks.find(c => PLAN[c.t] && Math.max(h.x, p.x) > c.x0 - 40 && Math.min(h.x, p.x) < c.x1);
     if (c) for (const o of c.t === 'cage' ? G.L.cages : c.t === 'bounce' ? [0] : G.dyn0) if ((!o || o.x >= c.x0 && o.x <= c.x1) && PLAN[c.t](c.x0, o)) return;
-    if (G.L.portal - 270 < h.x) { if (G.boss.dead && p.n < HP) { const f = G.L.fruits.filter(f => !f.off && f.x > G.L.portal - 240).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; if (f) return walk(f.x); } if (Math.abs(h.x - G.L.portal) < 60) return walk(G.L.portal + (h.x > G.L.portal ? -20 : 20)); }
+    if (G.L.portal - 270 < h.x) { if (G.boss.dead && p.n < HP) { const f = G.L.fruits.filter(f => !f.off && f.x > G.L.portal - 240).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; if (f) return walk(f.x); } if (G.e === 2 && !G.reto && G.boss.dead && h.x > G.L.portal + 24) { if (conGuardian(p) && (G.bar > 0 || h.n >= HP && p.n >= HP) && p.n > 1 && conGuardian(h) && (SOLO.luz = (SOLO.luz || 0) - 1 / 60) <= 0) { SOLO.luz = .8; act('d'); } return walk(G.L.portal + 68); } if (Math.abs(h.x - G.L.portal) < 60) return walk(G.L.portal + (h.x > G.L.portal ? -20 : 20)); }
     if (G.L.boss.x0 < h.x && !G.boss.on && !G.boss.dead) return walk(Math.max(h.x - 30, G.L.boss.x0 + 50));
     const f = p.n < HP && G.L.fruits.find(f => !f.off && f.y > GY - 40 && Math.abs(f.x - p.x) < 60 && Math.abs(f.x - h.x) < 130); if (f && p.on && p.y > GY - 5) return walk(f.x);
     const lado = h.x > p.x ? -1 : 1; if (Math.abs(h.x - p.x) > 46) walk(h.x + lado * 34); else go(p.x);

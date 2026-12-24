@@ -20,7 +20,12 @@ function leave(keep) { const w = NET.ws; NET.ws = null; if (w) { w.onclose = nul
 setInterval(() => { if (!NET.on || !NET.ws) return; if (Date.now() - NET.last > 14000 && NET.ws.readyState < 2) { const w = NET.ws; w.onclose({ code: 0 }); w.onclose = null; w.close(); return; } if (NET.ws.readyState === 1) NET.ws.send('ping'); }, 4000);
 document.addEventListener('visibilitychange', () => { if (NET.on) raw({ k: 'aus', on: document.hidden }); });
 
-function mergeV(o) { if (!o) return; V.stars = V.stars.map((s, i) => Math.max(s, +o.stars?.[i] || 0)); V.pets = [...new Set([...(o.pets || []), ...V.pets])].filter(i => PETS[i]); V.open = Math.max(V.open, +o.open || 1); V.spirit = Math.max(V.spirit, +o.spirit || 1); if (typeof o.name === 'string') V.name = o.name.slice(0, 18); for (const [k, L] of [['sky', SKY], ['ground', GND], ['deco', DECO]]) if (L[o[k]]) V[k] = o[k]; }
+function juntaExtra(o) {
+  const mx = (k, n) => { if (Array.isArray(o[k])) V[k] = V[k].map((v, i) => Math.max(v, Math.min(n, +o[k][i] || 0))); }; mx('et', 2); mx('am', 50); if (Array.isArray(o.gem)) V.gem = V.gem.map((v, i) => v | (o.gem[i] & 7));
+  for (const [k, n] of [['guard', 5], ['kit', 4]]) if (Array.isArray(o[k])) V[k] = [...new Set([...o[k], ...V[k]])].filter(i => i >= 0 && i < n); if (Array.isArray(o.kitn)) V.kitn = V.kitn.map((v, i) => String(o.kitn[i] || v).slice(0, 12)); if (Array.isArray(o.acc)) V.acc = V.acc.map((v, i) => +o.acc[i] || 0); if (Array.isArray(o.lug)) V.lug = o.lug.slice(0, 40);
+  const a = V.reto, b = o.reto; if (b && b.d) V.reto = a.d === b.d ? { d: a.d, t: a.t && b.t ? Math.min(a.t, b.t) : a.t || b.t, g: Math.max(a.g, b.g), r: Math.max(a.r, b.r) } : b.d > a.d ? { ...b } : a; V.fin = Math.max(V.fin, +o.fin || 0); ordena();
+}
+function mergeV(o) { if (!o) return; V.stars = V.stars.map((s, i) => Math.max(s, +o.stars?.[i] || 0)); V.pets = [...new Set([...(o.pets || []), ...V.pets])].filter(i => PETS[i]); V.open = Math.max(V.open, +o.open || 1); juntaExtra(o); V.spirit = Math.max(V.spirit, +o.spirit || 1); if (typeof o.name === 'string') V.name = o.name.slice(0, 18); for (const [k, L] of [['sky', SKY], ['ground', GND], ['deco', DECO]]) if (L[o[k]]) V[k] = o[k]; }
 /* ---------- progreso personal ---------- */
 // Se guarda siempre, con sala o sin ella. 'ldr-pend' recuerda cambios hechos sin internet.
 const newKey = () => newCode() + newCode().slice(0, 4), NUBE = { key: store.get('ldr-clave') || '', st: '', t: 0 };
@@ -63,11 +68,11 @@ function remoteMove(p, dt, list) {
 function netTick(dt) {
   if (!NET.on || !NET.peer || !G) return; NET.tp -= dt; NET.ts -= dt; const p = G.P[NET.me];
   if (NET.tp <= 0) { NET.tp = .05; raw({ k: 'p', p: [r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy), p.face, p.on ? p.on === 'head' ? 2 : 1 : 0, p.n, r1(p.down), r1(Math.max(0, p.inv)), r1(Math.max(0, p.dash)), r1(Math.max(0, p.shadow)), r1(Math.max(0, p.wing || 0)), r1(p.idle), p.pet] }); }
-  if (NET.host && NET.ts <= 0) { NET.ts = .1; const L = G.L, b = G.boss; raw({ k: 's', q: NET.got, t: r1(G.t * 10) / 10, v: [G.love, G.peace, G.fuse, G.shield, G.freeze, G.light].map(r1), m: G.meters, g: G.gems, d: G.downs, c: G.check, b: [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.on, r1(b.dead), b.st, r1(b.t), b.tg, r1(b.inv), b.hp, r1(b.sw)], f: L.foes.map(f => [Math.round(f.x), f.d, Math.max(0, Math.round(f.dead))]), r: L.fruits.map(f => Math.ceil(f.off)), j: L.gems.map(q => q.got), y: G.dyn0.map(d => d.k === 'duo' ? r1(d.y) : d.k === 'step' ? d.on : d.k === 'crumb' ? r1(d.t) : d.k === 'rock' ? d.hp : 0), i: L.ice.map(c => [Math.round(c.y), c.s, r1(c.t), Math.round(c.v || 0)]), o: G.shots.filter(s => s.k !== 'sword').map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.vx), Math.round(s.vy), s.g, r1(s.t), s.k]) }); }
+  if (NET.host && NET.ts <= 0) { NET.ts = .1; const L = G.L, b = G.boss; raw({ k: 's', q: NET.got, t: r1(G.t * 10) / 10, v: [G.love, G.peace, G.fuse, G.shield, G.freeze, G.light].map(r1), m: G.meters, g: G.gems, d: G.downs, c: G.check, b: [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.on, r1(b.dead), b.st, r1(b.t), b.tg, r1(b.inv), b.hp, r1(b.sw)], f: L.foes.map(f => [Math.round(f.x), f.d, Math.max(0, Math.round(f.dead))]), r: L.fruits.map(f => Math.ceil(f.off)), j: L.gems.map(q => q.got), z: L.items.map(q => q.got), w: [G.done, G.bar], y: G.dyn0.map(d => d.k === 'duo' ? r1(d.y) : d.k === 'step' ? d.on : d.k === 'crumb' ? r1(d.t) : d.k === 'rock' ? d.hp : 0), i: L.ice.map(c => [Math.round(c.y), c.s, r1(c.t), Math.round(c.v || 0)]), o: G.shots.filter(s => s.k !== 'sword').map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.vx), Math.round(s.vy), s.g, r1(s.t), s.k]) }); }
 }
 function snapshot(s) {
   if (!G || mode !== 'play' || s.q < NET.seq) return; const L = G.L, b = G.boss, p = G.P[NET.me], e = s.t - G.t; G.t += Math.abs(e) > .4 ? e : e * .15;
-  [G.love, G.peace, G.fuse, G.shield, G.freeze, G.light] = s.v; G.meters = s.m; G.gems = s.g; G.downs = s.d; G.check = s.c;
+  [G.love, G.peace, G.fuse, G.shield, G.freeze, G.light] = s.v; G.meters = s.m; if (s.z) s.z.forEach((a, i) => { if (L.items[i] && a) L.items[i].got = 1; }); if (s.w) { G.done = Math.max(G.done, s.w[0]); G.bar = Math.max(G.bar, s.w[1]); } G.downs = s.d; G.check = s.c;
   const was = b.on; let x, y; [x, y, b.vx, b.vy, b.on, b.dead, b.st, b.t, b.tg, b.inv, b.hp, b.sw] = s.b; b.x += (x - b.x) * (Math.abs(x - b.x) > 60 ? 1 : .5); b.y += (y - b.y) * .6; if (b.on && !was && !b.dead) bossMusic();
   s.f.forEach((a, i) => { const f = L.foes[i]; if (!f) return; f.x += (a[0] - f.x) * (Math.abs(a[0] - f.x) > 40 ? 1 : .4); f.d = a[1]; if (!!a[2] !== f.dead > 0) f.dead = a[2]; });
   s.r.forEach((a, i) => { const f = L.fruits[i]; if (f && Math.abs(f.off - a) > 1.5) f.off = a; }); s.j.forEach((a, i) => { if (L.gems[i]) L.gems[i].got = a; });
@@ -78,9 +83,9 @@ function snapshot(s) {
 
 /* ---------- lo que hizo el otro ---------- */
 const him = () => G.P[1 - NET.me], EV = {
-  apertura(lv) { if (THEMES[lv]) openingNet(lv); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv) { if (THEMES[lv]) newGame(lv); }, inicio() { if (mode === 'end') homeScreen(); },
+  apertura(lv, e) { if (THEMES[lv]) openingNet(lv, e); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv, e, o) { if (THEMES[lv]) newGame(lv, e, o); }, item(i) { takeItem(i); }, mision() { cumplida(); }, bendice() { sumaBendicion(him()); }, dif(i) { if (DIF[i]) { G.dif = i; say('Dificultad: ' + DIF[i].n + '.'); } }, inicio() { if (mode === 'end') homeScreen(); },
   dar(mult) { const p = G.P[NET.me]; gotFruit(him(), p, mult); },
-  poder(id, x, y, f) { const p = him(); p.x = x; p.y = y; p.face = f; G.cds[id] = PETS[id].cd; usePower(p, id); }, fusion() { startFusion(); },
+  poder(id, x, y, f) { const p = him(); p.x = x; p.y = y; p.face = f; G.cds[id] = descanso(id); usePower(p, id); }, fusion() { startFusion(); },
   foe(i) { const f = G.L.foes[i]; if (f && f.dead <= 0) killFoe(f); }, fruto(i) { takeFruit(him(), i); }, gema(i) { takeGem(i); }, altar(i) { lightAltar(G.L.altars[i]); },
   golpe(i) { hitBoss(G.P[i] || null); }, jaula(i) { freeCage(G.L.cages[i]); }, gana() { win(); }, cae() { G.downs++; sfx('down'); say('¡' + NAMES[1 - NET.me] + ' quedó sin fuerzas! Acércate y dale un fruto.'); }, falla() { fail(); },
   suelta(x, y, f, id) { dropFruit(x, y, f, id); }, toma(id) { G.loose = G.loose.filter(q => q.id !== id); }, bon() { startBoss(); }, saludo(n) { cheer(1 - NET.me, n); }

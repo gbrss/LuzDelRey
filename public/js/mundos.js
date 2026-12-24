@@ -83,9 +83,10 @@ const dec = k => once('dec' + k, DEC[k]);
 const DSET = [[['arbol', 'arbol'], ['flor', 'hongo', 'flor2', 'flor']], [['pino', 'pino'], ['cristal', 'cristal']], [['cactus', 'cactus'], ['vasija', 'vasija']], [['columna', 'nube'], ['flor2', 'nube']], [['columna', 'farol'], ['farol', 'flor2']]];
 
 /* ---------- constructor de mapas ---------- */
+const semilla = d => [...d].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7);
 const GY = 400;
-function build(lv) {
-  const L = { lv, solids: [], dyn: [], spikes: [], foes: [], fruits: [], gems: [], cages: [], altars: [], beams: [], ice: [], darks: [], decs: [], chunks: [], boss: null }, R = rnd(lv + 11);
+function build(lv, e = 0, reto) {
+  const L = { lv, solids: [], dyn: [], spikes: [], foes: [], fruits: [], gems: [], cages: [], altars: [], beams: [], ice: [], darks: [], decs: [], chunks: [], items: [], kit: [], guia: 0, boss: null }, R = rnd(reto ? semilla(reto) : lv * 3 + e + 11);
   let X = 0, fk = 0;
   const g = w => { const s = L.solids.find(q => q.k === 'g' && q.y === GY && q.x + q.w === X); if (s) s.w += w; else L.solids.push({ k: 'g', x: X, y: GY, w, h: 260 }); X += w; };
   const S = (k, x, y, w, h, o) => { const s = { k, x, y, w, h, ...o }; L.dyn.push(s); return s; };
@@ -114,17 +115,41 @@ function build(lv) {
     cage(id) { const a = X; g(240); L.cages.push({ x: a + 120, id, t: 0, free: 0 }); D(a + 30, 0); D(a + 210, 0); },
     altar() { const a = X; g(150); L.altars.push({ x: a + 75 }); D(a + 20, 0); D(a + 130, 0); },
     dark(f) { const a = X; f(); L.darks.push({ x0: a, x1: X }); },
+    viento() { const a = X; g(130); S('viento', a + 62, GY - 215, 60, 215, {}); wall(X, GY - 170, 130); g(130); F(a + 92, GY - 110); F(a + 200, GY - 194); g(100); D(X - 40, 1); },
+    guia() { const a = X; g(240); L.guia = a + 120; D(a + 25, 0); D(a + 215, 0); },
     boss() { const a = X; g(420); L.boss = { x0: a + 10, x1: a + 410 }; },
     portal() { const a = X; g(420); L.portal = a + 250; for (let k = 0; k < 6; k++) F(a + 40 + k * 26, GY - 24); D(a + 20, 1); D(a + 380, 1); L.end = X; }
   };
   const run = (t, ...a) => { const x0 = X; C[t](...a); if (t !== 'dark') L.chunks.push({ t, x0, x1: X }); };
   const G = (dx, y, h) => gem(X + dx, GY - y, h);
+  const dark = f => run('dark', f), fin = () => { run('boss'); run('portal'); }, guia = () => { run('guia'); run('portal'); }, sale = () => run('portal');
+  const list = (...a) => a.forEach(t => typeof t === 'function' ? t() : Array.isArray(t) ? run(...t) : run(t));
+  const W = ['flat', 260, 'walk'], Y = ['flat', 220, 'fly'], J = id => ['cage', id], E = (x, y, h) => () => G(x, y, h);
   const M = [
-    () => { run('start'); run('flat', 260, 'walk'); run('gap'); run('altar'); G(90, 175); run('stack'); run('cage', 3); run('hop'); run('altar'); run('gate'); run('cage', 9); run('rock'); G(160, 120); run('spikes'); run('altar'); G(60, 60, 1); run('flat', 200, 'fly'); },
-    () => { run('start'); run('ices'); run('flat', 240, 'walk'); run('gap'); run('cage', 0); run('altar'); G(200, 215); run('duo'); run('gate'); run('ices'); run('cage', 2); run('altar'); G(130, 118); run('lift'); run('rock'); G(50, 60, 1); run('flat', 220, 'fly'); run('altar'); },
-    () => { run('start'); G(100, 88); run('crumble'); run('flat', 240, 'walk'); run('stack'); run('cage', 8); run('altar'); run('dark', () => { G(160, 150, 1); run('spikes'); run('gap'); run('flat', 240, 'walk'); }); run('gate'); run('cage', 7); run('altar'); G(130, 125); run('lift'); run('rock'); run('crumble'); run('altar'); },
-    () => { run('start'); G(200, 250); run('bounce'); run('crumble'); run('cage', 1); run('altar'); run('duo'); run('flat', 260, 'fly'); run('lift'); run('cage', 5); run('altar'); G(120, 60, 1); run('stack'); run('hop'); run('gate'); G(66, 250); run('bounce'); run('altar'); },
-    () => { run('start'); run('beams'); run('gate'); G(205, 215); run('stack'); run('cage', 4); run('altar'); run('dark', () => { G(100, 95, 1); run('crumble'); run('flat', 260, 'walk'); run('spikes'); }); run('duo'); run('cage', 6); run('altar'); run('beams'); run('rock'); G(130, 125); run('lift'); run('flat', 240, 'fly'); run('altar'); }
+    [() => list('start', W, 'gap', 'altar', E(90, 175), 'stack', J(3), 'hop', Y, 'altar', sale),
+      () => list('start', 'hop', 'gate', 'altar', J(9), 'rock', E(160, 120), 'spikes', 'altar', 'viento', W, guia),
+      () => list('start', W, 'stack', 'altar', 'gate', 'gap', 'rock', 'altar', E(60, 60, 1), Y, 'spikes', 'altar', fin)],
+    [() => list('start', 'ices', W, 'gap', J(0), 'altar', E(200, 215), 'duo', 'hop', Y, 'altar', sale),
+      () => list('start', 'gate', 'ices', 'altar', J(2), E(130, 118), 'lift', 'altar', 'viento', 'rock', guia),
+      () => list('start', 'duo', 'altar', 'ices', E(50, 60, 1), Y, 'gap', 'stack', 'altar', 'ices', 'gate', 'altar', fin)],
+    [() => list('start', E(100, 88), 'crumble', W, 'stack', J(8), 'altar', 'gap', 'spikes', Y, 'altar', sale),
+      () => list('start', () => dark(() => { G(160, 150, 1); list('spikes', 'gap', W); }), 'gate', 'altar', J(7), 'altar', 'lift', 'rock', guia),
+      () => list('start', 'crumble', 'altar', () => dark(() => list('crumble', Y)), 'gate', 'altar', E(130, 125), 'lift', 'viento', 'rock', 'crumble', 'altar', fin)],
+    [() => list('start', E(200, 250), 'bounce', 'crumble', J(1), 'altar', Y, 'hop', 'viento', 'altar', sale),
+      () => list('start', 'duo', 'altar', 'lift', J(5), 'altar', E(120, 60, 1), 'stack', 'gate', 'crumble', guia),
+      () => list('start', 'bounce', 'altar', 'crumble', Y, E(66, 250), 'bounce', 'altar', 'viento', 'gate', 'lift', 'altar', fin)],
+    [() => list('start', 'beams', 'gate', E(205, 215), 'stack', J(4), 'altar', W, 'beams', 'altar', sale),
+      () => list('start', () => dark(() => { G(100, 95, 1); list('crumble', W, 'spikes'); }), 'altar', 'duo', J(6), 'altar', 'lift', 'beams', guia),
+      () => list('start', 'beams', 'stack', 'altar', 'rock', E(130, 125), 'lift', Y, 'gate', 'altar', 'viento', 'crumble', 'altar', fin)]
   ];
-  M[lv](); run('boss'); run('portal'); return L;
+  if (reto) { // mapa del día: mismos tramos para todos, sin rocas ni jaulas
+    const Q = rnd(semilla(reto) + 5), P_ = ['gap', 'hop', 'stack', 'gate', 'lift', 'duo', 'spikes', 'crumble', 'bounce', 'viento', 'ices', 'beams', W, Y, W]; for (let k = 0; k < 9; k++) Q(); let ant = ''; list('start');
+    for (let k = 0; k < 11; k++) { let t; do t = P_[Q() * P_.length | 0]; while (t === ant); ant = t; if (k === 2 || k === 5 || k === 8) G(k === 5 ? 90 : 60, 60); k === 6 ? dark(() => list(t)) : list(t); if (k % 3 === 2) run('altar'); } sale();
+  } else M[lv][e]();
+  if (L.guia) { // cuatro cosas perdidas, siempre al alcance caminando
+    const off = { flat: c => c.x0 + 120, altar: c => c.x0 + 118, cage: c => c.x0 + 40, gate: c => c.x0 + 50, rock: c => c.x0 + 60, stack: c => c.x0 + 300, spikes: c => c.x0 + 290, beams: c => c.x0 + 170, ices: c => c.x0 + 180 }, C_ = L.chunks.filter(c => c.t !== 'start' && c.t !== 'guia' && c.t !== 'portal');
+    for (let k = 0; k < 4; k++) { const c = C_[Math.min(C_.length - 1, Math.round((k + .5) * C_.length / 4 - .5))]; L.items.push({ x: off[c.t] ? off[c.t](c) : c.x1 - 50, y: GY - 26, got: 0 }); }
+  }
+  if (!L.boss) L.boss = { x0: 1e6, x1: 1e6 + 400, no: 1 }; L.gems.forEach((q, i) => { q.b = reto ? i : e; });
+  return L;
 }

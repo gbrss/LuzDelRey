@@ -1,7 +1,6 @@
 // Música chiptune original y efectos, sintetizados en vivo.
 // "Himno de la Luz" es el tema principal; los reinos lo varían o tienen su propia melodía.
-const SND = { on: true, ctx: null, song: null, next: 0, bar: 0 };
-try { SND.on = localStorage.getItem('frutos-snd') !== '0'; } catch (e) {}
+const SND = { on: true,  ctx: null, song: null, next: 0, bar: 0 };
 const VOL = .55, N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const midi = s => { const m = s.match(/^([A-G])([#b]?)(\d)$/); return 12 * (+m[3] + 1) + N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); }, hz = n => 440 * 2 ** ((n - 69) / 12);
 
@@ -45,11 +44,11 @@ const SCORE = SONGS.map(s => s.m.map(l => { const [c, r] = l.split('|'); let t =
 
 function build_(a) {
   const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, lim = a.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(a.destination);
-  SND.g = G(SND.on ? VOL : 0, lim); SND.mus = G(1, SND.g); SND.fx = G(1.15, SND.g); SND.voz = G(1.1, a.destination);
+  SND.g = G(VOL, lim); SND.mg = G(OPC.mus / 10, SND.g); SND.mus = G(1, SND.mg); SND.fg = G(OPC.fx / 10, SND.g); SND.fx = G(1.15, SND.fg); SND.voz = G(OPC.voz * .11, a.destination);
   const wave = d => { const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * d); return a.createPeriodicWave(re, im); }; SND.w = { p12: wave(.125), p25: wave(.25), p50: wave(.5) };
   // sala: eco con repeticiones suaves y una reverberación larga
   const len = a.sampleRate * 3 | 0, ir = a.createBuffer(2, len, a.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { const t = i / a.sampleRate; y += ((Math.random() * 2 - 1) - y) * (.5 * Math.exp(-t * 1.2) + .05); d[i] = y * Math.exp(-t * 2.1) * Math.min(1, t * 40); } }
-  const rev = a.createConvolver(); rev.buffer = ir; const rg = G(.9, SND.mus); rev.connect(rg); SND.rev = G(1, rev); const r2 = a.createConvolver(); r2.buffer = ir; r2.connect(G(.5, SND.g)); SND.fxr = G(1, r2);
+  const rev = a.createConvolver(); rev.buffer = ir; const rg = G(.9, SND.mus); rev.connect(rg); SND.rev = G(1, rev); const r2 = a.createConvolver(); r2.buffer = ir; r2.connect(G(.5, SND.fg)); SND.fxr = G(1, r2);
   const dl = a.createDelay(2), fb = G(.34), lp = a.createBiquadFilter(), eg = G(.4, SND.mus); lp.frequency.value = 2200; dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(eg); lp.connect(SND.rev); SND.dl = dl; SND.echo = G(1, dl);
   const nb = a.createBuffer(1, a.sampleRate, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; SND.noise = nb;
 }
@@ -98,4 +97,4 @@ setInterval(() => {
   while (SND.next < a.currentTime + .4) { const B = SCORE[s.id], w = SONGS[s.id].boss ? 0 : 2, f = SND.bar++, i = f < w ? 0 : (f - w) % B.length; SND.dl.delayTime.value = 45 / SONGS[s.id].bpm; SND.next += playBar(s.id, i, SND.next, f); }
 }, 120);
 
-function toggleSound() { SND.on = !SND.on; if (SND.g) SND.g.gain.value = SND.on ? VOL : 0; try { localStorage.setItem('frutos-snd', SND.on ? '1' : '0'); } catch (e) {} }
+function volumen() { if (SND.mg) { SND.mg.gain.value = (OPC.mus / 10) ** 1.4; SND.fg.gain.value = (OPC.fx / 10) ** 1.4; SND.voz.gain.value = OPC.voz * .11; } }
