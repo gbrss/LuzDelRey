@@ -41,7 +41,7 @@ function receive(m) {
   if (m.k === 'llena') { const w = NET.ws; leave(); NET.st = 'llena'; w.close(); return screen === 'sala' ? roomScreen() : roomChanged(); }
   NET.heard = Date.now();
   if (m.k === 'hola') { NET.try = 0; NET.me = m.who; store.set('ldr-who', m.who); NET.host = m.host; NET.peer = m.peer; NET.away = false; NET.st = 'dentro'; NET.seq = NET.got = 0; NET.rx = true; mergeV(m.V); save(); NET.rx = false; shareV(); if (mode !== 'play') vista = false; if (mode === 'play' && !m.host) NET.resync = 1; else if (mode === 'play') NET.host = true; return roomChanged(); }
-  if (m.k === 'par') { NET.peer = m.on; NET.away = false; NET.seq = NET.got = 0; if (!m.on) openingStop(); else if (mode !== 'play') vista = false; if (!m.on) NET.host = true; else { shareV(); if (mode === 'play') raw({ k: 'sigue', lv: G.lv, t: G.t }); } return roomChanged(); }
+  if (m.k === 'par') { NET.peer = m.on; sfx(m.on ? 'llega' : 'seva'); NET.away = false; NET.seq = NET.got = 0; if (!m.on) openingStop(); else if (mode !== 'play') vista = false; if (!m.on) NET.host = true; else { shareV(); if (mode === 'play') raw({ k: 'sigue', lv: G.lv, t: G.t }); } return roomChanged(); }
   if (m.k === 'aus') { NET.away = m.on; return roomChanged(); }
   if (m.k === 'reino') { NET.rx = true; mergeV(m.V); save(); NET.rx = false; if (mode === 'home') homeInit(); if (mode === 'home' && box.className === 'home') homeScreen(); return; }
   if (m.k === 'sigue') { NET.rx = true; if (mode !== 'play' || G.lv !== m.lv) newGame(m.lv); G.t = m.t; NET.fresh = 1; NET.rx = false; return; }

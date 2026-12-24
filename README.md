@@ -41,7 +41,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
 | 🏰 **Reino propio** | Las estrellas abren cielos, suelos y adornos. Se guarda para los dos. |
 | 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
-| 🎼 **Música** | Chiptune original: el *Himno de la Luz* y sus variaciones, sintetizado en vivo. |
+| 🎼 **Música** | Chiptune original sintetizado en vivo: una melodía por reino, una por jefe y el *Himno de la Luz* en el inicio. Cada poder, animal, trampa y evento tiene su propio efecto. |
 
 ## 🐾 Los diez
 
@@ -87,7 +87,8 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
   js/voz.js        la voz de la apertura
-  js/sonido.js     música y efectos
+  js/sonido.js     música
+  js/efectos.js    efectos de sonido
 servidor/index.js     Worker y Durable Object de las salas
 servidor/progreso.js  lectura y guardado en D1
 servidor/salud.js     autoprueba en /salud: sala, mensajes y D1

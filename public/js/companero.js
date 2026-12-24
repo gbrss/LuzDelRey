@@ -73,7 +73,7 @@ const PAL = (() => {
     if (!SOLO.on || !G || mode !== 'play') return; h = G.P[SOLO.me]; p = G.P[1 - SOLO.me]; list = solids(); SOLO.hop -= dt; if (SOLO.hop <= 0) press(p.i + 'j', false);
     if (G.win || G.fade || p.down) { for (const k of 'lrj') press(p.i + k, false); return; }
     // si quedó muy atrás, la Paloma lo trae: nunca se traba la partida
-    const lejos = Math.hypot(h.x - p.x, h.y - p.y), firme = h.on && h.on.k === 'g'; SOLO.late = lejos > 330 && !SOLO.stay ? SOLO.late + dt : Math.max(0, SOLO.late - dt * 2); if (firme && (SOLO.late > 3 || SOLO.call && lejos > 130)) { burst(p.x, p.y - 20, '#fff', 16); p.x = h.x - h.face * 18; p.y = h.y - 4; p.vx = p.vy = 0; p.inv = 1.5; p.tr = []; SOLO.late = 0; SOLO.aim = null; burst(p.x, p.y - 20, '#dfe9ff', 26); sfx('power'); } SOLO.call = 0;
+    const lejos = Math.hypot(h.x - p.x, h.y - p.y), firme = h.on && h.on.k === 'g'; SOLO.late = lejos > 330 && !SOLO.stay ? SOLO.late + dt : Math.max(0, SOLO.late - dt * 2); if (firme && (SOLO.late > 3 || SOLO.call && lejos > 130)) { burst(p.x, p.y - 20, '#fff', 16); p.x = h.x - h.face * 18; p.y = h.y - 4; p.vx = p.vy = 0; p.inv = 1.5; p.tr = []; SOLO.late = 0; SOLO.aim = null; burst(p.x, p.y - 20, '#dfe9ff', 26); sfx('p4'); } SOLO.call = 0;
     care();
     if (h.down) { if (near(70)) act('d'); return walk(h.x); }
     if (near(75) && h.n <= 2 && p.n >= 3 && (SOLO.gift = (SOLO.gift || 0) - dt) <= 0) { SOLO.gift = 4; act('d'); }
