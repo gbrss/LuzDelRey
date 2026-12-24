@@ -73,7 +73,8 @@ flowchart LR
 - **Mundo sincronizado:** el anfitrión envía 10 fotos por segundo del mundo. El invitado las aplica solo cuando ya incluyen sus últimas acciones, así nada parpadea.
 - **Cortes:** la partida se pausa, reconecta sola y vuelve al último altar. Si el anfitrión sale, el otro toma su lugar.
 - **Salas:** código de 6 caracteres, máximo dos jugadores.
-- **Progreso en D1:** nombre, adornos, estrellas, animales y nivel espiritual de cada sala. El servidor une lo de ambos jugadores, así el avance solo suma.
+- **Progreso en D1:** nombre, adornos, estrellas, animales y nivel espiritual, tanto de cada sala como de cada persona. El servidor une los avances, así solo suman.
+- **Sin internet:** lo avanzado queda en el teléfono y se sube al volver la conexión. Un código personal, en *Mi reino*, lo recupera en otro equipo.
 
 ```
 public/            juego (HTML, JavaScript y sonido, sin compilación)
@@ -116,7 +117,7 @@ npm test
 |---|---|
 | `local.cjs` | Un robot termina los cinco reinos en un mismo teléfono |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
-| `cortes.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión y guardado |
+| `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 
 ---
 

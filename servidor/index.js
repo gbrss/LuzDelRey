@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { guardar, leer, limpiar, unir } from './progreso.js';
 import { salud } from './salud.js';
 
-const CODIGO = /^[A-HJ-NP-Z2-9]{6}$/;
+const CODIGO = /^[A-HJ-NP-Z2-9]{6}$/, CLAVE = /^[A-HJ-NP-Z2-9]{10}$/;
 
 export default {
   async fetch(req, env) {
@@ -14,6 +14,7 @@ export default {
       if (origen && new URL(origen).host !== url.host) return new Response('Origen no permitido', { status: 403 });
       return env.SALAS.get(env.SALAS.idFromName(codigo)).fetch(req);
     }
+    if (ruta === 'api') return personal(req, env, url);
     if (ruta === 'salud') return salud(env);
     if (ruta === 's' && !CODIGO.test(codigo || '')) return Response.redirect(url.origin + '/', 302);
     // La portada sale con direcciones absolutas para que WhatsApp muestre la vista previa.
@@ -29,6 +30,20 @@ export default {
     return new Response(res.body, { status: 200, headers: h });
   }
 };
+
+/** Progreso de cada persona, juegue con sala o sin ella: /api/progreso/CLAVE */
+async function personal(req, env, url) {
+  const [, , que, clave] = url.pathname.split('/'), json = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Control': 'no-store' } }), origen = req.headers.get('Origin');
+  if (que !== 'progreso' || !CLAVE.test(clave || '')) return json({ error: 'Clave no válida' }, 400);
+  if (origen && new URL(origen).host !== url.host) return json({ error: 'Origen no permitido' }, 403);
+  try {
+    const antes = await leer(env.DB, 'J-' + clave); if (req.method === 'GET') return json({ V: antes });
+    if (req.method !== 'PUT') return json({ error: 'Método no permitido' }, 405);
+    const t = await req.text(); if (t.length > 4096) return json({ error: 'Demasiado grande' }, 413);
+    let V; try { V = limpiar(JSON.parse(t)); } catch { return json({ error: 'Datos no válidos' }, 400); }
+    const junto = unir(antes, V); if (JSON.stringify(junto) !== JSON.stringify(antes)) await guardar(env.DB, 'J-' + clave, junto); return json({ V: junto });
+  } catch (e) { console.error('progreso', e); return json({ error: 'No se pudo guardar' }, 500); }
+}
 
 /** Una sala = dos jugadores. Reenvía mensajes entre ellos y guarda en D1 el reino compartido. */
 export class Sala extends DurableObject {

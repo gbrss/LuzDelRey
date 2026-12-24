@@ -3,7 +3,7 @@
   "name": "luzdelrey",
   "main": "servidor/index.js",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/s/*", "/ws/*", "/salud"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/s/*", "/ws/*", "/salud", "/api/*"] },
   "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
   "d1_databases": [{ "binding": "DB", "database_name": "luzdelrey", "database_id": "ed5bf49c-0a1c-4090-ac3e-d7dad337efe3", "migrations_dir": "migrations" }],
