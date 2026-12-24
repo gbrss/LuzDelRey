@@ -36,13 +36,13 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🔄 **Vertical u horizontal** | En el teléfono, al girarlo o con el botón ⟳. |
 | 🖥️ **Computador** | Vista a pantalla completa, con teclado. |
 | 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
-| ✨ **Aura** | Brilla con todos los frutos, y se debilita y enrojece al perderlos. El animal elegido la tiñe con su color; la amistad la hace crecer. |
+| ✨ **Aura** | Brilla con todos los frutos, y se debilita y enrojece al perderlos. La mascota elegida la tiñe con su color; la amistad la hace crecer. |
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
-| 🗺️ **Tres etapas por reino** | Rescatar a un animal, ayudar al guardián del otro reino y vencer al jefe. |
+| 🗺️ **Tres etapas por reino** | Rescatar a una mascota, ayudar al guardián del otro reino y vencer al jefe. |
 | 🧭 **Expediciones** | Cinco mundos en un vehículo compartido: selva en jeep, cavernas en vagoneta, mar en barco, fondo marino en submarino y volcán en aeronave. Uno maneja, el otro alumbra, y en cada posta cambian de puesto. |
 | 💎 **Tesoros** | Tres piezas por expedición y un adorno nuevo para el reino. |
-| 🌟 **Nivel espiritual** | Da dones: más vida, fusión más larga y animales que descansan menos. |
+| 🌟 **Nivel espiritual** | Da dones: más vida, fusión más larga y mascotas que descansan menos. |
 | 🤲 **Bendecir** | Llenos los dos, dan fruto al guardián hasta completar su barra. |
 | ⚙️ **Opciones** | Emergentes dentro del juego: volúmenes, vibración, pantalla y dificultad. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
@@ -53,11 +53,11 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 📅 **Reto del día** | Un mapa nuevo cada día, igual para todos, con racha. |
 | 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
 | 🌅 **Portada** | El primer toque despierta la luz, el León, las palomas y una melodía de coronación. |
-| 🎼 **Música** | Chiptune original: una melodía por reino, una por jefe y el *Himno de la Luz* en el inicio. Cada poder, animal, trampa y evento tiene su propio efecto. |
+| 🎼 **Música** | Chiptune original: una melodía por reino, una por jefe una fanfarria alegre en el menú. Cada poder, animal, trampa y evento tiene su propio efecto. |
 
 ## 🐾 Los diez
 
-| Animal | Fruto | Poder | Reino |
+| Mascota | Fruto | Poder | Reino |
 |---|---|---|---|
 | Serafiel | Gozo | Alas: un salto más en el aire | Bosque del Gozo |
 | Estrella 🐶 | Gratitud | Embestida que rompe rocas | Bosque del Gozo |

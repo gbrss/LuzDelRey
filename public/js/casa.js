@@ -43,16 +43,16 @@ const AMIGO = ['¡Qué lindo está todo!', 'Gracias por no rendirse.', 'Su luz l
 function entrarCasa() {
   if (mode === 'play' || mode === 'viaje') return; quitaBotonesV(); closePick(); show(); box.style.display = 'none'; const me = yoCasa(); for (const k in keys) keys[k] = false;
   CASA = { me, t: 0, P: [0, 1].map(i => ({ i, x: 600 + i * 40, y: GY, vx: 0, vy: 0, face: i ? -1 : 1, on: 1, idle: 0 })), o: null, parts: [], ball: null, pone: null, tp: 0, luz: 0, cd: {}, A: V.pets.map((id, k) => ({ id, x: 150 + k * 127 % (CW - 300), y: 0, d: k % 2 ? 1 : -1, st: 'idle', t: 1 + k % 4, idle: 0 })) };
-  mode = 'casa'; mainEl.className = 'online casa j' + me; cam = 620 - vw / 2; music(3, 0); casaButtons(); sizeNow(); say(V.pets.length ? 'Acérquense a una mascota y toquen Mimar.' : 'Su reino los espera. Cuando rescaten animales, vivirán aquí.');
+  mode = 'casa'; mainEl.className = 'online casa j' + me; cam = 620 - vw / 2; music(3, 0); casaButtons(); sizeNow(); say(V.pets.length ? 'Acérquense a una mascota y toquen Mimar.' : 'Su reino los espera. Cuando rescaten mascotas, vivirán aquí.');
 }
 function casaButtons() {
   document.querySelectorAll('.dar').forEach(b => { b.textContent = CASA.pone ? 'Poner' : 'Mimar'; }); document.querySelectorAll('.pow').forEach(b => { b.textContent = CASA.pone ? 'Cancelar' : 'Adornar'; });
-  document.querySelectorAll('.cam').forEach((b, i) => { b.innerHTML = ''; el('span', NAMES[i], '', b); el('em', 'Llamar animal', '', b); });
+  document.querySelectorAll('.cam').forEach((b, i) => { b.innerHTML = ''; el('span', NAMES[i], '', b); el('em', 'Llamar mascota', '', b); });
 }
 const cparts = (x, y, c, n, v = 60) => { for (let k = 0; k < n; k++) CASA.parts.push({ x, y, vx: (Math.random() - .5) * v * 2, vy: -Math.random() * v - 10, c, t: .7 + Math.random() * .7 }); };
 const ccorazon = (x, y) => CASA.parts.push({ x, y, vx: (Math.random() - .5) * 20, vy: -26, c: '#ff6b81', t: 1.5, h: 1 });
 function casaAct(k) { // botones y teclas
-  const p = CASA.P[CASA.me]; if (k === 'd') { if (CASA.pone != null) return ponerAdorno(); const g_ = V.guard.map((q, n) => [q, 190 + n * 285]).find(q => Math.abs(q[1] - p.x) < 34), a = cerca(p.x); if (g_ && !a) { sfx('c3'); return say(GUIA[g_[0]].n + ': ' + AMIGO[(CASA.t / 3 | 0) % AMIGO.length]); } a ? menuMascota(a) : say(V.pets.length ? 'Acércate más, o toca Llamar animal.' : 'Aún no hay animales. ¡Vayan a rescatarlos!'); }
+  const p = CASA.P[CASA.me]; if (k === 'd') { if (CASA.pone != null) return ponerAdorno(); const g_ = V.guard.map((q, n) => [q, 190 + n * 285]).find(q => Math.abs(q[1] - p.x) < 34), a = cerca(p.x); if (g_ && !a) { sfx('c3'); return say(GUIA[g_[0]].n + ': ' + AMIGO[(CASA.t / 3 | 0) % AMIGO.length]); } a ? menuMascota(a) : say(V.pets.length ? 'Acércate más, o toca Llamar mascota.' : 'Aún no hay mascotas. ¡Vayan a rescatarlas!'); }
   if (k === 'p') { if (CASA.pone != null) { CASA.pone = null; casaButtons(); } else menuAdornos(); }
 }
 const cerca = x => CASA.A.filter(a => Math.abs(a.x - x) < 60).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
@@ -60,10 +60,9 @@ const cerca = x => CASA.A.filter(a => Math.abs(a.x - x) < 60).sort((a, b) => Mat
 /* ---------- mascotas ---------- */
 // punto favorito de cada una: vale el doble
 const GUSTA = [3, 0, 4, 2, 1, 0, 4, 3, 2, 5], MIMOS = ['Acariciar', 'Dar comida', 'Jugar', 'Cepillar', 'Arrullar', 'Truco', 'Vestir', 'Foto juntos'];
-const petCanvas = (id, pose = 'sit') => { const k = canvas(46, 44), o = x2, l = lo; k.getContext('2d').drawImage(petSprite(id, pose), 0, 6); return k; };
 const latidos = id => '♥'.repeat(corazones(id)) + '♡'.repeat(5 - corazones(id));
 function menuMascota(a) {
-  const id = a.id, c = caja(PETS[id].n, 'opc mimos'); c.append(petCanvas(id)); el('p', latidos(id), 'cor', c); el('p', corazones(id) < 5 ? 'Amistad ' + V.am[id] % 10 + ' de 10 para el próximo corazón' : 'Amistad completa: su poder descansa 30% menos', '', c);
+  const id = a.id, c = caja(PETS[id].n, 'opc mimos'); c.append(petViva(id)); el('p', latidos(id), 'cor', c); el('p', corazones(id) < 5 ? 'Amistad ' + V.am[id] % 10 + ' de 10 para el próximo corazón' : 'Amistad completa: su poder descansa 30% menos', '', c);
   const g_ = el('div', '', 'two', c); MIMOS.forEach((n, k) => btn(n, () => { if (k === 6) return menuVestir(a); closePick(); if (k === 7) return foto_(a); mimar(id, k); ev2({ k: 'mimo', id, a: k }); }, '', g_)); btn('Cerrar', closePick, 'go', c);
 }
 function menuVestir(a) { const id = a.id, c = caja('Vestir a ' + PETS[id].n, 'opc mimos'), g_ = el('div', '', 'tres', c); ACC.forEach((n, k) => { const b = btn(n, () => { V.acc[id] = k; save(); closePick(); cparts(a.x, GY - 30, '#ffe95a', 14); sfx('animal', id); }, '', g_); b.setAttribute('aria-pressed', V.acc[id] === k); }); btn('Volver', () => menuMascota(a), 'go', c); }
@@ -75,7 +74,7 @@ function mimar(id, k, otro) {
   if (CASA.t > (CASA.cd[key] || 0)) { CASA.cd[key] = CASA.t + 20; const antes = corazones(id); V.am[id] = Math.min(50, V.am[id] + (fav ? 2 : 1)); save(); if (corazones(id) > antes) { sfx('plenitud'); vib([20, 40, 20]); t += '. ¡Un corazón más de amistad!'; } else if (fav) t += '. ¡Es lo que más le gusta!'; else t += '.'; } else t += '.'; say(PETS[id].n + ' ' + t); if (k === 0) vib([12, 30, 12, 30, 12]);
 }
 function llamar(id, otro) { const a = CASA.A.find(a => a.id === id); if (!a) return; a.st = 'ven'; a.q = otro ? 1 - CASA.me : CASA.me; a.t = 25; sfx('animal', id); if (!otro) say(PETS[id].n + ' viene contigo.'); }
-function menuLlamar() { if (!V.pets.length) return say('Aún no hay animales. ¡Vayan a rescatarlos!'); const c = caja('¿A quién llamas?', ''), g_ = el('div', '', 'diez', c); V.pets.forEach(id => { const b = btn('', () => { closePick(); llamar(id); ev2({ k: 'llama', id }); }, '', g_); b.append(petCanvas(id)); el('span', PETS[id].n, '', b); el('small', latidos(id), '', b); }); }
+function menuLlamar() { if (!V.pets.length) return say('Aún no hay mascotas. ¡Vayan a rescatarlas!'); const c = caja('¿A quién llamas?', ''), g_ = el('div', '', 'diez', c); V.pets.forEach(id => { const b = btn('', () => { closePick(); llamar(id); ev2({ k: 'llama', id }); }, '', g_); b.append(petViva(id)); el('span', PETS[id].n, '', b); el('small', latidos(id), '', b); }); }
 
 /* ---------- adornar ---------- */
 function menuAdornos() {

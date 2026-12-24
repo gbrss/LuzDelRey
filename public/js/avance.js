@@ -12,7 +12,7 @@ const D_ = () => DIF[G?.dif ?? 1];
 /* ---------- nivel espiritual ---------- */
 // Sube con los frutos llenos (hasta 11), cada guardián bendecido (5) y cada recuerdo de los hijos de Aurora (4) y cada expedición (5).
 const nivel = () => V.spirit + V.guard.length + V.kit.length + V.exp.filter(Boolean).length;
-const DONES = [[4, 'Un fruto más de vida'], [7, 'La fusión dura 13 segundos'], [10, 'Los animales descansan menos'], [13, 'Otro fruto más de vida'], [16, 'La fusión dura 16 segundos'], [20, 'Luz plena: dar fruto nunca te lo quita']];
+const DONES = [[4, 'Un fruto más de vida'], [7, 'La fusión dura 13 segundos'], [10, 'Las mascotas descansan menos'], [13, 'Otro fruto más de vida'], [16, 'La fusión dura 16 segundos'], [20, 'Luz plena: dar fruto nunca te lo quita']];
 const vidaMax = n => 5 + (n >= 4) + (n >= 13), fusionMax = n => n >= 16 ? 16 : n >= 7 ? 13 : 10;
 const corazones = id => Math.min(5, V.am[id] / 10 | 0);
 const descanso = id => PETS[id].cd * ((G?.niv ?? nivel()) >= 10 ? .75 : 1) * (1 - corazones(id) * .06);

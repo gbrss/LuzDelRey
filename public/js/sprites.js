@@ -113,9 +113,9 @@ const PETS = [
   { n: 'Luna', f: 'Benignidad', p: 'Luz', d: 'Ilumina lo oscuro y revela lo oculto.', c: '#ff9f43', cd: 10, dog: 1 },
   { n: 'Estrella', f: 'Gratitud', p: 'Embestida', d: 'Corre brillando y rompe rocas.', c: '#ff7f50', cd: 1.2, dog: 1 }
 ];
-function petSprite(id, pose) { // walk0..3 sit sleep
+function petSprite(id, pose) { // walk0..3 sleep sit; sit1: sentado con la cola al otro lado, sitb: parpadea
   return once('p' + id + pose, () => mk(46, 38, B => {
-    const dog = PETS[id].dog, wk = pose.startsWith('walk') ? +pose[4] : -1, sit = pose === 'sit', zz = pose === 'sleep';
+    const dog = PETS[id].dog, wk = pose.startsWith('walk') ? +pose[4] : -1, sit = pose.startsWith('sit'), cola = pose === 'sit1', ojosC = pose === 'sitb', zz = pose === 'sleep';
     const W = '#fbf6ef', K = '#2a2430', K2 = '#453c4e';
     const base = [W, '#33262a', W, K, '#a08262', K, '#1d1a26', '#342a2c', W, W][id];
     const legC = [W, '#33262a', W, W, W, K, '#1d1a26', '#342a2c', W, W][id];
@@ -124,7 +124,7 @@ function petSprite(id, pose) { // walk0..3 sit sleep
     if (!dog) {
       if (zz) { B.e(17, 30, 13, 6, base); B.l(5, 31, 14, 35, 3, tailC); }
       else {
-        const tw = wk < 0 ? 0 : wk % 2;
+        const tw = wk < 0 ? cola ? -2 : 0 : wk % 2;
         B.l(8, 24, 4, 18, 3, tailC); B.l(4, 18, 5 + tw, 9, 3, tailC); B.l(5 + tw, 9, 8 + tw, 7, 3, tailC);
         if (sit) { B.e(16, 27, 9, 8, base); B.e(20, 22, 7, 7, base); B.r(11, 33, 8, 3, legC); B.r(22, 26, 3, 10, legC); B.r(26, 26, 3, 10, legC); }
         else { B.r(10 + st(2), 27, 3, 9 - lf(2), legC); B.r(24 + st(0), 27, 3, 9 - lf(0), legC); B.e(17, 24, 11, 6.5, base); B.r(13 + st(0), 27, 3, 9 - lf(1), legC); B.r(27 + st(2), 27, 3, 9 - lf(3), legC); }
@@ -158,6 +158,7 @@ function petSprite(id, pose) { // walk0..3 sit sleep
       B.off();
       const ec = ['#d3d84a', '#b9cf5a', '#c8c850', '#b98a3a', '#8cc152', '#b5c04e', '#ffc93c', '#e8b83a'][id];
       if (zz) { B.r(hx - 6, hy + 1, 4, 1, id > 4 || id === 1 ? '#c9b8d8' : INK); B.r(hx + 3, hy + 1, 4, 1, id > 4 || id === 1 ? '#c9b8d8' : INK); }
+      else if (ojosC) for (const a of [hx - 6, hx + 3]) B.r(a, hy, 4, 1, id > 4 || id === 1 ? '#c9b8d8' : INK);
       else for (const a of [hx - 6, hx + 3]) { B.r(a, hy - 2, 4, 4, ec); B.r(a + 2, hy - 2, 1, 4, INK); B.r(a + 1, hy - 2, 1, 1, '#fff'); }
       const nose = [1, 3, 4].includes(id) || id === 0 ? '#f08a92' : id === 2 || id === 5 ? '#4a3a40' : '#5a4650';
       B.r(hx - 1, hy + 2, 3, 2, nose); B.r(hx, hy + 4, 1, 1, '#7a4a55'); B.r(hx - 2, hy + 5, 2, 1, id > 5 ? '#8a7a96' : '#7a4a55'); B.r(hx + 1, hy + 5, 2, 1, id > 5 ? '#8a7a96' : '#7a4a55');
@@ -166,7 +167,7 @@ function petSprite(id, pose) { // walk0..3 sit sleep
       const tan = '#c97f45';
       if (zz) { B.e(17, 31, 13, 5, W); }
       else {
-        const tg = wk < 0 ? (sit ? 2 : 0) : wk % 2 * 2; B.l(7, 21, 3 + tg, 12, 3, W);
+        const tg = wk < 0 ? (cola ? -1 : sit ? 3 : 0) : wk % 2 * 2; B.l(7, 21, 3 + tg, 12, 3, W);
         if (sit) { B.e(15, 28, 8, 8, W); B.l(16, 26, 24, 20, 10, W); B.r(10, 33, 9, 3, W); B.r(23, 24, 3, 12, W); B.r(27, 24, 3, 12, W); }
         else { B.r(9 + st(2), 24, 3, 12 - lf(2), W); B.r(24 + st(0), 24, 3, 12 - lf(0), W); B.e(17, 22, 12, 5.5, W); B.e(26, 20, 5, 6, W); B.r(12 + st(0), 24, 3, 12 - lf(1), W); B.r(27 + st(2), 24, 3, 12 - lf(3), W); }
       }
@@ -179,7 +180,7 @@ function petSprite(id, pose) { // walk0..3 sit sleep
       B.on(); B.r(hx - 1, hy - 8, 3, 9, W); B.off();
       B.r(hx - 6, hy - 5, 3, 2, tan); B.r(hx + 4, hy - 5, 3, 2, tan); B.e(hx - 5, hy + 4, 3, 2.5, tan); B.e(hx + 6, hy + 4, 3, 2.5, tan);
       B.e(hx + 1, hy + 4, 4.5, 4, W);
-      if (zz) { B.r(hx - 5, hy, 3, 1, '#b9b0c8'); B.r(hx + 4, hy, 3, 1, '#b9b0c8'); } else for (const a of [hx - 5, hx + 4]) { B.r(a, hy - 2, 3, 3, '#7a4624'); B.r(a + 1, hy - 1, 2, 2, INK); B.r(a, hy - 2, 1, 1, '#fff'); }
+      if (zz) { B.r(hx - 5, hy, 3, 1, '#b9b0c8'); B.r(hx + 4, hy, 3, 1, '#b9b0c8'); } else if (ojosC) { B.r(hx - 5, hy, 3, 1, '#b9b0c8'); B.r(hx + 4, hy, 3, 1, '#b9b0c8'); } else for (const a of [hx - 5, hx + 4]) { B.r(a, hy - 2, 3, 3, '#7a4624'); B.r(a + 1, hy - 1, 2, 2, INK); B.r(a, hy - 2, 1, 1, '#fff'); }
       B.r(hx - 1, hy + 1, 4, 3, INK); B.r(hx, hy + 1, 1, 1, '#8a8296'); B.r(hx + 1, hy + 4, 1, 2, INK); B.r(hx - 1, hy + 6, 5, 1, INK); if (wk >= 0 || sit) B.r(hx, hy + 7, 3, 2, '#ff7b8a');
     }
   }, { ink: id === 6 ? '6f6cc0' : id === 7 ? '7a5f86' : '1c1230' }));

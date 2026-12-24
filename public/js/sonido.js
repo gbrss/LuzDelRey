@@ -8,7 +8,6 @@ const midi = s => { const m = s.match(/^([A-G])([#b]?)(\d)$/); return 12 * (+m[3
 const A1 = ['C|G4:1 E5:1.5 D5:.5 C5:1', 'G/B|D5:2 B4:1 G4:1', 'Am|A4:1 C5:1 E5:1.5 D5:.5', 'Em/G|B4:3 G4:1', 'F|A4:1 F5:1.5 E5:.5 D5:1', 'C/E|E5:2 C5:1 G4:1', 'Dm|F4:1 A4:1 D5:1.5 C5:.5', 'Gsus|C5:2 B4:2'];
 const A2 = [...A1.slice(0, 5), 'C/E|G5:2 E5:1 C5:1', 'Fm|F5:1.5 Eb5:.5 D5:1 C5:1', 'C|C5:3 -:1'];
 const B1 = ['F|C5:1 A5:2 G5:1', 'G|G5:1.5 F5:.5 D5:2', 'Em|B4:1 G5:2 F5:1', 'Am|E5:3 C5:1', 'Dm|D5:1 F5:1 A5:1.5 G5:.5', 'Fm|F5:1 Ab5:2 G5:1', 'C/G|E5:1.5 G5:.5 C6:2', 'G|B5:1.5 A5:.5 G5:2'];
-const HYMN = [...A1, ...A2, ...B1, ...A2];
 const NANA = ['Am|E5:2 C5:1', 'F|A4:2 C5:1', 'C|G5:2 E5:1', 'G|D5:3', 'Dm|F5:1.5 E5:.5 D5:1', 'Am|E5:1 C5:1 A4:1', 'E|B4:1 G#4:1 B4:1', 'Am|A4:3', 'F|A5:2 F5:1', 'G|G5:2 D5:1', 'C|E5:1 G5:1 C6:1', 'Am|A5:3', 'Dm|F5:1.5 G5:.5 A5:1', 'Am/E|E5:2 C5:1', 'E|D5:1 C5:1 B4:1', 'Am|A4:3'];
 const CAMINO = ['Am|A4:1 B4:.5 C5:.5 E5:2', 'G|D5:1.5 C5:.5 B4:2', 'F|C5:1 D5:.5 E5:.5 A5:2', 'C|G5:2 E5:2', 'F|F5:1.5 E5:.5 C5:2', 'C/E|E5:1.5 D5:.5 C5:2', 'Dm|D5:1 F5:1 E5:1 D5:1', 'E|E5:2 G#4:1 B4:1', 'F|A5:2 G5:1 F5:1', 'G|G5:1.5 A5:.5 B5:2', 'Em|G5:1 E5:1 B4:2', 'Am|C5:3 E5:1', 'F|F5:1 A5:2 G5:1', 'C/G|E5:2 G5:2', 'E|D5:1 C5:1 B4:2', 'Am|A4:3 -:1'];
 const PRADO_A = ['C|E5:1 G5:.5 E5:.5 C5:1 D5:1', 'F|F5:1 A5:1 G5:1 F5:1', 'C/E|E5:1.5 D5:.5 C5:1 G4:1', 'G|D5:2 B4:1 G4:1', 'Am|C5:1 E5:.5 C5:.5 A4:1 B4:1', 'F|C5:1 F5:1.5 E5:.5 D5:1', 'G|D5:1.5 E5:.5 D5:1 B4:1', 'C|C5:3 G4:1'];
@@ -34,13 +33,18 @@ const CORONA = ['Am|A4:1.5 B4:.5 C5:1 E5:1', 'F|A5:3 G5:1', 'C|E5:1.5 F5:.5 G5:1
   'F|A5:1.5 C6:.5 C6:2', 'G|B5:1.5 D6:.5 D6:2', 'Em|E6:1 D6:1 B5:1 G5:1', 'Am|A5:3 C6:1', 'F|D6:1 C6:1 A5:1 F5:1', 'C/G|G5:1.5 C6:.5 E6:2', 'Dm|D6:1 C6:1 A5:1 D6:1', 'G|D6:2 B5:2',
   'C|G5:1 C6:1 E6:2', 'G/B|D6:1.5 C6:.5 B5:2', 'Am|C6:1 B5:1 A5:1 E5:1', 'Em/G|G5:3 B5:1', 'F|A5:1 C6:1 F5:1 A5:1', 'C/E|G5:2 C6:2', 'Dm|D6:1.5 C6:.5 A5:1 D6:1', 'G|B5:1 C6:1 D6:2',
   'C|E6:3 D6:1', 'G/B|D6:1 B5:1 G5:2', 'Am|C6:1 E6:1 C6:1 A5:1', 'F|A5:3 C6:1', 'Fm|C6:1 Ab5:1 F5:1 Ab5:1', 'C/G|G5:2 E6:2', 'G|D6:3 B5:1', 'C|C6:4'];
+// menú y reino propio: fanfarria alegre en tono mayor
+const FIESTA_A = ['C|G4:.5 C5:.5 E5:1 G5:1.5 E5:.5', 'F|A5:1.5 G5:.5 F5:1 A5:1', 'C/E|G5:1.5 E5:.5 C5:1 E5:1', 'G|D5:1 E5:.5 F5:.5 D5:2', 'C|G4:.5 C5:.5 E5:1 G5:1.5 C6:.5', 'F|A5:1 C6:1 A5:1 F5:1', 'G|G5:1 B5:1 D6:1 B5:1', 'C|C6:3 G5:1'];
+const FIESTA = [...FIESTA_A, 'Am|C6:1.5 B5:.5 A5:1 E5:1', 'Em|G5:1.5 A5:.5 B5:2', 'F|A5:1.5 G5:.5 F5:1 C6:1', 'C|G5:1 E5:1 G5:2', 'Dm|F5:1 A5:1 D6:1.5 C6:.5', 'C/E|C6:1 G5:1 E5:2', 'F|A5:1 C6:1 D6:1 C6:1', 'G|B5:1 C6:.5 D6:.5 G5:2', ...FIESTA_A,
+  'C|E6:1.5 D6:.5 C6:1 G5:1', 'G/B|D6:1.5 C6:.5 B5:1 G5:1', 'Am|C6:1.5 B5:.5 A5:1 C6:1', 'Em/G|B5:1 G5:1 E5:2', 'F|A5:1 C6:1 F5:1 A5:1', 'C/E|G5:1 C6:1 E6:2', 'Dm|D6:1 C6:.5 A5:.5 F5:1 A5:1', 'G|B5:1 D6:1 G5:2',
+  'F|C6:1 D6:.5 C6:.5 A5:2', 'G|D6:1 E6:.5 D6:.5 B5:2', 'C|E6:1 D6:1 C6:1 G5:1', 'Am|A5:1 C6:1 E6:2', 'F|D6:1 C6:1 A5:1 C6:1', 'G|B5:1 D6:1 B5:1 D6:1', 'C|E6:1 C6:1 E6:1 G5:1', 'C|C6:3 -:1'];
 const SONGS = [
   { m: [...PRADO_A, ...PRADO_A, ...PRADO_B, ...PRADO_A], bpm: 98, key: 2, beats: 4, lead: 'dulce', arp: 1, drum: 1.1 },           // Bosque del Gozo
   { m: NANA, bpm: 84, key: 0, beats: 3, lead: 'caja', oct: 12, arp: 1, pad: 1.2, echo: 1.4 },                                   // Cumbres de la Fe
   { m: CAMINO, bpm: 80, key: -2, beats: 4, lead: 'flauta', arp: 1, drum: .7 },                                                 // Desierto de la Esperanza
   { m: VUELO, bpm: 106, key: -2, beats: 3, lead: 'arpa', arp: 1, pad: 1.3, echo: 1.3, second: 1 },                              // Nubes de la Humildad
   { m: GLORIA, bpm: 74, key: -4, beats: 4, lead: 'coral', arp: 1, pad: 1.8, second: 1, drum: .7 },                              // Ciudad de Luz
-  { m: HYMN, bpm: 68, key: 0, beats: 4, lead: 'dulce', arp: 1, pad: 1.4, second: 1 },                                           // Inicio
+  { m: FIESTA, bpm: 114, key: 2, beats: 4, lead: 'dulce', arp: 1.3, pad: 1.5, second: 1, epica: .72, alegre: 1 },               // Inicio
   { m: [...A2, ...B1, ...A2], bpm: 78, key: 5, beats: 4, lead: 'caja', arp: 1, pad: 1.4, echo: 1.2 },                           // Reino bendecido
   { m: [...A1, ...A2], bpm: 52, key: -3, beats: 4, lead: 'nada', arp: .5, pad: 1.8 },                                           // Narración
   { m: PRUEBA, bpm: 124, key: 0, beats: 4, lead: 'dulce', arp: 1, drum: 1.6, boss: 1 },                                         // El Miedo
@@ -110,9 +114,10 @@ function playBar(id, i, t, first) {
   }
   // portada: timbales, cornos una octava abajo, bajo profundo y platillo al abrir cada parte
   if (s.epica) {
-    const fz = [.7, .85, 1, 1.1][Math.min(3, pass)], timb = (at, v) => { note(hz(bass), t + at * q, .12, { w: 'sine', a: .003, s: .3, k: .12, r: .5, v: v * fz, lp: 500, rv: .5 }); hiss(t + at * q, .09, .05 * v * fz, 240); };
-    timb(0, .42); timb(2, .3); if (pass) { timb(1.5, .16); timb(3, .24); timb(3.5, .2); } if (i % 8 === 7) for (let k = 0; k < 8; k++) timb(3 + k / 8, .1 + k * .035);
-    if (pass) for (let k = 0; k < 8; k++) hiss(t + k * q / 2, .05, k % 2 ? .012 : .02, k % 2 ? 5200 : 3000); if (pass > 1) { hiss(t + q, .16, .045, 1700); hiss(t + 3 * q, .18, .055, 1700); }
+    const ps = s.alegre ? 2 + pass % 2 : pass, fz = [.7, .85, 1, 1.1][Math.min(3, ps)] * s.epica, timb = (at, v) => { note(hz(bass), t + at * q, .12, { w: 'sine', a: .003, s: .3, k: .12, r: .5, v: v * fz, lp: 500, rv: .5 }); hiss(t + at * q, .09, .05 * v * fz, 240); };
+    timb(0, .42); timb(2, .3); if (ps) { timb(1.5, .16); timb(3, .24); timb(3.5, .2); } if (i % 8 === 7) for (let k = 0; k < 8; k++) timb(3 + k / 8, .1 + k * .035);
+    if (ps) for (let k = 0; k < 8; k++) hiss(t + k * q / 2, .05, k % 2 ? .012 : .02, k % 2 ? 5200 : 3000); if (ps > 1) { hiss(t + q, .16, .045, 1700); hiss(t + 3 * q, .18, .055, 1700); if (s.alegre) { hiss(t + 3.5 * q, .06, .03, 1900); hiss(t + 3.75 * q, .06, .035, 1900); } }
+    if (s.alegre) for (const m of b.n) if (m.n != null) note(hz(m.n + K + 12), t + m.t * q, .12, { w: 'sine', a: .004, s: .12, k: .22, r: .5, v: .045, pan: .25, rv: .5, ec: .2 }); // campanitas
     for (const m of b.n) if (m.n != null) note(hz(m.n + K - 12), t + m.t * q, m.d * q * .96, { w: 'p50', det: [-5, 5], a: .045, s: .8, k: .2, r: .22, v: .042 * fz, vib: 6, lp: 1300, rv: .5, pan: -.2 });
     for (const x of [bass - 12, bass]) note(hz(x), t, s.beats * q * .97, { w: 'p25', det: [-6, 6], a: .08, s: .8, r: .3, v: .03 * fz, lp: 520, rv: .3 }); if (i % 8 === 0) { hiss(t, 1.7, .075, 6200); hiss(t, 1.1, .05, 3400); }
   }
@@ -121,15 +126,15 @@ function playBar(id, i, t, first) {
   if (s.drum && !intro) for (let k = 0; k < s.beats; k++) { if (s.boss) { if (k % 2 === 0) note(70, t + k * q, .06, { w: 'sine', a: .003, s: .2, r: .12, v: .3, lp: 400 }); else hiss(t + k * q, .13, .05, 1800); hiss(t + (k + .5) * q, .03, .02, 7000); } else { hiss(t + (k + .5) * q, .045, .011 * s.drum, 7500); if (k === 2) hiss(t + k * q, .1, .013 * s.drum, 2600); } }
   return s.beats * q;
 }
-const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 2.43, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78, 1.6]; // iguala el volumen entre canciones
+const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 1.5, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78, 1.6]; // iguala el volumen entre canciones
 const PORTADA = 18, HOME = 5, FIN = 6, NARR = 7, BOSSM = 8;
 
 /* ---------- canciones grabadas ---------- */
 // Cada canción es un archivo ya mezclado que el sistema repite solo: no depende de lo ocupado que esté el juego.
-const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [7.1088, 120.05], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024], [0.05, 87.3228]], PISTAS = new Map();
+const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [0.05, 84.2605], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024], [0.05, 87.3228]], PISTAS = new Map();
 function pista(id) {
   const ya = PISTAS.get(id); if (ya) { PISTAS.delete(id); PISTAS.set(id, ya); return ya; }
-  const p = fetch('/musica/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });
+  const p = fetch('/musica/' + (id === HOME ? 'inicio' : id) + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });
   PISTAS.set(id, p); p.catch(() => PISTAS.delete(id)); for (const k of PISTAS.keys()) { if (PISTAS.size <= 4) break; if (k !== SND.song?.id && k !== id) PISTAS.delete(k); } return p;
 }
 function calla(seg = .4) { const c = SND.cur; SND.cur = null; SND.vivo = false; if (!c) return; const t = SND.ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + seg); c.s.stop(t + seg + .05); }
