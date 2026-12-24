@@ -86,6 +86,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/juego.js      física, reglas, dibujo y pantallas
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
+  js/partida.js    pausar y continuar una partida
   js/voz.js        la voz de la apertura
   js/sonido.js     música
   js/efectos.js    efectos de sonido
@@ -123,6 +124,7 @@ npm test
 | `local.cjs` | Un robot termina los cinco reinos en un mismo teléfono |
 | `solo.cjs` | Termina los cinco reinos en individual, con cada personaje |
 | `tactil.cjs` | El salto nunca se traba, se elige animal con un toque y cada uno recarga por su cuenta |
+| `continuar.cjs` | Ir al menú y volver no reinicia la partida: en línea, en individual y al cerrarse la página |
 | `apertura.cjs` | La introducción sale al comenzar, en individual y en línea, y no se repite entre reinos |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |

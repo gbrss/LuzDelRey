@@ -14,7 +14,7 @@ function newGame(lv) {
   for (const k in keys) keys[k] = false;
   const L = build(lv);
   G = { lv, L, P: [0, 1].map(i => ({ i, x: 60 + i * 44, y: GY, vx: 0, vy: 0, on: null, face: 1, n: 4, inv: 0, down: 0, safe: 60 + i * 44, coy: 0, buf: 0, dash: 0, air: 1, cd: 0, shadow: 0, idle: 0, tr: [], pet: null, drain: 0, joy: 0 })), love: 15, peace: 15, fuse: 0, shield: 0, freeze: 0, light: 0, meters: [0, 0], gems: 0, downs: 0, check: 80, parts: [], loose: [], shots: [], win: 0, fade: 0, t: 0, boss: { hp: BOSS[lv].hp, max: BOSS[lv].hp, x: L.boss.x0 + 300, y: GY, vy: 0, vx: 0, on: 0, dead: 0, st: 'walk', t: 1.5, tg: 0, inv: 0, cyc: 0, sw: 0 } };
-  G.dyn0 = L.dyn.slice();
+  G.dyn0 = L.dyn.slice(); G.modo = modo(); hold = false; NET.menu = false;
   // la recarga es de cada animal, no del jugador: sigue corriendo aunque elijan otro
   G.cds = {}; for (const p of G.P) Object.defineProperty(p, 'cd', { get: () => G.cds[p.pet] || 0, set: v => { if (p.pet != null) G.cds[p.pet] = v; } });
   for (const c of L.cages) if (V.pets.includes(c.id)) c.free = 1;
@@ -188,6 +188,7 @@ function step(dt) {
     else if (auth()) { ev('gana'); win(); }
   }
   for (const p of G.parts) { p.t -= dt; p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; } G.parts = G.parts.filter(p => p.t > 0).slice(-260);
+  if ((fotoT -= dt) <= 0) { fotoT = 3; guardaFoto(); }
   escucha(dt); ui(); netTick(dt);
 }
 function lightAltar(k) { if (!k || G.check >= k.x) return; G.check = k.x; G.peace = Math.min(100, G.peace + 12); for (const q of G.P) if (!q.down && q.n < HP) q.n++; sfx('altar'); burst(k.x, GY - 40, '#ffe95a', 26); say('Altar encendido: desde aquí continúan.'); }
@@ -318,7 +319,7 @@ function hud(cx, oy) {
   const w = Math.min(190, (W - 50) / 4), gx = q => q < 2 || W < 830 ? 10 + q * (w + 10) : W - (4 - q) * (w + 10); [['Amor', G.love / 100, '#ff6b81'], ['Paz', G.peace / 100, '#8be9fd'], ...KPETS[G.lv].map((id, i) => [PETS[id].f, G.meters[i] / NEED, PETS[id].c])].forEach(([n, v, c], q) => { const x = gx(q); txt(n, x, 58, 6, v >= 1 ? '#fff6a0' : '#fff'); meter(x, 63, w, v, c); });
   const S = (x, y) => [(x - cx) * k, (y + oy) * k], b = G.boss;
   for (const p of G.P) { if (p.down) { const [a, c] = S(p.x, p.y - 56); txt(Math.ceil(p.down) + '', a, c - 12, 12, '#ff8a9a', 'center'); meter(a - 24, c - 8, 48, p.down / 15, '#ff4a6e', 5); } const [a, c] = S(p.x, 0); if (a < 0 || a > W) { const m = Math.round(Math.abs(p.x - G.P[1 - p.i].x) / 20) + ' m', l = a < 0; txt(l ? '◀' : '▶', l ? 14 : W - 14, 130, 14, p.i ? '#ff8cc0' : '#7fa8ff', 'center'); txt(NAMES[p.i] + ' ' + m, l ? 28 : W - 28, 128, 7, '#fff', l ? 'left' : 'right'); } }
-  if (paused()) { g.fillStyle = 'rgba(9,6,28,.72)'; g.fillRect(0, H * .4, W, 78); txt(NET.st === 'dentro' ? 'Esperando a ' + NAMES[1 - NET.me] + '...' : 'Reconectando...', W / 2, H * .4 + 34, 10, '#ffe95a', 'center'); txt('La partida está en pausa', W / 2, H * .4 + 56, 7, '#fff', 'center'); }
+  if (paused()) { g.fillStyle = 'rgba(9,6,28,.72)'; g.fillRect(0, H * .4, W, 78); txt(NET.menu && NET.peer ? NAMES[1 - NET.me] + ' fue al menú' : NET.st === 'dentro' ? 'Esperando a ' + NAMES[1 - NET.me] + '...' : 'Reconectando...', W / 2, H * .4 + 34, 10, '#ffe95a', 'center'); txt('La partida está en pausa', W / 2, H * .4 + 56, 7, '#fff', 'center'); }
   for (const d of G.L.dyn) if (d.k === 'gate') for (const [x, q] of [[d.a, d.pa], [d.b, d.pb]]) { const [a, e] = S(x, GY - 34); if (!q && a > 0 && a < W) txt('PISA', a, e, 7, '#8be9fd', 'center'); }
   if (SOLO.on && SOLO.stay) { const p = G.P[1 - SOLO.me], [a, e] = S(p.x, p.y - 62); txt('Espera aquí', a, e, 7, '#ffe95a', 'center'); }
   for (const c of G.L.cages) { const [a, e] = S(c.x, GY - 76); if (a > -40 && a < W + 40 && (!c.free || (c.at && G.t - c.at < 3))) txt(PETS[c.id].n, a, e, 8, PETS[c.id].c, 'center'); }
@@ -353,10 +354,10 @@ const btn = (t, f, c, p) => { const b = el('button', t, c, p); b.type = 'button'
 const st = (n, big, p) => { const s = el('div', '★'.repeat(n) + '☆'.repeat(3 - n), 'st' + (big ? ' big' : ''), p); s.setAttribute('aria-label', n + ' de 3 estrellas'); return s; };
 function show(cls) { scene = null; box.innerHTML = ''; box.className = cls || ''; box.style.display = cls === 'home' || cls === 'intro' ? 'flex' : 'block'; screen = ''; stopVoice(); box.style.background = ''; box.scrollTop = 0; for (const k in keys) keys[k] = false; }
 function homeScreen() {
-  if (mode === 'play' || mode === 'end') ev('inicio'); stopVoice(); mode = 'home'; closePick(); mainEl.className = 'menu'; homeInit(); music(3, 0); show('home');
+  if (mode === 'play' && !G.win) suspende(); else if (mode === 'end') ev('inicio'); stopVoice(); mode = 'home'; closePick(); mainEl.className = 'menu'; homeInit(); music(3, 0); show('home');
   const a = el('div'); el('div', 'LUZ DEL REY', 'logo', a); el('h1', V.name, '', a); el('div', 'Nivel espiritual ' + V.spirit + ' · ★ ' + total() + '/15', 'sub', a);
-  if (NET.on) el('div', NET.st !== 'dentro' ? 'Conectando...' : NET.peer ? '● ' + NAMES[1 - NET.me] + ' está en línea' : '○ Esperando a ' + NAMES[1 - NET.me], 'sub red', a);
-  const c = el('div', '', 'col'); if (ONLINE && !NET.on) btn('JUGAR A DISTANCIA', roomScreen, 'go', c); if (NET.on) btn('JUGAR', () => NET.peer ? mapScreen() : roomScreen(), 'go', c); else { btn('JUGAR SOLO', soloScreen, 'go solo', c); btn(PC.matches ? 'De a dos en este equipo' : 'De a dos en este teléfono', () => { SOLO.on = false; mapScreen(); }, 'par', c); }
+  if (NET.on) el('div', NET.st !== 'dentro' ? 'Conectando...' : NET.peer ? '● ' + NAMES[1 - NET.me] + (hold && !NET.menu && enCurso() ? ' te espera en la partida' : ' está en línea') : '○ Esperando a ' + NAMES[1 - NET.me], 'sub red', a);
+  const c = el('div', '', 'col'), pd = pendiente(); if (pd) btn('CONTINUAR: ' + THEMES[pd.lv].n, continuar, 'go sigue', c); if (ONLINE && !NET.on) btn('JUGAR A DISTANCIA', roomScreen, pd ? '' : 'go', c); if (NET.on) btn(pd ? 'Elegir otro reino' : 'JUGAR', () => NET.peer ? mapScreen() : roomScreen(), pd ? '' : 'go', c); else { btn('JUGAR SOLO', soloScreen, 'go solo', c); btn(PC.matches ? 'De a dos en este equipo' : 'De a dos en este teléfono', () => { SOLO.on = false; mapScreen(); }, 'par', c); }
   const t = el('div', '', 'two', c); if (NET.on) btn('Sala ' + NET.code, roomScreen, '', t); btn('Mi reino', custom, '', t); btn('Los diez', album, '', t); btn('Cómo jugar', help, '', t);
   const s = btn(SND.on ? 'Música: sí' : 'Música: no', () => { toggleSound(); s.textContent = SND.on ? 'Música: sí' : 'Música: no'; }, '', t);
   if (TOUCH.matches) btn(LAND.matches ? 'Ver en vertical' : 'Ver en horizontal', rotate, '', t).id = 'girar';
@@ -383,7 +384,7 @@ function roomScreen(code) {
   if (NET.on) {
     el('p', 'Sala', '', c); el('div', NET.code, 'code', c); const w = el('div', '', 'two', c); NAMES.forEach((n, i) => { const d = el('div', '', 'who', w), on = i === NET.me ? NET.st === 'dentro' : NET.peer; d.append(portrait(i, !on)); el('div', n, '', d); el('div', i === NET.me ? on ? 'Tú' : 'Conectando...' : on ? 'En línea' : 'Esperando...', on ? 'si' : 'no', d); });
     if (NET.st !== 'dentro' && NET.try > 2) el('p', 'No se pudo conectar. Puede que esta red bloquee las partidas en vivo: prueba con datos móviles u otro navegador.', '', c);
-    if (NET.peer) { el('p', '¡Ya están conectados!', '', c); btn('ELEGIR REINO', mapScreen, 'go', c); } else {
+    if (NET.peer) { el('p', '¡Ya están conectados!', '', c); { const pd = pendiente(); if (pd) btn('CONTINUAR: ' + THEMES[pd.lv].n, continuar, 'go sigue', c); btn('ELEGIR REINO', mapScreen, pd ? '' : 'go', c); } } else {
       el('p', 'Mándale el enlace a ' + NAMES[1 - NET.me] + '. Al abrirlo entra directo a esta sala.', '', c); const a = el('a', 'INVITAR POR WHATSAPP', 'wa', c); a.href = 'https://wa.me/?text=' + encodeURIComponent('¡Ven a jugar conmigo a Luz del Rey! ' + link()); a.target = '_blank'; a.rel = 'noopener';
       const b = btn('Copiar enlace', () => navigator.clipboard.writeText(link()).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = link(); }), '', c); }
     btn('Salir de la sala', () => { leave(); homeScreen(); }, '', c);
@@ -418,7 +419,7 @@ function openingGo() {
 }
 function openingStop() { if (INI.lv == null) return; INI.lv = null; stopVoice(); homeScreen(); }
 function intro(next) {
-  mode = 'home'; mainEl.className = 'menu'; audio(); show('intro'); scene = { t: 0, i: -1 }; music(NARR, 0);
+  if (mode === 'play' && !G.win) { hold = true; guardaFoto(); } mode = 'home'; mainEl.className = 'menu'; audio(); show('intro'); scene = { t: 0, i: -1 }; music(NARR, 0);
   const t = el('p', '', 'verso'), end = () => { if (!scene) return; scene = null; stopVoice(); next(); };
   t.setAttribute('aria-live', 'polite'); btn('Saltar', end, 'salta');
   narrate(i => { if (scene) scene.i = i; t.classList.remove('ve'); void t.offsetWidth; t.textContent = i < 0 ? '' : VOZ.txt[i]; t.classList.add('ve'); }, end);
@@ -437,7 +438,7 @@ function drawIntro() {
   x2.restore(); if (S.i >= 5) { const a = T * .8; spr(doveSprite((T * 7 | 0) % 2), c + Math.cos(a) * 74 - 20, ly + 34 + Math.sin(a * 2) * 12, Math.sin(a) > 0); }
   weather('spark', 0); if (S.g > .02) { x2.globalAlpha = S.g * .25; R(0, 0, vw, vh, '#fff3c4'); x2.globalAlpha = 1; }
 }
-function results() { closePick(); mode = 'end'; music(FIN); [0, 1, 2].forEach(k => setTimeout(() => { if (mode === 'end') sfx(k < s ? 'estrella' : 'noestrella', k); }, 350 + k * 420)); const i = G.lv, s = 1 + (G.gems === 3 ? 1 : 0) + (G.downs === 0 ? 1 : 0), was = V.stars[i], tot0 = total(); V.stars[i] = Math.max(was, s); V.open = Math.max(V.open, Math.min(5, i + 2)); save(); show(); el('h2', '¡Reino bendecido!'); st(s, 1); el('p', '★ Bendijeron a otro reino'); el('p', (G.gems === 3 ? '★' : '☆') + ' Estrellas ocultas: ' + G.gems + ' de 3'); el('p', (G.downs === 0 ? '★' : '☆') + (G.downs ? ' Quedaron sin fuerzas ' + G.downs + (G.downs > 1 ? ' veces' : ' vez') : ' Nadie quedó sin fuerzas')); const neu = [...SKY, ...GND, ...DECO].filter(o => o[1] > tot0 && o[1] <= total()); if (neu.length) el('p', 'Nuevo para su reino: ' + neu.map(o => o[0]).join(', ') + '.'); if (i === 4 && !was) el('p', 'Los cinco reinos volvieron a dar fruto. Gracias por permanecer juntos.'); const c = el('div', '', 'col'); if (i < 4) btn('SIGUIENTE REINO', () => newGame(i + 1), 'go', c); btn('Personalizar mi reino', () => { homeScreen(); custom(); }, '', c); btn('Repetir', () => newGame(i), '', c); btn('Inicio', homeScreen, '', c); }
+function results() { closePick(); borraFoto(); hold = false; mode = 'end'; music(FIN); [0, 1, 2].forEach(k => setTimeout(() => { if (mode === 'end') sfx(k < s ? 'estrella' : 'noestrella', k); }, 350 + k * 420)); const i = G.lv, s = 1 + (G.gems === 3 ? 1 : 0) + (G.downs === 0 ? 1 : 0), was = V.stars[i], tot0 = total(); V.stars[i] = Math.max(was, s); V.open = Math.max(V.open, Math.min(5, i + 2)); save(); show(); el('h2', '¡Reino bendecido!'); st(s, 1); el('p', '★ Bendijeron a otro reino'); el('p', (G.gems === 3 ? '★' : '☆') + ' Estrellas ocultas: ' + G.gems + ' de 3'); el('p', (G.downs === 0 ? '★' : '☆') + (G.downs ? ' Quedaron sin fuerzas ' + G.downs + (G.downs > 1 ? ' veces' : ' vez') : ' Nadie quedó sin fuerzas')); const neu = [...SKY, ...GND, ...DECO].filter(o => o[1] > tot0 && o[1] <= total()); if (neu.length) el('p', 'Nuevo para su reino: ' + neu.map(o => o[0]).join(', ') + '.'); if (i === 4 && !was) el('p', 'Los cinco reinos volvieron a dar fruto. Gracias por permanecer juntos.'); const c = el('div', '', 'col'); if (i < 4) btn('SIGUIENTE REINO', () => newGame(i + 1), 'go', c); btn('Personalizar mi reino', () => { homeScreen(); custom(); }, '', c); btn('Repetir', () => newGame(i), '', c); btn('Inicio', homeScreen, '', c); }
 
 /* ---------- controles ---------- */
 // Táctil: en cada evento se recalcula qué botones están bajo los dedos que siguen en pantalla.
@@ -467,7 +468,7 @@ document.querySelectorAll('.cam').forEach((b, i) => { b.onclick = () => openPick
 const MAP = { KeyA: '0l', KeyD: '0r', KeyW: '0j', KeyS: '0d', KeyQ: '0p', ArrowLeft: '1l', ArrowRight: '1r', ArrowUp: '1j', ArrowDown: '1d', Minus: '1p', Slash: '1p' };
 addEventListener('keydown', e => { if (mode !== 'play') return; audio(); const k = MAP[e.code]; if (k) { e.preventDefault(); press(yo() >= 0 ? yo() + k[1] : k, true); } if (e.repeat) return; if (e.code === 'KeyE') swapPet(Math.max(0, yo())); if (e.code === 'Period') swapPet(yo() >= 0 ? yo() : 1); if (e.code === 'Escape' && PICK.open) closePick(); if (e.code === 'KeyF') fullScreen(); if (e.code === 'Space') { e.preventDefault(); fuse(); } });
 addEventListener('keyup', e => { const k = MAP[e.code]; if (k) press(yo() >= 0 ? yo() + k[1] : k, false); }); addEventListener('blur', () => { for (const k in keys) press(k, false); });
-$('fus').onclick = fuse; $('bFull').onclick = () => fullScreen(); $('bRot').onclick = rotate; $('bHome').onclick = () => { audio(); homeScreen(); }; const sn = () => { $('bSnd').style.opacity = SND.on ? 1 : .4; }; $('bSnd').onclick = () => { audio(); toggleSound(); sn(); }; sn();
+$('fus').onclick = fuse; $('bFull').onclick = () => fullScreen(); $('bRot').onclick = rotate; $('bHome').onclick = () => { audio(); if (!(G && G.win && mode === 'play')) homeScreen(); }; const sn = () => { $('bSnd').style.opacity = SND.on ? 1 : .4; }; $('bSnd').onclick = () => { audio(); toggleSound(); sn(); }; sn();
 
 document.querySelectorAll('#voz button').forEach((b, n) => { b.onclick = () => { if (mode !== 'play') return; if (NET.on) { cheer(NET.me, n); ev('saludo', n); } else if (SOLO.on) { cheer(SOLO.me, n); const o = 1 - SOLO.me; if (n === 0) { SOLO.stay = 0; SOLO.call = 1; } if (n === 1) { SOLO.stay = 1; say(NAMES[o] + ' se queda ahí. Toca ¡Ven! para que te siga.'); } if (n === 2) { press(o + 'j', true); SOLO.hop = .38; } if (n === 3) setTimeout(() => cheer(o, 3), 500); } }; });
 const arranca = () => { homeScreen(); const m = location.pathname.match(/^\/s\/([A-HJ-NP-Z2-9]{6})$/), s = store.get('ldr-sala'); if (ONLINE && m && m[1] !== s) roomScreen(m[1]); else if (ONLINE && s) connect(s, +(store.get('ldr-who') ?? 0)); pullV(); };

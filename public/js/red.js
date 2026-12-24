@@ -1,8 +1,8 @@
 // Partida en línea. Cada teléfono simula a su propio jugador (respuesta inmediata) y recibe al otro.
 // El anfitrión manda además una foto del mundo para que jefes, enemigos y barras coincidan.
-const NET = { on: false, me: 0, host: true, peer: false, away: false, code: '', st: 'fuera', seq: 0, got: 0, rx: false, ws: null, tp: 0, ts: 0, try: 0, last: 0, heard: 0 };
+const NET = { on: false, me: 0, host: true, peer: false, away: false, code: '', st: 'fuera', seq: 0, got: 0, rx: false, ws: null, tp: 0, ts: 0, try: 0, last: 0, heard: 0, menu: false };
 const ONLINE = !!document.querySelector('meta[name="en-linea"]');
-const mine = p => !NET.on || p.i === NET.me, auth = () => !NET.on || NET.host, paused = () => NET.on && (!NET.peer || NET.away || document.hidden || (mode === 'play' && Date.now() - NET.heard > 2500));
+const mine = p => !NET.on || p.i === NET.me, auth = () => !NET.on || NET.host, paused = () => NET.on && (!NET.peer || NET.away || NET.menu || document.hidden || (mode === 'play' && Date.now() - NET.heard > 2500));
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(6)); return [...r].map(v => A[v % 32]).join(''); };
 const raw = o => { if (NET.ws && NET.ws.readyState === 1) NET.ws.send(JSON.stringify(o)); };
@@ -40,11 +40,12 @@ const shareV = () => { if (NET.on && !NET.rx) raw({ k: 'reino', V }); };
 function receive(m) {
   if (m.k === 'llena') { const w = NET.ws; leave(); NET.st = 'llena'; w.close(); return screen === 'sala' ? roomScreen() : roomChanged(); }
   NET.heard = Date.now();
-  if (m.k === 'hola') { NET.try = 0; NET.me = m.who; store.set('ldr-who', m.who); NET.host = m.host; NET.peer = m.peer; NET.away = false; NET.st = 'dentro'; NET.seq = NET.got = 0; NET.rx = true; mergeV(m.V); save(); NET.rx = false; shareV(); if (mode !== 'play') vista = false; if (mode === 'play' && !m.host) NET.resync = 1; else if (mode === 'play') NET.host = true; return roomChanged(); }
-  if (m.k === 'par') { NET.peer = m.on; sfx(m.on ? 'llega' : 'seva'); NET.away = false; NET.seq = NET.got = 0; if (!m.on) openingStop(); else if (mode !== 'play') vista = false; if (!m.on) NET.host = true; else { shareV(); if (mode === 'play') raw({ k: 'sigue', lv: G.lv, t: G.t }); } return roomChanged(); }
+  if (m.k === 'hola') { NET.try = 0; NET.me = m.who; store.set('ldr-who', m.who); NET.host = m.host; NET.peer = m.peer; NET.away = false; NET.st = 'dentro'; NET.seq = NET.got = 0; NET.rx = true; mergeV(m.V); save(); NET.rx = false; shareV(); if (mode !== 'play') vista = false; NET.menu = false; if (hold && enCurso()) raw({ k: 'menu', on: true }); return roomChanged(); }
+  if (m.k === 'par') { NET.peer = m.on; sfx(m.on ? 'llega' : 'seva'); NET.away = NET.menu = false; NET.seq = NET.got = 0; if (!m.on) openingStop(); else if (mode !== 'play') vista = false; if (!m.on) NET.host = true; else { shareV(); mandaPartida(); } return roomChanged(); }
   if (m.k === 'aus') { NET.away = m.on; return roomChanged(); }
   if (m.k === 'reino') { NET.rx = true; mergeV(m.V); save(); NET.rx = false; if (mode === 'home') homeInit(); if (mode === 'home' && box.className === 'home') homeScreen(); return; }
-  if (m.k === 'sigue') { NET.rx = true; if (mode !== 'play' || G.lv !== m.lv) newGame(m.lv); G.t = m.t; NET.fresh = 1; NET.rx = false; return; }
+  if (m.k === 'sigue' || m.k === 'retoma') return m.k === 'retoma' && enCurso() ? undefined : recibePartida(m);
+  if (m.k === 'menu') { NET.menu = !!m.on; if (mode === 'play' && !m.on) say('¡' + NAMES[1 - NET.me] + ' volvió!'); return roomChanged(); }
   if (m.k === 'p') return peerState(m.p);
   if (m.k === 's') return !NET.host && snapshot(m);
   if (m.k === 'e') { NET.got = m.q; NET.rx = true; try { EV[m.a[0]]?.(...m.a.slice(1)); } finally { NET.rx = false; } }
@@ -77,7 +78,7 @@ function snapshot(s) {
 
 /* ---------- lo que hizo el otro ---------- */
 const him = () => G.P[1 - NET.me], EV = {
-  apertura(lv) { if (THEMES[lv]) openingNet(lv); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv) { if (THEMES[lv]) newGame(lv); }, inicio() { if (mode !== 'home') homeScreen(); },
+  apertura(lv) { if (THEMES[lv]) openingNet(lv); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv) { if (THEMES[lv]) newGame(lv); }, inicio() { if (mode === 'end') homeScreen(); },
   dar(mult) { const p = G.P[NET.me]; gotFruit(him(), p, mult); },
   poder(id, x, y, f) { const p = him(); p.x = x; p.y = y; p.face = f; G.cds[id] = PETS[id].cd; usePower(p, id); }, fusion() { startFusion(); },
   foe(i) { const f = G.L.foes[i]; if (f && f.dead <= 0) killFoe(f); }, fruto(i) { takeFruit(him(), i); }, gema(i) { takeGem(i); }, altar(i) { lightAltar(G.L.altars[i]); },
