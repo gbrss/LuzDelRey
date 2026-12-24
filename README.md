@@ -36,6 +36,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🔄 **Vertical u horizontal** | En el teléfono, al girarlo o con el botón ⟳. |
 | 🖥️ **Computador** | Vista a pantalla completa, con teclado. |
 | 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
+| ✨ **Aura** | Brilla con todos los frutos, y se debilita y enrojece al perderlos. El animal elegido la tiñe con su color; la amistad la hace crecer. |
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
 | 🗺️ **Tres etapas por reino** | Rescatar a un animal, ayudar al guardián del otro reino y vencer al jefe. |
@@ -95,6 +96,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
   js/avance.js     dificultad, nivel espiritual, misiones y opciones
+  js/aura.js       aura de cada uno según sus frutos y su animal
   js/casa.js       reino propio, mascotas, recuerdos y reto del día
   js/fichas.js     historia, avatar y tarjeta de cada mascota
   js/partida.js    pausar y continuar una partida

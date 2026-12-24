@@ -1,5 +1,5 @@
 // Primero la red; si no hay, la última copia guardada (sirve para jugar los dos en un mismo teléfono).
-const C = 'luzdelrey-15', F = ['/', '/js/sprites.js', '/js/mundos.js', '/js/sonido.js', '/js/efectos.js', '/js/voz.js', '/js/red.js', '/js/companero.js', '/js/partida.js', '/js/avance.js', '/js/casa.js', '/js/fichas.js', '/js/juego.js', '/fuentes/pixel.woff2', '/voz/inicio.mp3', '/voz/escena1.mp3', '/voz/escena2.mp3', '/voz/escena3.mp3', '/voz/escena4.mp3', '/voz/escena5.mp3'];
+const C = 'luzdelrey-16', F = ['/', '/js/sprites.js', '/js/mundos.js', '/js/sonido.js', '/js/efectos.js', '/js/voz.js', '/js/red.js', '/js/companero.js', '/js/partida.js', '/js/avance.js', '/js/aura.js', '/js/viajes-arte.js', '/js/casa.js', '/js/fichas.js', '/js/juego.js', '/fuentes/pixel.woff2', '/voz/inicio.mp3', '/voz/escena1.mp3', '/voz/escena2.mp3', '/voz/escena3.mp3', '/voz/escena4.mp3', '/voz/escena5.mp3'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
