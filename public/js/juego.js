@@ -526,10 +526,31 @@ const arranca = () => { homeScreen(); const m = location.pathname.match(/^\/s\/(
 /* ---------- portada ---------- */
 // El navegador no deja sonar nada hasta el primer toque: ese toque despierta la escena y su melodía, y recién ahí aparece «Comenzar».
 let PORTA = null; const conLogo = () => !!document.querySelector('#carga:not(.fuera)');
+// Citas breves de la Reina-Valera 1960 ® © Sociedades Bíblicas en América Latina, 1960; renovado © Sociedades Bíblicas Unidas, 1988.
+// En cada visita empieza por una distinta.
+const PALABRA = [
+  ['He aquí que el León de la tribu de Judá, la raíz de David, ha vencido…', 'Apocalipsis 5:5 · RVR1960'],
+  ['Levántate, resplandece; porque ha venido tu luz, y la gloria de Jehová ha nacido sobre ti.', 'Isaías 60:1 · RVR1960'],
+  ['Jehová es mi luz y mi salvación; ¿de quién temeré? Jehová es la fortaleza de mi vida; ¿de quién he de atemorizarme?', 'Salmos 27:1 · RVR1960'],
+  ['Yo soy la luz del mundo; el que me sigue, no andará en tinieblas, sino que tendrá la luz de la vida.', 'Juan 8:12 · RVR1960'],
+  ['Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.', 'Josué 1:9 · RVR1960'],
+];
+function escribe(d) { // máquina de escribir: lo que falta ya ocupa su lugar, así las palabras no saltan de línea
+  let n = 0; try { n = (+localStorage.palabra || 0) % PALABRA.length; } catch (e) {}
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, va = () => {
+    if (!d.isConnected) return; const [txt, cita] = PALABRA[n]; n = (n + 1) % PALABRA.length; try { localStorage.palabra = n; } catch (e) {}
+    d.innerHTML = ''; d.className = 'palabra'; d.setAttribute('aria-label', txt + ' ' + cita); const t = el('div', '', 'txt', d), a = el('span', '', '', t), c = el('i', '', '', t), b = el('span', txt, 'falta', t), q = el('div', cita, 'cita', d); t.ariaHidden = q.ariaHidden = 'true'; let k = 0;
+    const tecla = () => {
+      if (!d.isConnected) return; k = quieto ? txt.length : k + 1; a.textContent = txt.slice(0, k); b.textContent = txt.slice(k);
+      if (k < txt.length) return setTimeout(tecla, /[,;:?…]/.test(txt[k - 1]) ? 320 : 58);
+      d.classList.add('lista'); setTimeout(() => { d.classList.add('sale'); setTimeout(va, 800); }, 9000); // queda para leerse y sigue el próximo
+    }; tecla();
+  }; va();
+}
 function portada() {
-  mainEl.className = 'menu'; homeInit(); show('home'); PORTA = { on: 0, t: 0 }; music(PORTADA); pista(PORTADA).catch(() => {}); const a = el('div', '', 'porta'); el('div', 'UNA AVENTURA PARA DOS', 'logo', a); el('h1', 'Luz del Rey', '', a); const b = el('div', '', 'pie'), t = el('button', PC.matches ? 'HAZ CLIC EN LA PANTALLA' : 'TOCA LA PANTALLA', 'toca', b); t.type = 'button';
+  mainEl.className = 'menu'; homeInit(); show('home'); PORTA = { on: 0, t: 0 }; music(PORTADA); pista(PORTADA).catch(() => {}); const a = el('div', '', 'porta'); el('div', 'UNA AVENTURA PARA DOS', 'logo', a); el('h1', 'Luz del Rey', '', a); const v = el('div', '', 'palabra', a); const b = el('div', '', 'pie'), t = el('button', PC.matches ? 'HAZ CLIC EN LA PANTALLA' : 'TOCA LA PANTALLA', 'toca', b); t.type = 'button';
   const fin = () => { removeEventListener('keydown', toque); removeEventListener('click', toque); }, vive = () => {
-    if (!PORTA || PORTA.on) return; PORTA.on = 1; PORTA.t = 0; box.classList.add('viva'); b.innerHTML = ''; const c = btn('COMENZAR', () => { fin(); PORTA = null; arranca(); }, 'go entra', b); setTimeout(() => c.isConnected && PC.matches && c.focus(), 1400);
+    if (!PORTA || PORTA.on) return; PORTA.on = 1; PORTA.t = 0; box.classList.add('viva'); setTimeout(() => escribe(v), 1500); b.innerHTML = ''; const c = btn('COMENZAR', () => { fin(); PORTA = null; arranca(); }, 'go entra', b); setTimeout(() => c.isConnected && PC.matches && c.focus(), 1400);
   }, toque = e => { if (!PORTA) return fin(); if (conLogo()) return audio(); if (PORTA.on || e.type === 'keydown' && ['Tab', 'Shift'].includes(e.key)) return; audio(); e.preventDefault?.(); vive(); setTimeout(() => sfx('portada'), 120); };
   addEventListener('click', toque); addEventListener('keydown', toque);
   // si el teléfono ya permite sonido (por ejemplo, instalado como app), parte sola
@@ -537,7 +558,7 @@ function portada() {
 }
 /** Luz, León y Paloma de la portada, detrás de la pareja */
 function drawPortada(oy) {
-  const P = PORTA; P.t += 1 / 60; const e = P.on ? Math.min(1, P.t / 2.6) : 0, c = vw / 2, alto = Math.min(150, GY + oy - 150), y = GY - 60 - Math.max(48, alto * .62);
+  const P = PORTA; P.t += 1 / 60; const e = P.on ? Math.min(1, P.t / 2.6) : 0, c = vw / 2, alto = Math.min(150, GY + oy - 150), y = GY - 60 - Math.max(48, alto * .62) + (vw > vh ? 26 : 0);
   x2.globalAlpha = .55 * (1 - e); if (e < 1) R(-10, -oy, vw + 20, GY + oy, '#070418'); x2.globalAlpha = 1; if (!e) return;
   x2.save(); x2.globalCompositeOperation = 'lighter'; x2.fillStyle = '#ffdf8a'; for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + P.t * .07, w = .07 + .03 * Math.sin(P.t + k * 2), L = Math.hypot(vw, vh) * .8; x2.globalAlpha = (.07 + .05 * Math.sin(P.t * .9 + k * 1.7)) * e; x2.beginPath(); x2.moveTo(c, y); x2.lineTo(c + Math.cos(a - w) * L, y + Math.sin(a - w) * L); x2.lineTo(c + Math.cos(a + w) * L, y + Math.sin(a + w) * L); x2.fill(); } x2.restore();
   glow(c, y, 150, '#ffc04a', (.55 + .1 * Math.sin(P.t * 2)) * e); glow(c, y, 84, '#fff0b8', .5 * e); x2.globalAlpha = Math.max(0, Math.min(.96, (P.t - .5) / 1.6)); spr(lionSprite(1), c - 48, y - 48 + Math.sin(P.t * 1.1) * 3); x2.globalAlpha = 1;

@@ -161,6 +161,6 @@ npm test
 
 **Hecho con amor por Juan Luis y Janira** 🤍
 
-<sub>Voz creada con Piper, modelo es_MX claude de HirCoir (Apache 2.0). Tipografía Press Start 2P, de CodeMan38, con licencia SIL Open Font 1.1.</sub>
+<sub>Voz creada con Piper, modelo es_MX claude de HirCoir (Apache 2.0). Tipografía Press Start 2P, de CodeMan38, con licencia SIL Open Font 1.1. Versículos de la portada: Reina-Valera 1960 ® © Sociedades Bíblicas en América Latina, 1960; renovado © Sociedades Bíblicas Unidas, 1988.</sub>
 
 </div>

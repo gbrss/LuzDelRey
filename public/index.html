@@ -246,6 +246,13 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 #elige .caja{box-shadow:0 0 0 2px #4a2c08,inset 0 0 0 2px #6b430f,0 0 22px rgba(255,184,74,.4)}
 #bar>#bHome,#bar>#bOpc{background:var(--metal) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 #bar>#bHome:active,#bar>#bOpc:active{color:#fff}
+#box .palabra{width:min(330px,88vw);min-height:120px;margin:26px auto 0;text-align:center;font-size:9px;line-height:1.95;color:#fffdf0;text-shadow:1px 0 #2a1660,-1px 0 #2a1660,0 1px #2a1660,0 -1px #2a1660,2px 2px 0 #2a1660,0 0 10px rgba(42,22,96,.75);transition:opacity .7s;pointer-events:none}
+#box .palabra.sale{opacity:0}#box .palabra .falta{visibility:hidden}
+#box .palabra i{position:relative}#box .palabra i::after{content:"";position:absolute;left:1px;top:0;width:7px;height:10px;background:#ffe27a;box-shadow:0 0 10px 3px #ffb84a}
+#box .palabra.lista i::after{animation:cursor .9s steps(2,jump-none) 3 forwards}@keyframes cursor{to{opacity:0}}
+#box .palabra .cita{margin-top:6px;color:#ffe27a;opacity:0;transform:translateY(5px);transition:opacity .6s,transform .6s}#box .palabra.lista .cita{opacity:1;transform:none}
+@media (min-width:900px) and (pointer:fine){#box .palabra{width:min(940px,90vw);font-size:12px;min-height:80px;margin-top:30px}#box .palabra i::after{width:10px;height:13px}}
+@media (orientation:landscape) and (max-height:600px){#box .palabra{width:min(620px,84vw);font-size:8px;line-height:1.6;min-height:44px;margin-top:9px}#box .palabra .cita{margin-top:2px}}
 </style>
 <div id="elige" role="dialog" aria-label="Elegir mascota"></div>
 <div id="box"></div>
