@@ -56,7 +56,8 @@ button:focus-visible{outline:3px solid #fff}
 .p .dar{background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a,0 4px 0 #070514;font-size:8px}
 .p .pow{grid-column:span 2;position:relative;overflow:hidden;background:#2f9e68;box-shadow:inset 3px 3px 0 #7ee0a8,inset -3px -3px 0 #1b5e3e,0 4px 0 #070514;font-size:7px;display:flex;align-items:center;gap:2px;text-align:left}
 .p .pow i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(9,6,28,.65)}
-.p .pow canvas{width:42px;height:35px;image-rendering:pixelated;flex:none}
+.p .pow span{min-width:0;line-height:1.3}
+.p .pow canvas{width:36px;height:30px;image-rendering:pixelated;flex:none}
 .p .pow span{position:relative;font-style:normal}
 main.menu #bar,main.menu #pad{display:none}
 #voz{display:none}
@@ -71,6 +72,8 @@ main.online .p [data-k$=j]{grid-area:2/4/4/5;font-size:28px}
 main.online .p .dar{grid-area:2/3/3/4}
 main.online .p .pow{grid-area:3/3/4/4}
 main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:9px}
+#pad .p .pow{flex-direction:column;justify-content:center;gap:1px;text-align:center;padding:0 2px}
+#pad .p .pow canvas{width:34px;height:28px;margin-top:-3px}
 #voz button{height:34px;font-size:7px;background:#3a2f70;box-shadow:inset 2px 2px 0 #6a5cb0,inset -2px -2px 0 #241b4c}
 </style>
 <div id="bar"><button id="bHome" aria-label="Volver al reino">⌂</button><div id="msg" aria-live="polite"></div><button id="fus">✦ ¡Fusión! ✦</button><button id="bSnd" aria-label="Sonido">♪</button><button id="bFull" aria-label="Pantalla completa">⛶</button></div>
@@ -129,7 +132,8 @@ main.menu #pad{display:none}
 .p,main.online .p{width:min(350px,27vw);grid-template-columns:1fr 1.5fr;grid-template-rows:auto 52px;gap:8px;pointer-events:auto}
 .p .mv{display:none}.p b{font-size:10px;cursor:pointer;text-shadow:2px 2px 0 #0d0a24}
 .p .dar,main.online .p .dar{grid-area:2/1/3/2;height:auto;position:relative}
-.p .pow,main.online .p .pow{grid-area:2/2/3/3;height:auto;font-size:9px}
+.p .pow,#pad .p .pow{grid-area:2/2/3/3;height:auto;font-size:9px;flex-direction:row;justify-content:flex-start;gap:6px;text-align:left}
+#pad .p .pow canvas{width:42px;height:35px;margin:0}
 .p [data-t]::after{content:attr(data-t);position:absolute;right:6px;top:5px;font-size:9px;opacity:.85}
 main.online #voz{width:min(350px,27vw);pointer-events:auto;padding:0}
 main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .pow::after{content:"Q"}
