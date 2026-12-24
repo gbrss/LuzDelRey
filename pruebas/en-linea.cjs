@@ -4,7 +4,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require(require('child_
 const URL0 = process.env.URL || 'http://127.0.0.1:8787', LAG = +(process.env.LAG || 70), path = require('path');
 (async () => {
   const b = await pw.chromium.launch({ args: ['--no-proxy-server'] }), pages = [];
-  for (let i = 0; i < 2; i++) { const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }), p = await c.newPage(); p.on('pageerror', e => console.log('ERROR', i, e.message)); await p.addInitScript(l => { (window.SIN_PORTADA = 1, localStorage.setItem('ldr-intro', '1')); const s = WebSocket.prototype.send; WebSocket.prototype.send = function (m) { setTimeout(() => { if (this.readyState === 1) s.call(this, m); }, l); }; }, LAG); pages.push(p); }
+  for (let i = 0; i < 2; i++) { const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }), p = await c.newPage(); p.on('pageerror', e => console.log('ERROR', i, e.message)); await p.addInitScript(l => { window.SIN_PORTADA = 1; const s = WebSocket.prototype.send; WebSocket.prototype.send = function (m) { setTimeout(() => { if (this.readyState === 1) s.call(this, m); }, l); }; }, LAG); pages.push(p); }
   const [A, B] = pages; let bad = 0;
   await A.goto(URL0); await A.click('text=JUGAR A DISTANCIA'); await A.click('text=CREAR SALA'); await A.waitForFunction(() => NET.st === 'dentro'); const code = await A.evaluate(() => NET.code);
   await B.goto(URL0 + '/s/' + code); await B.click('text=ENTRAR'); await B.waitForFunction(() => NET.peer); await A.waitForFunction(() => NET.peer);

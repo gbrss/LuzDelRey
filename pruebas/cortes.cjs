@@ -2,7 +2,7 @@
 let pw; try { pw = require('playwright'); } catch { pw = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); }
 const U = process.env.URL || 'http://127.0.0.1:8787'; let bad = 0; const ok = (n, v) => { console.log(v ? 'BIEN ' : 'FALLA', n); if (!v) bad++; };
 (async () => {
-  const b = await pw.chromium.launch({ args: ['--no-proxy-server'] }), nueva = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 780 } })).newPage(); await p.addInitScript(() => (window.SIN_PORTADA = 1, localStorage.setItem('ldr-intro', '1'))); p.on('pageerror', e => { console.log('ERROR', e.message); bad++; }); return p; };
+  const b = await pw.chromium.launch({ args: ['--no-proxy-server'] }), nueva = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 780 } })).newPage(); await p.addInitScript(() => window.SIN_PORTADA = 1); p.on('pageerror', e => { console.log('ERROR', e.message); bad++; }); return p; };
   const A = await nueva(), B = await nueva(), C = await nueva();
   await A.goto(U); await A.click('text=JUGAR A DISTANCIA'); await A.click('text=CREAR SALA'); await A.waitForFunction(() => NET.st === 'dentro'); const code = await A.evaluate(() => NET.code);
   await B.goto(U + '/s/' + code); await B.click('text=ENTRAR'); await B.waitForFunction(() => NET.peer); ok('personajes distintos', await A.evaluate(() => NET.me) !== await B.evaluate(() => NET.me));

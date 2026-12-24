@@ -10,7 +10,7 @@ const keys = {}; let G = null, T = 0, mode = 'home', home = null, cam = 0, shake
 
 /* ---------- estado ---------- */
 function newGame(lv) {
-  ev('ir', lv); stopVoice(); screen = ''; scene = null;
+  ev('ir', lv); stopVoice(); screen = ''; scene = null; vista = true; INI.lv = null;
   for (const k in keys) keys[k] = false;
   const L = build(lv);
   G = { lv, L, P: [0, 1].map(i => ({ i, x: 60 + i * 44, y: GY, vx: 0, vy: 0, on: null, face: 1, n: 4, inv: 0, down: 0, safe: 60 + i * 44, coy: 0, buf: 0, dash: 0, air: 1, cd: 0, shadow: 0, idle: 0, tr: [], pet: null, drain: 0, joy: 0 })), love: 15, peace: 15, fuse: 0, shield: 0, freeze: 0, light: 0, meters: [0, 0], gems: 0, downs: 0, check: 80, parts: [], loose: [], shots: [], win: 0, fade: 0, t: 0, boss: { hp: BOSS[lv].hp, max: BOSS[lv].hp, x: L.boss.x0 + 300, y: GY, vy: 0, vx: 0, on: 0, dead: 0, st: 'walk', t: 1.5, tg: 0, inv: 0, cyc: 0, sw: 0 } };
@@ -340,7 +340,7 @@ function homeScreen() {
   if (mode === 'play' || mode === 'end') ev('inicio'); stopVoice(); mode = 'home'; mainEl.className = 'menu'; homeInit(); music(3, 0); show('home');
   const a = el('div'); el('div', 'LUZ DEL REY', 'logo', a); el('h1', V.name, '', a); el('div', 'Nivel espiritual ' + V.spirit + ' · ★ ' + total() + '/15', 'sub', a);
   if (NET.on) el('div', NET.st !== 'dentro' ? 'Conectando...' : NET.peer ? '● ' + NAMES[1 - NET.me] + ' está en línea' : '○ Esperando a ' + NAMES[1 - NET.me], 'sub red', a);
-  const c = el('div', '', 'col'); if (ONLINE && !NET.on) btn('JUGAR A DISTANCIA', () => intro(roomScreen), 'go', c); if (NET.on) btn('JUGAR', () => NET.peer ? mapScreen() : roomScreen(), 'go', c); else { btn('JUGAR SOLO', () => intro(soloScreen), 'go solo', c); btn(PC.matches ? 'De a dos en este equipo' : 'De a dos en este teléfono', () => intro(() => { SOLO.on = false; mapScreen(); }), 'par', c); }
+  const c = el('div', '', 'col'); if (ONLINE && !NET.on) btn('JUGAR A DISTANCIA', roomScreen, 'go', c); if (NET.on) btn('JUGAR', () => NET.peer ? mapScreen() : roomScreen(), 'go', c); else { btn('JUGAR SOLO', soloScreen, 'go solo', c); btn(PC.matches ? 'De a dos en este equipo' : 'De a dos en este teléfono', () => { SOLO.on = false; mapScreen(); }, 'par', c); }
   const t = el('div', '', 'two', c); if (NET.on) btn('Sala ' + NET.code, roomScreen, '', t); btn('Mi reino', custom, '', t); btn('Los diez', album, '', t); btn('Cómo jugar', help, '', t);
   const s = btn(SND.on ? 'Música: sí' : 'Música: no', () => { toggleSound(); s.textContent = SND.on ? 'Música: sí' : 'Música: no'; }, '', t);
   if (t.children.length % 2) t.lastChild.style.gridColumn = '1/-1';
@@ -349,7 +349,7 @@ function soloScreen() { show(); el('h2', 'Jugar solo'); const c = el('div', '', 
 /* ---------- computador ---------- */
 const PC = matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)');
 function fullScreen(solo) { const d = document; try { if (d.fullscreenElement) { if (!solo) d.exitFullscreen(); } else d.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {}); } catch (e) {} }
-let screen = ''; scene = null;
+let screen = '';
 function roomChanged() { if (mode === 'home' && box.className === 'home') homeScreen(); else if (screen === 'sala') roomScreen(); if (mode === 'home') homeInit(); }
 const link = () => location.origin + '/s/' + NET.code;
 function roomScreen(code) {
@@ -365,26 +365,36 @@ function roomScreen(code) {
   } else {
     let who = +(store.get('ldr-who') ?? 0); el('p', '¿Quién eres?', '', c); const w = el('div', '', 'two', c); NAMES.forEach((n, i) => { const b = btn('', () => { who = i; [...w.children].forEach((e, k) => e.setAttribute('aria-pressed', k === i)); }, 'who', w); b.append(portrait(i)); el('div', n, '', b); b.setAttribute('aria-pressed', who === i); });
     const go = k => { NET.st = 'conectando'; connect(k, who); roomScreen(); };
-    if (code) { el('p', 'Te invitaron a la sala ' + code, '', c); btn('ENTRAR', () => intro(() => go(code)), 'go', c); }
+    if (code) { el('p', 'Te invitaron a la sala ' + code, '', c); btn('ENTRAR', () => go(code), 'go', c); }
     btn('CREAR SALA', () => go(newCode()), code ? '' : 'go', c); el('h3', 'O escribe un código', '', c); const i = el('input', '', '', c); i.maxLength = 6; i.placeholder = 'ABC234'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Código de la sala'); i.oninput = () => { i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }; const e = btn('Unirme', () => { if (/^[A-HJ-NP-Z2-9]{6}$/.test(i.value)) go(i.value); else e.textContent = 'Revisa el código'; }, '', c);
   }
   btn('Volver', homeScreen, '', c);
 }
 function portrait(i, off) { const k = canvas(44, 54); k.getContext('2d').drawImage(heroSprite(i, off ? 'down' : 'idle0'), 0, 0); if (off) k.className = 'off'; return k; }
-function mapScreen() { if (NET.on && !NET.peer) return roomScreen(); show(); el('h2', 'Elijan un reino'); const c = el('div', '', 'col'); THEMES.forEach((t, i) => { const b = btn('', () => { if (PC.matches) fullScreen(1); newGame(i); }, 'map', c), k = canvas(96, 60), x = k.getContext('2d'); b.disabled = i >= V.open; x.drawImage(skyTex(t.sky, 200), 0, 0, 64, 200, 0, 0, 96, 60); layers(i).forEach(([l]) => x.drawImage(l, 180, 60, 260, 270, 0, 0, 96, 72)); b.append(k); const d = el('div', i < V.open ? t.n : 'Bendigan el reino anterior', '', b); if (i < V.open) st(V.stars[i], 0, d); }); btn('Volver', homeScreen, '', c); }
+function mapScreen() { if (NET.on && !NET.peer) return roomScreen(); show(); el('h2', 'Elijan un reino'); const c = el('div', '', 'col'); THEMES.forEach((t, i) => { const b = btn('', () => { if (PC.matches) fullScreen(1); startMatch(i); }, 'map', c), k = canvas(96, 60), x = k.getContext('2d'); b.disabled = i >= V.open; x.drawImage(skyTex(t.sky, 200), 0, 0, 64, 200, 0, 0, 96, 60); layers(i).forEach(([l]) => x.drawImage(l, 180, 60, 260, 270, 0, 0, 96, 72)); b.append(k); const d = el('div', i < V.open ? t.n : 'Bendigan el reino anterior', '', b); if (i < V.open) st(V.stars[i], 0, d); }); btn('Volver', homeScreen, '', c); }
 function custom() { mode = 'home'; show(); box.style.background = 'rgba(9,6,28,.72)'; el('h2', 'Mi reino'); el('p', 'Tienen ★ ' + total() + '. Cada estrella abre algo nuevo.'); const c = el('div', '', 'col'); const i = el('input', '', '', c); i.value = V.name; i.maxLength = 18; i.setAttribute('aria-label', 'Nombre del reino'); i.oninput = () => { V.name = i.value; save(); }; for (const [n, k, L] of [['Cielo', 'sky', SKY], ['Suelo', 'ground', GND], ['Adornos', 'deco', DECO]]) { el('h3', n, '', c); const r = el('div', '', 'two', c); L.forEach((o, q) => { const lock = total() < o[1], b = btn(lock ? '★ ' + o[1] : o[0], () => { V[k] = q; save(); [...r.children].forEach((e, m) => e.setAttribute('aria-pressed', m === q)); }, '', r); b.disabled = lock; b.setAttribute('aria-pressed', V[k] === q); }); } if (ONLINE) { el('h3', 'Progreso', '', c); el('p', '', '', c).id = 'nube'; el('div', '', 'code chica', c).id = 'clave'; el('p', 'Con este código recuperas tu progreso en otro teléfono. No lo compartas.', '', c); const k = el('input', '', '', c); k.maxLength = 10; k.placeholder = 'Tengo un código'; k.autocomplete = 'off'; k.setAttribute('aria-label', 'Código de progreso'); k.oninput = () => { k.value = k.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }; const rb = btn('Recuperar progreso', async () => { if (!/^[A-HJ-NP-Z2-9]{10}$/.test(k.value)) { rb.textContent = 'Revisa el código'; return; } rb.textContent = 'Buscando...'; try { if (await recoverV(k.value)) custom(); else rb.textContent = 'Ese código no existe'; } catch (e) { rb.textContent = 'Sin conexión, intenta de nuevo'; } }, '', c); nubeLabel(); } btn('LISTO', () => { V.name = V.name.trim() || 'Nuestro Reino'; save(); box.style.background = ''; homeScreen(); }, 'go', c); }
 function album() { show(); el('h2', 'Los diez'); const c = el('div', '', 'col'); PETS.forEach((q, i) => { const has = V.pets.includes(i), d = el('div', '', 'card', c), k = canvas(46, 38); k.getContext('2d').drawImage(petSprite(i, 'sit'), 0, 0); if (!has) k.className = 'off'; d.append(k); const t = el('div', '', '', d), n = el('div', q.n, '', t); n.style.color = q.c; el('p', has ? q.f + ' · ' + q.p + '. ' + q.d : 'Espera en ' + THEMES[KPETS.findIndex(z => z.includes(i))].n + '.', '', t); }); btn('Volver', homeScreen, '', c); }
 const RULES = ['Esta es una aventura para dos. Cada uno mueve a su personaje, y nadie puede ganar solo.', 'Los frutos son su vida. Se gastan con el tiempo, y los malos los roban.', 'Pueden darse frutos estando cerca. Si tu pareja queda sin fuerzas, tienes quince segundos para darle uno y levantarla.', 'Súbanse uno a la cabeza del otro para llegar más alto.', 'Para liberar a un animal, pónganse los dos junto a su jaula. Cada animal les da un poder.', 'Toquen el nombre del jugador, sobre los botones, para cambiar de animal.', 'Permanezcan juntos para cargar el amor y la paz. Cuando se llenan, aparece la fusión, y vuelan por diez segundos con el León y la Paloma.', 'El jefe mira a uno de los dos. Ese lo distrae, y el otro le salta encima.', 'Para terminar un reino, llenen sus dos frutos, venzan al jefe, y lleguen los dos llenos al portal. Así bendicen a otro reino.'];
 function help() {
-  show(); el('h2', 'Cómo jugar'); const c = el('div', '', 'col'); btn('♪ ESCUCHAR LA VOZ', () => intro(help, 1), 'oir', c);
+  show(); el('h2', 'Cómo jugar'); const c = el('div', '', 'col'); btn('♪ ESCUCHAR LA VOZ', () => intro(() => { homeScreen(); help(); }), 'oir', c);
   RULES.forEach((t, i) => el('p', i + 1 + '. ' + t, 'regla', c));
   if (matchMedia('(pointer:fine)').matches) el('p', 'Teclado: ' + (yo() >= 0 ? 'A D o flechas para moverte, W o ↑ saltar, S dar, Q poder, E cambiar.' : 'A D W, S dar, Q poder, E cambiar. Flechas, ↓ dar, guion poder, punto cambiar.') + ' Espacio: fusión. F: pantalla completa.', '', c);
   btn('Volver', homeScreen, 'go', c);
 }
 /* ---------- apertura ---------- */
-function intro(next, again) {
-  if (!again && store.get('ldr-intro') === '1') return next(); audio(); show('intro'); scene = { t: 0, i: -1 }; music(NARR, 0);
-  const t = el('p', '', 'verso'), end = () => { if (!scene) return; store.set('ldr-intro', '1'); scene = null; stopVoice(); homeScreen(); next(); };
+// La apertura se muestra al comenzar la partida; no se repite entre un reino y el siguiente.
+// En línea la ven los dos, y el reino parte cuando ambos la terminaron o saltaron.
+let vista = false; const INI = { lv: null, yo: false, otro: false };
+function startMatch(lv) { if (vista) return newGame(lv); if (!NET.on) return intro(() => { vista = true; newGame(lv); }); ev('apertura', lv); openingNet(lv); }
+function openingNet(lv) { Object.assign(INI, { lv, yo: false, otro: false }); intro(() => { INI.yo = true; ev('listo'); openingGo(); }); }
+function openingGo() {
+  if (INI.lv == null || !INI.yo) return; if (INI.otro) { if (NET.host) { const lv = INI.lv; NET.rx = false; newGame(lv); } return; }
+  show(); const c = el('div', '', 'col'); el('h2', 'Todo listo', '', c); el('p', 'Esperando a que ' + NAMES[1 - NET.me] + ' termine de escuchar...', '', c); btn('Volver', () => { INI.lv = null; ev('cancela'); homeScreen(); }, '', c);
+}
+function openingStop() { if (INI.lv == null) return; INI.lv = null; stopVoice(); homeScreen(); }
+function intro(next) {
+  mode = 'home'; mainEl.className = 'menu'; audio(); show('intro'); scene = { t: 0, i: -1 }; music(NARR, 0);
+  const t = el('p', '', 'verso'), end = () => { if (!scene) return; scene = null; stopVoice(); next(); };
   t.setAttribute('aria-live', 'polite'); btn('Saltar', end, 'salta');
   narrate(i => { if (scene) scene.i = i; t.classList.remove('ve'); void t.offsetWidth; t.textContent = i < 0 ? '' : VOZ.txt[i]; t.classList.add('ve'); }, end);
 }

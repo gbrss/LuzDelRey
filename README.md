@@ -39,7 +39,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
 | 🏰 **Reino propio** | Las estrellas abren cielos, suelos y adornos. Se guarda para los dos. |
-| 🔊 **La voz** | Al empezar, una voz profunda cuenta la historia y las reglas. Se puede volver a oír en *Cómo jugar*. |
+| 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
 | 🎼 **Música** | Chiptune original: el *Himno de la Luz* y sus variaciones, sintetizado en vivo. |
 
 ## 🐾 Los diez
@@ -120,6 +120,7 @@ npm test
 |---|---|
 | `local.cjs` | Un robot termina los cinco reinos en un mismo teléfono |
 | `solo.cjs` | Termina los cinco reinos en individual, con cada personaje |
+| `apertura.cjs` | La introducción sale al comenzar, en individual y en línea, y no se repite entre reinos |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 

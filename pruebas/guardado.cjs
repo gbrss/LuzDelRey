@@ -2,7 +2,7 @@
 let pw; try { pw = require('playwright'); } catch { pw = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); }
 const U = process.env.URL || 'http://127.0.0.1:8787'; let bad = 0; const ok = (n, v) => { console.log(v ? 'BIEN ' : 'FALLA', n); if (!v) bad++; };
 (async () => {
-  const b = await pw.chromium.launch({ args: ['--no-proxy-server'] }), nueva = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { console.log('ERROR', e.message); bad++; }); await p.addInitScript(() => (window.SIN_PORTADA = 1, localStorage.setItem('ldr-intro', '1'))); return p; };
+  const b = await pw.chromium.launch({ args: ['--no-proxy-server'] }), nueva = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => { console.log('ERROR', e.message); bad++; }); await p.addInitScript(() => window.SIN_PORTADA = 1); return p; };
   const A = await nueva(); await A.goto(U); await A.waitForTimeout(300); ok('sin avance no crea nada', await A.evaluate(() => !NUBE.key));
   await A.evaluate(() => { newGame(0); freeCage(G.L.cages[0]); G.gems = 3; win(); G.win = 5.1; }); await A.waitForFunction(() => mode === 'end'); await A.waitForFunction(() => NUBE.st === 'ok' && !store.get('ldr-pend')); const key = await A.evaluate(() => NUBE.key);
   ok('guarda al terminar un reino', (await (await A.request.get(U + '/api/progreso/' + key)).json()).V.stars[0] === 3);
