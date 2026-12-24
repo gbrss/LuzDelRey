@@ -1,0 +1,121 @@
+<div align="center">
+
+<img src="public/img/portada.jpg" alt="Luz del Rey" width="100%">
+
+# 👑 Luz del Rey
+
+**Una aventura cooperativa en línea para dos. Nadie puede ganar solo.**
+
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Durable Objects](https://img.shields.io/badge/Durable_Objects-SQLite-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![WebSockets](https://img.shields.io/badge/WebSockets-en_vivo-3d55c4?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-sin_dependencias-ffcf4a?style=for-the-badge&logo=javascript&logoColor=black)
+![PWA](https://img.shields.io/badge/PWA-instalable-2f9e68?style=for-the-badge&logo=pwa&logoColor=white)
+
+[Jugar](#-cómo-se-juega) · [Los diez](#-los-diez) · [Arquitectura](#-arquitectura) · [Publicar](#-publicar) · [Pruebas](#-pruebas)
+
+</div>
+
+---
+
+## ✨ La idea
+
+Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Creador es la fuente: los animales reciben el fruto, se lo entregan a ellos, y ellos lo comparten. Cuando terminan su misión y están llenos, bendicen a otro reino.
+
+<div align="center"><img src="docs/pantallas.png" alt="Inicio y la misma partida vista desde los dos teléfonos" width="92%"></div>
+
+## 🎮 Cómo se juega
+
+| | |
+|---|---|
+| 📱 **Cada uno en su teléfono** | Uno crea la sala y manda el enlace por WhatsApp. También se puede jugar en un mismo teléfono. |
+| 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
+| 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
+| 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
+| 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
+| 🏰 **Reino propio** | Las estrellas abren cielos, suelos y adornos. Se guarda para los dos. |
+| 🔊 **Voz** | Lee las reglas en voz alta y, si se activa, también los avisos de la partida. |
+
+## 🐾 Los diez
+
+| Animal | Fruto | Poder | Reino |
+|---|---|---|---|
+| Serafiel | Gozo | Alas: un salto más en el aire | Bosque del Gozo |
+| Estrella 🐶 | Gratitud | Embestida que rompe rocas | Bosque del Gozo |
+| Aurora | Paciencia | Escudo para los dos | Cumbres de la Fe |
+| Mikael | Fe | Espada de luz | Cumbres de la Fe |
+| Luna 🐶 | Benignidad | Ilumina y revela lo oculto | Desierto de la Esperanza |
+| Sariel | Mansedumbre | Sana a los dos | Desierto de la Esperanza |
+| Amatista | Templanza | Congela a los enemigos | Nubes de la Humildad |
+| Querubiel | Humildad | Muro de luz | Nubes de la Humildad |
+| Castiel | Bondad | Trae y levanta a la pareja | Ciudad de Luz |
+| Jofiel | Esperanza | Sombra: nadie lo ve | Ciudad de Luz |
+
+Amor y paz no los trae ningún animal: llegan por gracia, al permanecer juntos.
+
+## 🏗 Arquitectura
+
+```mermaid
+flowchart LR
+  A["📱 Jugador 1<br/>simula a su personaje"] <-- WebSocket --> S
+  B["📱 Jugador 2<br/>simula a su personaje"] <-- WebSocket --> S
+  subgraph Cloudflare
+    W["Worker<br/>páginas y vista previa"] --> S["Durable Object<br/>una sala por código"]
+    S --> D[("SQLite<br/>reino compartido")]
+  end
+```
+
+- **Respuesta inmediata:** cada teléfono mueve a su propio jugador sin esperar a la red. Los golpes y las recogidas las decide el teléfono de quien los vive.
+- **Mundo sincronizado:** el anfitrión envía 10 fotos por segundo del mundo. El invitado las aplica solo cuando ya incluyen sus últimas acciones, así nada parpadea.
+- **Cortes:** la partida se pausa, reconecta sola y vuelve al último altar. Si el anfitrión sale, el otro toma su lugar.
+- **Salas:** código de 6 caracteres, máximo dos jugadores. El reino guardado se borra tras 180 días sin uso.
+
+```
+public/            juego (HTML, JavaScript y sonido, sin compilación)
+  js/sprites.js    personajes, animales y jefes dibujados por código
+  js/mundos.js     fondos, texturas y los cinco mapas
+  js/juego.js      física, reglas, dibujo y pantallas
+  js/red.js        partida en línea
+  js/voz.js        lectura en voz alta
+  js/sonido.js     música y efectos
+servidor/index.js  Worker y Durable Object de las salas
+pruebas/           robots que juegan el juego completo
+```
+
+## 🚀 Publicar
+
+```bash
+npm install
+npm run dev      # http://localhost:8787
+npx wrangler login
+npm run deploy
+```
+
+Para que cada cambio se publique solo: panel de Cloudflare → **Workers & Pages → Create → Import a repository** y elegir este repo. Comando de despliegue: `npx wrangler deploy`. El Worker debe llamarse `luzdelrey`.
+
+La vista previa de WhatsApp usa el dominio desde el que se abre, así que funciona igual con un dominio propio.
+
+## 🧪 Pruebas
+
+Con `npm run dev` abierto en otra terminal:
+
+```bash
+npx playwright install chromium
+npm test
+```
+
+| Prueba | Qué hace |
+|---|---|
+| `local.cjs` | Un robot termina los cinco reinos en un mismo teléfono |
+| `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
+| `cortes.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión y guardado |
+
+---
+
+<div align="center">
+
+**Hecho con amor por Juan Luis y Janira** 🤍
+
+<sub>Tipografía Press Start 2P, de CodeMan38, con licencia SIL Open Font 1.1.</sub>
+
+</div>

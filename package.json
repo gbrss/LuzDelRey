@@ -1,0 +1,13 @@
+{
+  "name": "luzdelrey",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Luz del Rey: aventura cooperativa en línea para dos",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node pruebas/local.cjs && node pruebas/cortes.cjs && node pruebas/en-linea.cjs"
+  },
+  "devDependencies": { "playwright": "^1.50.0", "wrangler": "^4.0.0" }
+}

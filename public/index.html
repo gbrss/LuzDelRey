@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Luz del Rey</title>
+<meta name="claude:search" content="Luz del Rey es un juego retro pixelado de plataformas cooperativo para dos personas, en línea o en un mismo celular. Una pareja recorre cinco reinos, rescata a sus ocho gatos y dos perras, usa sus poderes, comparte frutos, vence jefes y personaliza su propio reino.">
+<meta name="description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Luz del Rey">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Luz del Rey">
+<meta property="og:description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
+<meta property="og:url" content="/">
+<meta property="og:image" content="/img/portada.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La pareja con sus ocho gatos y dos perras frente al castillo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Luz del Rey">
+<meta name="twitter:description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
+<meta name="twitter:image" content="/img/portada.jpg">
+<meta name="theme-color" content="#171038">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/icono-192.png">
+<link rel="apple-touch-icon" href="/img/icono-192.png">
+<link rel="preload" href="/fuentes/pixel.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Press Start 2P";src:url(/fuentes/pixel.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{background:#0d0a24;color:#fff;font:9px/1.7 "Press Start 2P",monospace;overflow:hidden}
+main{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;background:#171038}
+canvas#c{width:100%;flex:1;min-height:0;display:block;image-rendering:pixelated;touch-action:none}
+button{border:3px solid #0d0a24;font:9px/1.5 "Press Start 2P",monospace;color:#fff;background:#3d55c4;box-shadow:inset 3px 3px 0 #7d97ff,inset -3px -3px 0 #24337a,0 4px 0 #070514;padding:0 4px;cursor:pointer}
+button.on,button:active{transform:translateY(3px);filter:brightness(1.3)}
+button:focus-visible{outline:3px solid #fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" aria-label="Reino de los frutos, juego de plataformas para dos"></canvas>
+<style>
+#bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:stretch;border-top:4px solid #ffd76a;border-bottom:4px solid #7a5520;background:#1d1547;min-height:50px}
+#bar>button{border:0;background:none;box-shadow:none;font-size:15px;color:#ffd76a}
+#msg{padding:7px 2px;text-align:center;color:#ffe29a;font-size:8px;display:flex;align-items:center;justify-content:center}
+#fus{display:none;margin:4px;background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a;animation:lat .5s steps(2) infinite alternate;font-size:11px}
+@keyframes lat{to{filter:brightness(1.35)}}
+#pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:7px 7px max(12px,env(safe-area-inset-bottom));touch-action:none}
+.p{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 6px}
+.p b{grid-column:1/-1;text-align:center;font-size:8px;color:#cfd6ff;line-height:1.4}
+.p button{height:50px;touch-action:none}
+.p .mv{font-size:15px}
+.p[data-p="1"] .mv{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514}
+.p .dar{background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a,0 4px 0 #070514;font-size:8px}
+.p .pow{grid-column:span 2;position:relative;overflow:hidden;background:#2f9e68;box-shadow:inset 3px 3px 0 #7ee0a8,inset -3px -3px 0 #1b5e3e,0 4px 0 #070514;font-size:7px;display:flex;align-items:center;gap:2px;text-align:left}
+.p .pow i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(9,6,28,.65)}
+.p .pow canvas{width:42px;height:35px;image-rendering:pixelated;flex:none}
+.p .pow span{position:relative;font-style:normal}
+main.menu #bar,main.menu #pad{display:none}
+#voz{display:none}
+main.online .p{display:none}
+main.online.j0 .p[data-p="0"],main.online.j1 .p[data-p="1"]{display:grid}
+main.online #pad{display:block}
+main.online .p{grid-template-columns:1fr 1fr 1.25fr 1.25fr;grid-template-rows:auto 54px 54px;gap:8px}
+main.online .p .mv,main.online .p .dar,main.online .p .pow{height:auto}
+main.online .p [data-k$=l]{grid-area:2/1/4/2;font-size:24px}
+main.online .p [data-k$=r]{grid-area:2/2/4/3;font-size:24px}
+main.online .p [data-k$=j]{grid-area:2/4/4/5;font-size:28px}
+main.online .p .dar{grid-area:2/3/3/4}
+main.online .p .pow{grid-area:3/3/4/4}
+main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:9px}
+#voz button{height:34px;font-size:7px;background:#3a2f70;box-shadow:inset 2px 2px 0 #6a5cb0,inset -2px -2px 0 #241b4c}
+</style>
+<div id="bar"><button id="bHome" aria-label="Volver al reino">⌂</button><div id="msg" aria-live="polite"></div><button id="fus">✦ ¡Fusión! ✦</button><button id="bSnd" aria-label="Sonido">♪</button></div>
+<div id="pad">
+<div class="p" data-p="0"><b>Juan Luis</b><button class="mv" data-k="0l" aria-label="Juan Luis izquierda">◀</button><button class="mv" data-k="0j" aria-label="Juan Luis saltar">▲</button><button class="mv" data-k="0r" aria-label="Juan Luis derecha">▶</button><button class="dar" data-k="0d">Dar fruto</button><button class="pow" data-k="0p"></button></div>
+<div class="p" data-p="1"><b>Janira</b><button class="mv" data-k="1l" aria-label="Janira izquierda">◀</button><button class="mv" data-k="1j" aria-label="Janira saltar">▲</button><button class="mv" data-k="1r" aria-label="Janira derecha">▶</button><button class="dar" data-k="1d">Dar fruto</button><button class="pow" data-k="1p"></button></div>
+<div id="voz"><button>¡Ven!</button><button>¡Espera!</button><button>¡Salta!</button><button aria-label="Te amo">♥</button></div>
+</div>
+<style>
+#box{position:absolute;inset:0;display:none;overflow:auto;padding:22px 14px;text-align:center;touch-action:pan-y;background:rgba(9,6,28,.88)}
+#box.home{background:none;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#box.home>*{pointer-events:auto}
+#box h1{font-size:20px;line-height:1.5;color:#ffd76a;text-shadow:3px 3px 0 #7a2253,0 0 18px #ff9f43;font-weight:400}
+#box h2{font-size:13px;color:#ffd76a;margin-bottom:10px;font-weight:400}
+#box h3{font-size:9px;margin:16px 0 8px;color:#cfd6ff;font-weight:400}
+#box p{margin:8px 0;font-size:8px;line-height:2}
+#box .sub{color:#fff;text-shadow:2px 2px 0 #0d0a24;font-size:9px}
+#box .col{display:grid;gap:10px;width:100%;max-width:340px;margin:0 auto}
+#box .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#box button{min-height:46px;padding:6px}
+#box .go{background:#2f9e68;box-shadow:inset 3px 3px 0 #7ee0a8,inset -3px -3px 0 #1b5e3e,0 4px 0 #070514;font-size:12px;min-height:56px}
+#box button[aria-pressed=true]{background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a,0 4px 0 #070514}
+#box button:disabled{opacity:.5}
+#box input{width:100%;padding:12px;font:11px "Press Start 2P",monospace;text-align:center;border:3px solid #ffd76a;background:#1d1547;color:#fff;-webkit-user-select:text;user-select:text}
+#box .card{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;text-align:left;background:#1d1547;border:3px solid #4a3d86;padding:8px}
+#box .card canvas{width:78px;image-rendering:pixelated}
+#box .card p{margin:4px 0 0;font-size:7px}
+#box .map{display:grid;grid-template-columns:96px 1fr;gap:10px;text-align:left;align-items:center;font-size:9px}
+#box .map canvas{width:96px;height:60px;image-rendering:pixelated;border:2px solid #0d0a24}
+#box .st{color:#ffe95a;font-size:16px;letter-spacing:4px}
+#box .st.big{font-size:32px;margin:10px}
+#box .logo{font-size:9px;color:#fff;letter-spacing:4px;text-shadow:2px 2px 0 #0d0a24}
+#box .red{margin-top:8px;color:#b8ffb0}
+#box .code{font-size:26px;letter-spacing:6px;color:#ffe95a;background:#1d1547;border:3px solid #ffd76a;padding:14px 0 10px 6px}
+#box .who{display:flex;flex-direction:column;align-items:center;gap:6px;background:#1d1547;border:3px solid #4a3d86;padding:10px 4px;font-size:8px}
+#box .who canvas{width:88px;height:108px;image-rendering:pixelated}
+#box .si{color:#b8ffb0}#box .no{color:#c9c2e6}
+#box .wa{display:grid;place-items:center;min-height:56px;background:#1fa855;color:#fff;text-decoration:none;border:3px solid #0d0a24;box-shadow:inset 3px 3px 0 #7ff0ad,inset -3px -3px 0 #0f6b34,0 4px 0 #070514;font-size:10px;user-select:none}
+#box .regla{text-align:left;font-size:8px;line-height:1.9;padding:12px;background:#1d1547;box-shadow:none;border-color:#4a3d86}
+#box .regla.lee{background:#ffcf4a;color:#3a2400;border-color:#fff}
+#box .oir{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514;min-height:54px;font-size:10px}
+#box .nota{color:#cfd6ff;margin:0}
+#box .off{filter:brightness(0) opacity(.5)}
+</style>
+<div id="box"></div>
+</main>
+<script src="/js/sprites.js"></script>
+<script src="/js/mundos.js"></script>
+<script src="/js/sonido.js"></script>
+<script src="/js/voz.js"></script>
+<script src="/js/red.js"></script>
+<script src="/js/juego.js"></script>
+<script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
+</body>
+</html>
