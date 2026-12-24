@@ -1,6 +1,6 @@
 // Mi reino: se camina, se adorna y se comparte tiempo con las mascotas.
 const CW = 1500;
-const ADORNOS = [['flor', 'Flor', 0], ['flor2', 'Margarita', 0], ['hongo', 'Hongo', 0], ['cojin', 'Cojín', 0], ['pino', 'Pino', 1], ['arbol', 'Árbol', 2], ['banca', 'Banca', 2], ['farol', 'Farol', 3], ['cristal', 'Cristal', 4], ['rascador', 'Rascador', 4], ['cactus', 'Cactus', 5], ['vasija', 'Vasija', 6], ['casa', 'Casita', 7], ['nube', 'Nube', 8], ['columna', 'Columna', 9], ['fuente', 'Fuente', 10], ['arco', 'Arco', 12], ['altar', 'Altar', 13]];
+const ADORNOS = [['flor', 'Flor', 0], ['flor2', 'Margarita', 0], ['hongo', 'Hongo', 0], ['cojin', 'Cojín', 0], ['pino', 'Pino', 1], ['arbol', 'Árbol', 2], ['banca', 'Banca', 2], ['farol', 'Farol', 3], ['cristal', 'Cristal', 4], ['rascador', 'Rascador', 4], ['cactus', 'Cactus', 5], ['vasija', 'Vasija', 6], ['casa', 'Casita', 7], ['nube', 'Nube', 8], ['columna', 'Columna', 9], ['fuente', 'Fuente', 10], ['arco', 'Arco', 12], ['altar', 'Altar', 13], ['orquidea', 'Orquídea', 0, 0], ['geoda', 'Geoda', 0, 1], ['timon', 'Timón', 0, 2], ['perla', 'Perla', 0, 3], ['lampara', 'Lámpara', 0, 4]];
 Object.assign(DEC, {
   cojin: () => mk(44, 20, B => { B.e(22, 13, 19, 5, '#c23d85'); B.e(22, 10, 17, 4, '#ff8cc6'); B.e(22, 9, 9, 2, '#ffd0e6'); for (const a of [4, 38]) B.r(a, 12, 3, 3, '#ffd76a'); }),
   banca: () => mk(60, 32, B => { B.r(4, 6, 52, 5, '#a86a3c'); B.r(4, 13, 52, 4, '#8a5230'); B.r(2, 19, 56, 5, '#a86a3c'); for (const a of [7, 48]) { B.r(a, 5, 4, 26, '#5a3a34'); } }),
@@ -37,11 +37,11 @@ function drawKit(i, x, y, flip, mv) { spr(kitSprite(i, mv ? (T * 8 | 0) % 2 : 0)
 function takeKit(k) { if (V.kit.includes(k)) return; const antes = nivel(); V.kit.push(k); save(); sfx('plenitud'); vib([30, 40, 30]); if (G) burst(G.L.kit[0]?.x || 0, G.L.kit[0]?.y || 0, '#ffd0e6', 50, 170); setTimeout(() => sfx('miau'), 900); say('Un recuerdo de ' + PETS[HIJOS[k]].n + ', hijo de Aurora. Ya está en su ficha.' + subio(antes)); msgT = 9; }
 
 /* ---------- el lugar ---------- */
-let CASA = null; const jugable = () => mode === 'play' || (mode === 'casa' && CASA.solo == null);
+let CASA = null; const jugable = () => mode === 'play' || (mode === 'viaje' && !!VJ) || (mode === 'casa' && CASA.solo == null);
 const yoCasa = () => NET.on ? NET.me : SOLO.on ? SOLO.me : 0;
 const AMIGO = ['¡Qué lindo está todo!', 'Gracias por no rendirse.', 'Su luz llegó hasta mi reino.', 'Aquí se respira paz.', 'Traje saludos de los míos.'];
 function entrarCasa() {
-  if (mode === 'play') return; closePick(); show(); box.style.display = 'none'; const me = yoCasa(); for (const k in keys) keys[k] = false;
+  if (mode === 'play' || mode === 'viaje') return; quitaBotonesV(); closePick(); show(); box.style.display = 'none'; const me = yoCasa(); for (const k in keys) keys[k] = false;
   CASA = { me, t: 0, P: [0, 1].map(i => ({ i, x: 600 + i * 40, y: GY, vx: 0, vy: 0, face: i ? -1 : 1, on: 1, idle: 0 })), o: null, parts: [], ball: null, pone: null, tp: 0, luz: 0, cd: {}, A: V.pets.map((id, k) => ({ id, x: 150 + k * 127 % (CW - 300), y: 0, d: k % 2 ? 1 : -1, st: 'idle', t: 1 + k % 4, idle: 0 })) };
   mode = 'casa'; mainEl.className = 'online casa j' + me; cam = 620 - vw / 2; music(3, 0); casaButtons(); sizeNow(); say(V.pets.length ? 'Acérquense a una mascota y toquen Mimar.' : 'Su reino los espera. Cuando rescaten animales, vivirán aquí.');
 }
@@ -79,7 +79,7 @@ function menuLlamar() { if (!V.pets.length) return say('Aún no hay animales. ¡
 
 /* ---------- adornar ---------- */
 function menuAdornos() {
-  const c = caja('Adornar', 'opc'), g_ = el('div', '', 'diez', c), p = CASA.P[CASA.me]; ADORNOS.forEach(([k, n, e], i) => { const no = total() < e, b = btn('', () => { closePick(); CASA.pone = i; casaButtons(); say('Camina hasta el lugar y toca Poner.'); }, '', g_), s = dec(k), q = canvas(46, 44), z = Math.min(1, 44 / s.width, 42 / s.height); q.getContext('2d').drawImage(s, (46 - s.width * z) / 2, 44 - s.height * z, s.width * z, s.height * z); if (no) q.className = 'off'; b.append(q); el('span', n, '', b); if (no) el('small', '★ ' + e, '', b); b.disabled = no || V.lug.length >= 40; });
+  const c = caja('Adornar', 'opc'), g_ = el('div', '', 'diez', c), p = CASA.P[CASA.me]; ADORNOS.forEach(([k, n, e, x], i) => { const no = total() < e || (x != null && !V.exp[x]), b = btn('', () => { closePick(); CASA.pone = i; casaButtons(); say('Camina hasta el lugar y toca Poner.'); }, '', g_), s = dec(k), q = canvas(46, 44), z = Math.min(1, 44 / s.width, 42 / s.height); q.getContext('2d').drawImage(s, (46 - s.width * z) / 2, 44 - s.height * z, s.width * z, s.height * z); if (no) q.className = 'off'; b.append(q); el('span', n, '', b); if (no) el('small', x != null ? 'Expedición' : '★ ' + e, '', b); b.disabled = no || V.lug.length >= 40; });
   const j = V.lug.map((l, i) => [i, Math.abs(l[1] - p.x)]).sort((a, b) => a[1] - b[1])[0], t = el('div', '', 'two', c); if (j && j[1] < 80) btn('Quitar: ' + ADORNOS[V.lug[j[0]][0]][1], () => { closePick(); V.lug.splice(j[0], 1); save(); sfx('click'); }, '', t); btn('Cielo, suelo y nombre', () => { closePick(); custom(); }, '', t); if (t.children.length % 2) t.lastChild.style.gridColumn = '1/-1'; el('p', V.lug.length + ' de 40 adornos puestos', '', c); btn('Cerrar', closePick, 'go', c);
 }
 const lugarX = () => Math.round(Math.max(30, Math.min(CW - 30, CASA.P[CASA.me].x + CASA.P[CASA.me].face * 46)));

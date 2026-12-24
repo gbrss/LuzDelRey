@@ -20,7 +20,7 @@ export default {
     // La portada sale con direcciones absolutas para que WhatsApp muestre la vista previa.
     const html = await env.ASSETS.fetch(new Request(url.origin + '/', { headers: { accept: 'text/html' } }));
     const invita = ruta === 's', titulo = invita ? 'Te esperan en Luz del Rey' : 'Luz del Rey';
-    const desc = invita ? 'Entra a la sala ' + codigo + ' y jueguen juntos, cada uno en su teléfono.' : 'Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.';
+    const desc = invita ? 'Entra a la sala ' + codigo + ' y jueguen juntos, cada uno en su teléfono.' : 'Una aventura para dos: cinco reinos, cinco expediciones, diez animales con poderes y una sola luz.';
     const meta = { 'og:title': titulo, 'og:description': desc, 'og:url': url.origin + url.pathname, 'og:image': url.origin + '/img/portada.jpg', 'twitter:title': titulo, 'twitter:description': desc, 'twitter:image': url.origin + '/img/portada.jpg' };
     const res = new HTMLRewriter()
       .on('meta', { element(e) { const k = e.getAttribute('property') || e.getAttribute('name'); if (meta[k]) e.setAttribute('content', meta[k]); } })

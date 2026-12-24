@@ -10,8 +10,8 @@ const vib = p => { if (OPC.vib && navigator.vibrate && TOUCH.matches) try { navi
 const D_ = () => DIF[G?.dif ?? 1];
 
 /* ---------- nivel espiritual ---------- */
-// Sube con los frutos llenos (hasta 11), cada guardián bendecido (5) y cada recuerdo de los hijos de Aurora (4).
-const nivel = () => V.spirit + V.guard.length + V.kit.length;
+// Sube con los frutos llenos (hasta 11), cada guardián bendecido (5) y cada recuerdo de los hijos de Aurora (4) y cada expedición (5).
+const nivel = () => V.spirit + V.guard.length + V.kit.length + V.exp.filter(Boolean).length;
 const DONES = [[4, 'Un fruto más de vida'], [7, 'La fusión dura 13 segundos'], [10, 'Los animales descansan menos'], [13, 'Otro fruto más de vida'], [16, 'La fusión dura 16 segundos'], [20, 'Luz plena: dar fruto nunca te lo quita']];
 const vidaMax = n => 5 + (n >= 4) + (n >= 13), fusionMax = n => n >= 16 ? 16 : n >= 7 ? 13 : 10;
 const corazones = id => Math.min(5, V.am[id] / 10 | 0);
@@ -65,6 +65,7 @@ function openOpc() {
   btn('Cómo jugar', () => { const d = caja('Cómo jugar', 'opc'); RULES.forEach((q, i) => el('p', i + 1 + '. ' + q, '', d)); btn('Volver', openOpc, '', d); }, '', t); btn('Nivel espiritual', verNivel, '', t); if (t.children.length % 2) t.lastChild.style.gridColumn = '1/-1';
   el('h3', 'Dificultad', '', c); const f = el('div', '', 'tres', c), nota = el('p', DIF[OPC.dif].d, '', c); DIF.forEach((d, i) => { const b = btn(d.n, () => { OPC.dif = i; saveOpc(); [...f.children].forEach((e, k) => e.setAttribute('aria-pressed', k === i)); nota.textContent = d.d; if (G_) { G.dif = i; ev('dif', i); } }, '', f); b.setAttribute('aria-pressed', (G_ ? G.dif : OPC.dif) === i); });
   if (G_) { if (NET.on) el('p', 'En línea la partida sigue mientras miras esto.', 'nota', c); const q = el('div', '', 'two', c), r = btn('Reiniciar etapa', () => { if (r.dataset.si) { closePick(); newGame(G.lv, G.e, { ...G.o, dif: G.dif }); } else { r.dataset.si = 1; r.textContent = '¿Seguro? Toca otra vez'; } }, '', q); btn('Ir al menú', () => { closePick(); if (!G.win) homeScreen(); }, '', q); }
-  btn(G_ ? 'SEGUIR JUGANDO' : 'LISTO', closePick, 'go', c);
+  if (mode === 'viaje') btn('Ir al menú', () => { closePick(); if (!VJ?.fin) homeScreen(); }, '', c);
+  btn(G_ || mode === 'viaje' ? 'SEGUIR JUGANDO' : 'LISTO', closePick, 'go', c);
 }
-function verNivel() { const n = nivel(), c = caja('Nivel espiritual ' + n, 'opc'); el('p', 'Sube al llenar frutos, bendecir guardianes y encontrar los recuerdos de los hijos de Aurora.', '', c); for (const [k, d] of DONES) { const p = el('p', (n >= k ? '★ ' : '☆ ') + 'Nivel ' + k + ': ' + d + '.', n >= k ? 'don' : 'nodon', c); p.style.textAlign = 'left'; } btn('Volver', openOpc, '', c); }
+function verNivel() { const n = nivel(), c = caja('Nivel espiritual ' + n, 'opc'); el('p', 'Sube al llenar frutos, bendecir guardianes, encontrar los recuerdos de los hijos de Aurora y completar expediciones.', '', c); for (const [k, d] of DONES) { const p = el('p', (n >= k ? '★ ' : '☆ ') + 'Nivel ' + k + ': ' + d + '.', n >= k ? 'don' : 'nodon', c); p.style.textAlign = 'left'; } btn('Volver', openOpc, '', c); }

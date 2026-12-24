@@ -23,6 +23,12 @@ const GALOPE = ['Am|A4:.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1', 'F|A4:.5 C5:.5 F5:1 E5:1
 const CAIDA = ['Am|E5:3 D5:1', 'G|D5:3 C5:1', 'F|C5:2 A4:2', 'E|B4:2 G#4:2', 'Am|A5:3 G5:1', 'G|G5:3 F5:1', 'F|F5:2 A5:2', 'E|G#5:2 B5:2'];
 const HIELO = ['Am|A5:.5 E5:.5 C5:1 A5:.5 E5:.5 B4:1', 'Dm|A5:.5 F5:.5 D5:1 F5:1 E5:1', 'E|G#5:.5 E5:.5 B4:1 D5:1 C5:1', 'Am|C5:1 B4:1 A4:2', 'F|C5:1 F5:1 A5:1 F5:1', 'C|E5:1 G5:1 C6:2', 'Dm|A5:1 F5:1 D5:1 F5:1', 'E|E5:1 D5:.5 C5:.5 B4:2'];
 const ARENA = ['Am|E5:1 F5:.5 E5:.5 D5:.5 C5:.5 B4:1', 'E|G#4:1 B4:1 D5:1 C5:.5 B4:.5', 'Am|A4:1 C5:1 E5:2', 'G|D5:1 F5:.5 E5:.5 D5:2', 'F|C5:1 A5:1.5 G5:.5 F5:1', 'E|E5:1 F5:.5 E5:.5 D5:1 B4:1', 'Dm|D5:1 F5:1 A5:1 F5:1', 'E|G#5:1 F5:.5 E5:.5 E5:2'];
+// expediciones
+const SELVA = ['C|G4:.5 A4:.5 C5:1 A4:.5 G4:.5 E4:1', 'F|A4:.5 C5:.5 D5:1 C5:.5 A4:.5 F4:1', 'C|G4:.5 C5:.5 E5:1 D5:.5 C5:.5 A4:1', 'G|B4:1 D5:1 G4:2', 'Am|E5:.5 D5:.5 C5:1 A4:.5 C5:.5 E5:1', 'F|D5:.5 C5:.5 A4:1 C5:1 F5:1', 'C/G|E5:1 G5:1 E5:.5 D5:.5 C5:1', 'G|D5:3 -:1'], SELVA_B = ['F|A5:1 G5:.5 F5:.5 E5:1 C5:1', 'C/E|G5:1.5 E5:.5 C5:2', 'Dm|F5:1 E5:.5 D5:.5 A4:1 D5:1', 'Am|E5:1 C5:1 A4:2', 'F|C5:.5 D5:.5 F5:1 A5:1 G5:1', 'G|B5:1 A5:.5 G5:.5 D5:2', 'Em|G5:1 E5:1 B4:2', 'G|D5:1 E5:.5 D5:.5 B4:2'];
+const CRISTAL = ['Em|E5:1 B4:.5 G5:.5 F#5:1 E5:1', 'C|G5:1 E5:1 C5:2', 'Am|A4:1 C5:1 E5:1 A5:1', 'B|F#5:1.5 D#5:.5 B4:2', 'Em|B5:1 G5:.5 E5:.5 B4:1 E5:1', 'D|A5:1 F#5:1 D5:2', 'C|E5:1 G5:1 C6:1 B5:1', 'B|D#5:2 F#5:2', 'G|D5:1 G5:1 B5:2', 'D/F#|A5:1.5 F#5:.5 D5:2', 'Em|G5:1 F#5:.5 E5:.5 B4:2', 'C|C5:1 E5:1 G5:2', 'Am|C6:1 B5:.5 A5:.5 E5:2', 'Em/G|B5:1 G5:1 E5:2', 'B|D#5:1 F#5:1 A5:1 F#5:1', 'Em|E5:3 -:1'];
+const MAREA = ['C|G4:1 C5:1 E5:1', 'C|G5:2 E5:1', 'F|A5:1 G5:1 F5:1', 'C/E|E5:2 C5:1', 'Am|A4:1 C5:1 E5:1', 'F|F5:2 D5:1', 'G|D5:1 E5:1 D5:1', 'G|B4:2 G4:1', 'C|G4:1 C5:1 E5:1', 'Em|G5:2 B5:1', 'F|A5:1 C6:1 A5:1', 'C/E|G5:2 E5:1', 'Dm|F5:1 E5:1 D5:1', 'G|B4:1 D5:1 F5:1', 'C|E5:1 D5:1 C5:1', 'C|C5:3'], MAREA_B = ['Am|C6:2 B5:1', 'Em|G5:2 E5:1', 'F|A5:1 G5:1 F5:1', 'C|E5:3', 'F|F5:1 A5:1 C6:1', 'C/E|G5:2 E5:1', 'D|F#5:1 A5:1 D6:1', 'G|B5:3', 'Am|E5:1 A5:1 C6:1', 'Em|B5:2 G5:1', 'F|A5:1 C6:1 D6:1', 'C|C6:2 G5:1', 'Dm|A5:1 F5:1 D5:1', 'Fm|Ab5:2 F5:1', 'G|D5:1 F5:1 B5:1', 'G|G5:3'];
+const ABISMO = ['Am|E5:2 A5:2', 'F|C5:1 F5:1 A5:2', 'C|G5:3 E5:1', 'G/B|D5:4', 'Dm|F5:2 A5:1 G5:1', 'Am/C|E5:2 C5:2', 'E|B4:1 E5:1 G#5:2', 'Am|A5:4', 'F|A5:1 C6:2 A5:1', 'G|B5:2 G5:2', 'Em|G5:1 B5:2 G5:1', 'Am|E5:4', 'Dm|D5:1 F5:1 A5:1 F5:1', 'Am/E|E5:2 A5:2', 'E|G#5:1 B5:1 E5:2', 'Am|A4:4'];
+const FUEGO = ['Am|A4:1 E5:1 D5:.5 C5:.5 B4:1', 'F|C5:1 A5:1 G5:.5 F5:.5 E5:1', 'G|D5:1 B5:1 A5:.5 G5:.5 D5:1', 'Am|E5:3 -:1', 'Dm|D5:1 A5:1 G5:.5 F5:.5 E5:1', 'Am/C|E5:1 C6:1 B5:.5 A5:.5 E5:1', 'F|A5:1 G5:1 F5:1 E5:1', 'E|G#5:2 B5:2', 'C|E5:1 G5:1 C6:2', 'G/B|D6:1.5 B5:.5 G5:2', 'Am|C6:1 A5:1 E5:2', 'Em|G5:1 B5:1 E5:2', 'F|A5:1 C6:1 F5:2', 'C/E|G5:1.5 E5:.5 C5:2', 'Dm|F5:1 A5:1 D6:1 C6:1', 'E|B5:2 G#5:2'];
 const SONGS = [
   { m: [...PRADO_A, ...PRADO_A, ...PRADO_B, ...PRADO_A], bpm: 98, key: 2, beats: 4, lead: 'dulce', arp: 1, drum: 1.1 },           // Bosque del Gozo
   { m: NANA, bpm: 84, key: 0, beats: 3, lead: 'caja', oct: 12, arp: 1, pad: 1.2, echo: 1.4 },                                   // Cumbres de la Fe
@@ -36,7 +42,12 @@ const SONGS = [
   { m: HIELO, bpm: 118, key: 2, beats: 4, lead: 'caja', arp: 1, drum: 1.6, boss: 1 },                                           // El Rencor
   { m: ARENA, bpm: 122, key: -2, beats: 4, lead: 'flauta', arp: 1, drum: 1.6, boss: 1 },                                        // La Amargura
   { m: GALOPE, bpm: 130, key: 1, beats: 4, lead: 'dulce', arp: 1, drum: 1.6, boss: 1 },                                         // La Envidia
-  { m: [...GALOPE, ...CAIDA], bpm: 138, key: -1, beats: 4, lead: 'coral', arp: 1, drum: 1.8, second: 1, boss: 1 }               // El Orgullo
+  { m: [...GALOPE, ...CAIDA], bpm: 138, key: -1, beats: 4, lead: 'coral', arp: 1, drum: 1.8, second: 1, boss: 1 },              // El Orgullo
+  { m: [...SELVA, ...SELVA, ...SELVA_B, ...SELVA], bpm: 112, key: 0, beats: 4, lead: 'arpa', arp: 1, drum: 1.8, echo: .8 },    // Selva Viva
+  { m: CRISTAL, bpm: 92, key: 0, beats: 4, lead: 'caja', arp: 1, pad: 1.2, drum: .8, echo: 1.5 },                              // Cavernas de Cristal
+  { m: [...MAREA, ...MAREA, ...MAREA_B, ...MAREA], bpm: 132, key: 2, beats: 3, lead: 'flauta', arp: 1, pad: .9, drum: 1.1 },    // Mar Abierto
+  { m: ABISMO, bpm: 66, key: -3, beats: 4, lead: 'arpa', arp: 1, pad: 1.9, echo: 1.6, second: 1 },                              // Fondo del Mar
+  { m: [...FUEGO, ...FUEGO], bpm: 126, key: -2, beats: 4, lead: 'coral', arp: 1, drum: 1.5, second: 1, boss: 1 }                // Volcán de Fuego
 ];
 const TRI = { '': [0, 4, 7], m: [0, 3, 7], sus: [0, 5, 7] };
 function chord(s) { const [c, b] = s.split('/'), m = c.match(/^([A-G][#b]?)(m|sus)?$/), pc = midi(m[1] + '0') % 12; return { pc, t: TRI[m[2] || ''].map(i => pc + i), bass: b ? midi(b + '0') % 12 : pc }; }
@@ -96,12 +107,12 @@ function playBar(id, i, t, first) {
   if (s.drum && !intro) for (let k = 0; k < s.beats; k++) { if (s.boss) { if (k % 2 === 0) note(70, t + k * q, .06, { w: 'sine', a: .003, s: .2, r: .12, v: .3, lp: 400 }); else hiss(t + k * q, .13, .05, 1800); hiss(t + (k + .5) * q, .03, .02, 7000); } else { hiss(t + (k + .5) * q, .045, .011 * s.drum, 7500); if (k === 2) hiss(t + k * q, .1, .013 * s.drum, 2600); } }
   return s.beats * q;
 }
-const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 2.43, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22]; // iguala el volumen entre canciones
+const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 2.43, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78]; // iguala el volumen entre canciones
 const HOME = 5, FIN = 6, NARR = 7, BOSSM = 8;
 
 /* ---------- canciones grabadas ---------- */
 // Cada canción es un archivo ya mezclado que el sistema repite solo: no depende de lo ocupado que esté el juego.
-const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [7.1088, 120.05], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761]], PISTAS = new Map();
+const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [7.1088, 120.05], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024]], PISTAS = new Map();
 function pista(id) {
   const ya = PISTAS.get(id); if (ya) { PISTAS.delete(id); PISTAS.set(id, ya); return ya; }
   const p = fetch('/musica/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });

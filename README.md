@@ -40,7 +40,9 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
 | 🗺️ **Tres etapas por reino** | Rescatar a un animal, ayudar al guardián del otro reino y vencer al jefe. |
-| 🌟 **Nivel espiritual** | Llega a 20 y da dones: más vida, fusión más larga y animales que descansan menos. |
+| 🧭 **Expediciones** | Cinco mundos en un vehículo compartido: selva en jeep, cavernas en vagoneta, mar en barco, fondo marino en submarino y volcán en aeronave. Uno maneja, el otro alumbra, y en cada posta cambian de puesto. |
+| 💎 **Tesoros** | Tres piezas por expedición y un adorno nuevo para el reino. |
+| 🌟 **Nivel espiritual** | Da dones: más vida, fusión más larga y animales que descansan menos. |
 | 🤲 **Bendecir** | Llenos los dos, dan fruto al guardián hasta completar su barra. |
 | ⚙️ **Opciones** | Emergentes dentro del juego: volúmenes, vibración, pantalla y dificultad. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
@@ -99,10 +101,12 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/aura.js       aura de cada uno según sus frutos y su animal
   js/casa.js       reino propio, mascotas, recuerdos y reto del día
   js/fichas.js     historia, avatar y tarjeta de cada mascota
+  js/viajes.js     expediciones: mapas, vehículos, luz, sombras y compañero automático
+  js/viajes-arte.js, viajes-dibujo.js  mundos, vehículos y criaturas
   js/partida.js    pausar y continuar una partida
   js/voz.js        la voz de la apertura
   js/sonido.js     reproductor de música; si falta el archivo, la toca en vivo
-  musica/          las trece melodías
+  musica/          las dieciocho melodías
   js/efectos.js    efectos de sonido
 servidor/index.js     Worker y Durable Object de las salas
 servidor/progreso.js  lectura y guardado en D1
@@ -142,6 +146,7 @@ npm test
 | `apertura.cjs` | La introducción sale al comenzar, en individual y en línea, y cada reino abre con su propio relato |
 | `reino.cjs` | Reino propio, mascotas, recuerdos, fichas, avatar y tarjeta |
 | `retos.cjs` | El mapa de cada uno de los próximos 30 días se puede terminar |
+| `viajes.cjs` | Las cinco expediciones se terminan, se pausan y se retoman; en línea llegan los dos juntos |
 | `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |

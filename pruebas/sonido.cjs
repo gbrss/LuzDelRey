@@ -9,5 +9,5 @@ const U = process.env.URL || 'http://127.0.0.1:8787', path = require('path');
   await A.evaluate(() => { V.pets = [3, 9]; save(); newGame(0, 2); }); for (const p of P) await p.waitForFunction(() => mode === 'end', null, { timeout: 75000 }); await A.waitForTimeout(2000);
   const o = await Promise.all(P.map(p => p.evaluate(() => [OIDO, [...CANTO, SND.song.id], SND.ctx.state])));
   o.forEach(([s, c, e], i) => { const f = ['inicio', 'jump', 'land', 'fruit', 'altar', 'lever', 'gate', 'rock', 'tell', 'charge', 'golpejefe', 'muerejefe', 'plenitud', 'win', 'estrella'].filter(k => !s[k]); ok((i ? 'invitado' : 'anfitrión') + ': ' + Object.keys(s).length + ' efectos distintos' + (f.length ? ', faltan ' + f : ''), !f.length); ok('  música del reino, del jefe y de la victoria', [0, 8, 6].every(k => c.includes(k)) && e === 'running'); });
-  const d = await A.evaluate(() => new Set(SONGS.slice(0, 5).concat(SONGS.slice(8)).map(s => s.m.join())).size); ok('diez melodías distintas (cinco reinos y cinco jefes)', d === 10); await b.close(); process.exit(bad ? 1 : 0);
+  const d = await A.evaluate(() => new Set(SONGS.slice(0, 5).concat(SONGS.slice(8)).map(s => s.m.join())).size); ok('quince melodías distintas (reinos, jefes y expediciones)', d === 15); await b.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FALLA', e.message); process.exit(1); });

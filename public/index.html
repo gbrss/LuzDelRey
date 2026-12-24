@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Luz del Rey</title>
-<meta name="claude:search" content="Luz del Rey es un juego retro pixelado de plataformas cooperativo para dos personas, en línea o en un mismo celular. Una pareja recorre cinco reinos, rescata a sus ocho gatos y dos perras, usa sus poderes, comparte frutos, vence jefes y personaliza su propio reino.">
-<meta name="description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
+<meta name="claude:search" content="Luz del Rey es un juego retro pixelado de plataformas cooperativo para dos personas, en línea o en un mismo celular. Una pareja recorre cinco reinos, rescata a sus ocho gatos y dos perras, usa sus poderes, comparte frutos, vence jefes, cruza cinco mundos en jeep, vagoneta, barco, submarino y aeronave, y personaliza su propio reino.">
+<meta name="description" content="Una aventura para dos: cinco reinos, cinco expediciones, diez animales con poderes y una sola luz.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Luz del Rey">
 <meta property="og:locale" content="es_CL">
 <meta property="og:title" content="Luz del Rey">
-<meta property="og:description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
+<meta property="og:description" content="Una aventura para dos: cinco reinos, cinco expediciones, diez animales con poderes y una sola luz.">
 <meta property="og:url" content="/">
 <meta property="og:image" content="/img/portada.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="La pareja con sus ocho gatos y dos perras frente al castillo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Luz del Rey">
-<meta name="twitter:description" content="Una aventura para dos: cinco reinos, diez animales con poderes y una sola luz.">
+<meta name="twitter:description" content="Una aventura para dos: cinco reinos, cinco expediciones, diez animales con poderes y una sola luz.">
 <meta name="twitter:image" content="/img/portada.jpg">
 <meta name="theme-color" content="#171038">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -73,7 +73,10 @@ main:not(.online) .p .cam{flex-direction:column;justify-content:center;gap:0;lin
 #elige .mimos{justify-items:stretch}#elige .mimos canvas{width:92px;height:88px;margin:0 auto}#elige .mimos img{width:100%;max-height:52vh;object-fit:contain}
 #elige .avc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#elige .avc button{min-height:34px;box-shadow:none}#elige .avc button[aria-pressed=true]{outline:3px solid #fff}#elige .tres button[aria-pressed=true]{background:#ffcf4a;color:#3a2400}
 #elige .cor{color:#ff6b81!important;font-size:13px!important;letter-spacing:3px}
-main.casa #voz{display:none!important}
+main.casa #voz,main.viaje #voz{display:none!important}
+main.viaje .p.alumbra .mv{background:#8a5ad0;box-shadow:inset 3px 3px 0 #c9a4ff,inset -3px -3px 0 #55309a,0 4px 0 #070514}main.viaje .p.alumbra [data-k$=j]{background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a,0 4px 0 #070514}
+main.viaje.online .p.alumbra [data-k$=j]{font-size:44px}main.viaje .p .dar{background:#5a2f5a;color:#d9b8d0;box-shadow:inset 3px 3px 0 #85528a,inset -3px -3px 0 #3a1c40,0 4px 0 #070514}main.viaje .p.listo .dar{background:#ff5f8f;color:#fff;box-shadow:inset 3px 3px 0 #ffb0cc,inset -3px -3px 0 #b02a5c,0 4px 0 #070514;animation:lat .4s steps(2) infinite alternate}
+#box .viajes{background:#d9772a;box-shadow:inset 3px 3px 0 #ffb87a,inset -3px -3px 0 #8f4312,0 4px 0 #070514}
 #box .card.toca2{width:100%;min-height:0;font:inherit;color:#fff;box-shadow:none;cursor:pointer}#box .card.toca2::after{content:"▶";position:absolute;right:10px;top:10px;font-size:9px;color:#ffe29a}#box .card{position:relative}
 #box.ficha{background:none!important;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
 #box .cuento{width:100%;max-width:560px;background:rgba(18,12,48,.86);border:3px solid #ffd76a;padding:10px 12px;cursor:pointer}
@@ -189,7 +192,7 @@ main.online #voz{position:absolute;left:50%;transform:translateX(-50%);bottom:ca
 #box.home .col>.go{font-size:9px;min-height:44px}#box.home .col>.par{font-size:8px}
 #box.home .col>.go:first-child:nth-last-child(2){grid-column:1/-1}
 #box.home .two{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#box.home .two>*{grid-column:auto!important;min-height:36px;font-size:7px}
-#box .toca{margin-bottom:4vh}
+#box .toca{margin-bottom:4vh}#box .retoimg{width:auto;max-width:100%;height:36vh;justify-self:center}
 #box.intro{align-items:flex-start}#box .verso{max-width:36vw;text-align:left;font-size:9px;line-height:2}#box .salta{align-self:flex-end;min-height:34px}
 }
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
@@ -235,6 +238,8 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 <script src="/js/casa.js"></script>
 <script src="/js/viajes-arte.js"></script>
 <script src="/js/fichas.js"></script>
+<script src="/js/viajes.js"></script>
+<script src="/js/viajes-dibujo.js"></script>
 <script src="/js/juego.js"></script>
 <script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
 </body>
