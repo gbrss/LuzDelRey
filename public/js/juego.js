@@ -352,7 +352,8 @@ function roomScreen(code) {
   show(); screen = 'sala'; el('h2', 'Jugar en línea'); const c = el('div', '', 'col'); code = typeof code === 'string' ? code : '';
   if (NET.st === 'llena') el('p', 'Esa sala ya tiene dos jugadores.', '', c); if (NET.st === 'otro') el('p', 'La sala se abrió en otra pestaña o teléfono.', '', c);
   if (NET.on) {
-    el('p', 'Sala', '', c); el('div', NET.code, 'code', c); const w = el('div', '', 'two', c); NAMES.forEach((n, i) => { const d = el('div', '', 'who', w), on = i === NET.me ? NET.st === 'dentro' : NET.peer; d.append(portrait(i, !on)); el('div', n, '', d); el('div', i === NET.me ? 'Tú' : on ? 'En línea' : 'Esperando...', on ? 'si' : 'no', d); });
+    el('p', 'Sala', '', c); el('div', NET.code, 'code', c); const w = el('div', '', 'two', c); NAMES.forEach((n, i) => { const d = el('div', '', 'who', w), on = i === NET.me ? NET.st === 'dentro' : NET.peer; d.append(portrait(i, !on)); el('div', n, '', d); el('div', i === NET.me ? on ? 'Tú' : 'Conectando...' : on ? 'En línea' : 'Esperando...', on ? 'si' : 'no', d); });
+    if (NET.st !== 'dentro' && NET.try > 2) el('p', 'No se pudo conectar. Puede que esta red bloquee las partidas en vivo: prueba con datos móviles u otro navegador.', '', c);
     if (NET.peer) { el('p', '¡Ya están conectados!', '', c); btn('ELEGIR REINO', mapScreen, 'go', c); } else {
       el('p', 'Mándale el enlace a ' + NAMES[1 - NET.me] + '. Al abrirlo entra directo a esta sala.', '', c); const a = el('a', 'INVITAR POR WHATSAPP', 'wa', c); a.href = 'https://wa.me/?text=' + encodeURIComponent('¡Ven a jugar conmigo a Luz del Rey! ' + link()); a.target = '_blank'; a.rel = 'noopener';
       const b = btn('Copiar enlace', () => navigator.clipboard.writeText(link()).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = link(); }), '', c); }

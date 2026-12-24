@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { guardar, leer, limpiar, unir } from './progreso.js';
+import { salud } from './salud.js';
 
 const CODIGO = /^[A-HJ-NP-Z2-9]{6}$/;
 
@@ -13,6 +14,7 @@ export default {
       if (origen && new URL(origen).host !== url.host) return new Response('Origen no permitido', { status: 403 });
       return env.SALAS.get(env.SALAS.idFromName(codigo)).fetch(req);
     }
+    if (ruta === 'salud') return salud(env);
     if (ruta === 's' && !CODIGO.test(codigo || '')) return Response.redirect(url.origin + '/', 302);
     // La portada sale con direcciones absolutas para que WhatsApp muestre la vista previa.
     const html = await env.ASSETS.fetch(new Request(url.origin + '/', { headers: { accept: 'text/html' } }));

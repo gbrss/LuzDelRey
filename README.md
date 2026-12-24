@@ -84,6 +84,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/sonido.js     música y efectos
 servidor/index.js     Worker y Durable Object de las salas
 servidor/progreso.js  lectura y guardado en D1
+servidor/salud.js     autoprueba en /salud: sala, mensajes y D1
 migrations/           tablas de D1
 pruebas/           robots que juegan el juego completo
 ```
