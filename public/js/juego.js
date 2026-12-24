@@ -545,6 +545,21 @@ function drawPortada(oy) {
   for (let k = 0; k < 46; k++) { const z = (P.t * (.09 + k % 5 * .025) + k * .217) % 1, X = (k * 67 + Math.sin(P.t + k) * 14) % (vw + 20) - 10, Y = GY - z * (GY + oy); x2.globalAlpha = Math.sin(z * Math.PI) * e; R(X, Y, k % 4 ? 2 : 3, k % 4 ? 2 : 3, k % 3 ? '#ffe08a' : '#ffffff'); } x2.globalAlpha = 1;
 }
 if (window.SIN_PORTADA) arranca(); else portada();
+/* ---------- dibujos que el teléfono borró ---------- */
+// En segundo plano el sistema puede vaciar los lienzos guardados. Al volver se descartan y se dibujan otra vez;
+// además, cada segundo se mira si un cielo guardado (siempre opaco) quedó transparente.
+const FIJOS = new Map(), testigo = canvas(1, 1); let oculto = 0;
+function rehace() {
+  for (const k in cache) delete cache[k]; if (VJ) VJ.L.tr.clear(); vivaF = -1;
+  for (const [c, u] of FIJOS) if (c.isConnected) { const i = new Image(); i.onload = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0); }; i.src = u; }
+}
+function vacios() { const k = Object.keys(cache).find(k => k.startsWith('sky')); if (!k) return false; const x = testigo.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 1, 1); x.drawImage(cache[k], 0, 0, 1, 1, 0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[3] < 250; }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { oculto = Date.now(); FIJOS.clear(); for (const c of document.querySelectorAll('#box canvas,#elige canvas')) if (!VIVAS.some(q => q.k === c)) try { FIJOS.set(c, c.toDataURL()); } catch (e) {} }
+  else if (Date.now() - oculto > 4000 || vacios()) rehace();
+});
+addEventListener('pageshow', e => { if (e.persisted) rehace(); }); for (const c of [cv, lo]) c.addEventListener('contextrestored', rehace);
+setInterval(() => { if (!document.hidden && vacios()) rehace(); }, 1000);
 let last = performance.now(), acc = 0;
 function loop(t) { acc += Math.min(.1, (t - last) / 1000); last = t; let n = 0; while (acc > 1 / 60 && n++ < 6) { step(1 / 60); acc -= 1 / 60; } if (n > 6) acc = 0; draw(); if (!window.NOLOOP) requestAnimationFrame(loop); }
 requestAnimationFrame(loop);

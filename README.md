@@ -149,6 +149,7 @@ npm test
 | `reino.cjs` | Reino propio, mascotas, recuerdos, fichas, avatar y tarjeta |
 | `retos.cjs` | El mapa de cada uno de los próximos 30 días se puede terminar |
 | `viajes.cjs` | Las cinco expediciones se terminan, se pausan y se retoman; en línea llegan los dos juntos |
+| `regreso.cjs` | Si el teléfono borra los dibujos en segundo plano, se rehacen solos |
 | `portada.cjs` | La portada espera el toque, suena su melodía y «Comenzar» pasa al menú |
 | `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
