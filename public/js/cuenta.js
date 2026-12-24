@@ -4,7 +4,7 @@ const saca = (...k) => { for (const q of k) try { localStorage.removeItem(q); } 
 const visita = () => { if (NUBE.key) return NUBE.key; let k = store.get('ldr-visita'); if (!k) store.set('ldr-visita', k = newKey()); return k; };
 { const q = new URLSearchParams(location.search), a = q.get('cuenta'); if (a) { CTA.vuelve = a; window.SIN_PORTADA = 1; CTA.aviso = { no: 'No se inició la sesión. Pueden seguir jugando igual.', vencio: 'Pasó mucho tiempo. Toca Continuar con Google otra vez.', error: 'Google no pudo confirmar la cuenta. Prueba otra vez.', pronto: 'El inicio de sesión se activará pronto.' }[a] || ''; history.replaceState(null, '', location.pathname); } }
 const pide = async (que, o) => { const r = await fetch('/api/cuenta' + que, { method: o ? 'POST' : 'GET', body: o && JSON.stringify(o), cache: 'no-store' }); if (!r.ok) throw r.status; return r.json(); };
-const refrescaHome = () => { if (mode === 'home') { homeInit(); if (box.className === 'home') homeScreen(); } };
+const refrescaHome = () => { if (mode === 'home' && !PORTA) { homeInit(); if (box.className === 'home') homeScreen(); } }; // con la portada abierta no se toca: el menú sale al comenzar
 
 async function cargaCuenta() {
   if (!ONLINE) return; try {
