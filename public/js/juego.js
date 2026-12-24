@@ -560,7 +560,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pageshow', e => { if (e.persisted) rehace(); }); for (const c of [cv, lo]) c.addEventListener('contextrestored', rehace);
 setInterval(() => { if (!document.hidden && vacios()) rehace(); }, 1000);
-requestAnimationFrame(() => requestAnimationFrame(() => { const c = $('carga'); if (c) { c.classList.add('fuera'); setTimeout(() => c.remove(), 500); } })); // ya hay algo dibujado
+requestAnimationFrame(() => requestAnimationFrame(() => { const c = $('carga'); if (c) setTimeout(() => { c.classList.add('fuera'); setTimeout(() => c.remove(), 500); }, Math.max(0, 1300 - performance.now())); })); // ya hay algo dibujado; el logo alcanza a verse
 let last = performance.now(), acc = 0;
 function loop(t) { acc += Math.min(.1, (t - last) / 1000); last = t; let n = 0; while (acc > 1 / 60 && n++ < 6) { step(1 / 60); acc -= 1 / 60; } if (n > 6) acc = 0; draw(); if (!window.NOLOOP) requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
