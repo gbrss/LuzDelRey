@@ -11,3 +11,13 @@ async function narrate(line, end, n = 0) {
   if (buf) { const s = VOZ.src = SND.ctx.createBufferSource(), t0 = SND.ctx.currentTime + .8; s.buffer = buf; s.connect(SND.voz); s.start(t0); now = () => SND.ctx.currentTime - t0; } else { const t0 = performance.now() + 800; now = () => (performance.now() - t0) / 1000; }
   const tick = () => { if (run !== VOZ.run) return; const t = now(); let i = -1; while (i + 1 < E.at.length && E.at[i + 1] <= t + .1) i++; if (i !== last) line(last = i); if (t > E.dur) { stopVoice(); return end(); } setTimeout(tick, 80); }; tick();
 }
+
+/* ---------- las instrucciones, leídas por la voz ---------- */
+const LEE = { ps: [], on: 0 }, REGLAS = { src: 'reglas', at: [0.6, 9.4, 16.53, 26.99, 32.24, 41.64, 46.86, 55.24, 66.66, 73.64, 82.04, 91.15, 97.14, 112.1, 125.91] };
+function paraLee() { if (!LEE.on) return; LEE.on = 0; clearInterval(LEE.r); stopVoice(); for (const p of LEE.ps) p.classList.remove('ya'); volumen(); if (LEE.b) LEE.b.textContent = '♪ ESCUCHAR LA VOZ'; }
+function botonLee(c) { paraLee(); LEE.b = btn('♪ ESCUCHAR LA VOZ', () => LEE.on ? paraLee() : lee(), 'oir', c); }
+async function lee() {
+  const b = LEE.b; if (!SND.ctx) return; stopVoice(); const run = VOZ.run; LEE.on = 1; b.textContent = 'Un momento...'; const buf = await loadVoice(REGLAS); if (run !== VOZ.run || !b.isConnected) return paraLee(); if (!buf) { paraLee(); b.textContent = 'Sin conexión, intenta de nuevo'; return; }
+  b.textContent = '■ DETENER LA VOZ'; const a = SND.ctx, s = VOZ.src = a.createBufferSource(), t0 = a.currentTime + .15; s.buffer = buf; s.connect(SND.voz); s.start(t0); SND.mg.gain.setTargetAtTime((OPC.mus / 10) ** 1.4 * .3, a.currentTime, .3); let v = -1;
+  LEE.r = setInterval(() => { if (run !== VOZ.run || !b.isConnected || a.currentTime - t0 > buf.duration) return paraLee(); const t = a.currentTime - t0; let i = -1; while (REGLAS.at[i + 1] <= t + .1) i++; if (i !== v) { v = i; LEE.ps.forEach((p, k) => p.classList.toggle('ya', k === i)); LEE.ps[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 120);
+}

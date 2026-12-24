@@ -22,7 +22,7 @@ document.addEventListener('visibilitychange', () => { if (NET.on) raw({ k: 'aus'
 
 function juntaExtra(o) {
   const mx = (k, n) => { if (Array.isArray(o[k])) V[k] = V[k].map((v, i) => Math.max(v, Math.min(n, +o[k][i] || 0))); }; mx('et', 2); mx('am', 50); mx('exp', 4); if (Array.isArray(o.gem)) V.gem = V.gem.map((v, i) => v | (o.gem[i] & 7));
-  for (const [k, n] of [['guard', 5], ['kit', 4]]) if (Array.isArray(o[k])) V[k] = [...new Set([...o[k], ...V[k]])].filter(i => i >= 0 && i < n); if (Array.isArray(o.acc)) V.acc = V.acc.map((v, i) => +o.acc[i] || 0); if (Array.isArray(o.lug)) V.lug = o.lug.slice(0, 40);
+  for (const [k, n] of [['guard', 5], ['kit', 4]]) if (Array.isArray(o[k])) V[k] = [...new Set([...o[k], ...V[k]])].filter(i => i >= 0 && i < n); if (Array.isArray(o.aura)) V.aura = [0, 1].map(i => +o.aura[i] || 0); if (Array.isArray(o.acc)) V.acc = V.acc.map((v, i) => +o.acc[i] || 0); if (Array.isArray(o.lug)) V.lug = o.lug.slice(0, MAXLUG);
   const a = V.reto, b = o.reto; if (b && b.d) V.reto = a.d === b.d ? { d: a.d, t: a.t && b.t ? Math.min(a.t, b.t) : a.t || b.t, g: Math.max(a.g, b.g), r: Math.max(a.r, b.r) } : b.d > a.d ? { ...b } : a; V.fin = Math.max(V.fin, +o.fin || 0); ordena();
 }
 function mergeV(o) { if (!o) return; V.stars = V.stars.map((s, i) => Math.max(s, +o.stars?.[i] || 0)); V.pets = [...new Set([...(o.pets || []), ...V.pets])].filter(i => PETS[i]); V.open = Math.max(V.open, +o.open || 1); juntaExtra(o); V.spirit = Math.max(V.spirit, +o.spirit || 1); if (typeof o.name === 'string') V.name = o.name.slice(0, 18); for (const [k, L] of [['sky', SKY], ['ground', GND], ['deco', DECO]]) if (L[o[k]]) V[k] = o[k]; }

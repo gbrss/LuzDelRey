@@ -33,18 +33,25 @@ const CORONA = ['Am|A4:1.5 B4:.5 C5:1 E5:1', 'F|A5:3 G5:1', 'C|E5:1.5 F5:.5 G5:1
   'F|A5:1.5 C6:.5 C6:2', 'G|B5:1.5 D6:.5 D6:2', 'Em|E6:1 D6:1 B5:1 G5:1', 'Am|A5:3 C6:1', 'F|D6:1 C6:1 A5:1 F5:1', 'C/G|G5:1.5 C6:.5 E6:2', 'Dm|D6:1 C6:1 A5:1 D6:1', 'G|D6:2 B5:2',
   'C|G5:1 C6:1 E6:2', 'G/B|D6:1.5 C6:.5 B5:2', 'Am|C6:1 B5:1 A5:1 E5:1', 'Em/G|G5:3 B5:1', 'F|A5:1 C6:1 F5:1 A5:1', 'C/E|G5:2 C6:2', 'Dm|D6:1.5 C6:.5 A5:1 D6:1', 'G|B5:1 C6:1 D6:2',
   'C|E6:3 D6:1', 'G/B|D6:1 B5:1 G5:2', 'Am|C6:1 E6:1 C6:1 A5:1', 'F|A5:3 C6:1', 'Fm|C6:1 Ab5:1 F5:1 Ab5:1', 'C/G|G5:2 E6:2', 'G|D6:3 B5:1', 'C|C6:4'];
-// menú y reino propio: fanfarria alegre en tono mayor
-const FIESTA_A = ['C|G4:.5 C5:.5 E5:1 G5:1.5 E5:.5', 'F|A5:1.5 G5:.5 F5:1 A5:1', 'C/E|G5:1.5 E5:.5 C5:1 E5:1', 'G|D5:1 E5:.5 F5:.5 D5:2', 'C|G4:.5 C5:.5 E5:1 G5:1.5 C6:.5', 'F|A5:1 C6:1 A5:1 F5:1', 'G|G5:1 B5:1 D6:1 B5:1', 'C|C6:3 G5:1'];
-const FIESTA = [...FIESTA_A, 'Am|C6:1.5 B5:.5 A5:1 E5:1', 'Em|G5:1.5 A5:.5 B5:2', 'F|A5:1.5 G5:.5 F5:1 C6:1', 'C|G5:1 E5:1 G5:2', 'Dm|F5:1 A5:1 D6:1.5 C6:.5', 'C/E|C6:1 G5:1 E5:2', 'F|A5:1 C6:1 D6:1 C6:1', 'G|B5:1 C6:.5 D6:.5 G5:2', ...FIESTA_A,
-  'C|E6:1.5 D6:.5 C6:1 G5:1', 'G/B|D6:1.5 C6:.5 B5:1 G5:1', 'Am|C6:1.5 B5:.5 A5:1 C6:1', 'Em/G|B5:1 G5:1 E5:2', 'F|A5:1 C6:1 F5:1 A5:1', 'C/E|G5:1 C6:1 E6:2', 'Dm|D6:1 C6:.5 A5:.5 F5:1 A5:1', 'G|B5:1 D6:1 G5:2',
-  'F|C6:1 D6:.5 C6:.5 A5:2', 'G|D6:1 E6:.5 D6:.5 B5:2', 'C|E6:1 D6:1 C6:1 G5:1', 'Am|A5:1 C6:1 E6:2', 'F|D6:1 C6:1 A5:1 C6:1', 'G|B5:1 D6:1 B5:1 D6:1', 'C|E6:1 C6:1 E6:1 G5:1', 'C|C6:3 -:1'];
+// menú y reino propio: una pieza entera, con introducción, tema, subida, coro, puente y coro final un tono arriba
+const M_INTRO = ['Cadd9|E4:1 G4:1 C5:2', 'G/B|D5:2 B4:1 G4:1', 'Am7|C5:1.5 B4:.5 A4:1 E5:1', 'Fmaj7|E5:2 C5:2', 'Cadd9|G4:1 C5:1 E5:2', 'G/B|D5:1.5 E5:.5 D5:1 B4:1', 'Ab|C5:1 Eb5:2 Ab5:1', 'Bb|F5:2 Bb5:2'];
+const M_TEMA = ['C|G4:.5 C5:.5 E5:1 G5:1.5 E5:.5', 'Fmaj7|A5:1.5 G5:.5 E5:1 C5:1', 'G/B|D5:1 G5:1 B5:1.5 A5:.5', 'Am7|G5:1 E5:1 C5:2', 'F|A4:.5 C5:.5 F5:1 A5:1.5 G5:.5', 'C/E|G5:1 E5:1 C6:2', 'Dm7|A5:1 F5:1 D5:1 C6:1', 'G|C6:1 D6:1 B5:2'];
+const M_SUBE = ['Fmaj7|C6:1.5 B5:.5 A5:2', 'G|B5:1.5 A5:.5 G5:2', 'Em7|G5:1 B5:1 D6:1 B5:1', 'Am7|C6:2 E5:1 A5:1', 'Dm7|F5:1 A5:1 C6:1 A5:1', 'E7|G#5:1 B5:1 D6:2', 'Am|C6:1 B5:.5 A5:.5 E6:2', 'G/B|D6:2 G5:.5 A5:.5 B5:1'];
+const M_CORO = ['C|E6:1.5 D6:.5 C6:1 G5:1', 'G|D6:1.5 C6:.5 B5:1 G5:1', 'Am7|C6:1 D6:.5 E6:.5 C6:1 A5:1', 'Fmaj7|A5:1.5 C6:.5 C6:2', 'C/E|G5:1 C6:1 E6:1.5 D6:.5', 'F|C6:1 A5:1 F5:1 A5:1', 'Dm7|D6:1 C6:.5 A5:.5 F5:1 C6:1', 'G|B5:1 C6:.5 B5:.5 D6:2'];
+const M_CORO2 = [...M_CORO.slice(0, 1), 'G/B|D6:1.5 C6:.5 B5:1 G5:1', M_CORO[2], 'Em7|B5:1 G5:1 E5:1 G5:1', 'Fmaj7|A5:1 C6:1 E6:1 C6:1', 'Fm|C6:1.5 Ab5:.5 F5:1 Ab5:1'];
+const M_PUENTE = ['Am7|E5:2 C5:1 D5:1', 'Em7|B4:2 E5:1 G5:1', 'Fmaj7|A5:2 G5:1 E5:1', 'C/E|G5:3 E5:1', 'Dm7|F5:1.5 E5:.5 D5:1 A5:1', 'Am/C|E5:2 A5:2', 'Bb|D5:1 F5:1 Bb5:1.5 A5:.5', 'Gsus|G5:4'];
+const M_ALZA = ['Ab|C5:1 Eb5:1 Ab5:2', 'Bb|D5:1 F5:1 Bb5:2', 'Gsus|C6:2 D6:2', 'A|C#6:1 E6:3'], M_FIN = ['Ab|C6:2 Eb6:2', 'Bb|D6:3 Bb5:1', 'C|C6:4', 'F|A5:2 C6:1 A5:1'];
+// de cada parte: compases, voz principal, fuerza, arpegio, batería (0 nada, 1 suave, 2 marcha, 3 redoble que crece), bajo, cuerdas y tono
+const M_PARTES = [
+  { n: 8, voz: 'corno', f: .7, arp: 1, bat: 0, bajo: 'largo', cuerdas: .8, sube: 1 }, { n: 8, voz: 'metal', f: .85, arp: 1, bat: 2, bajo: 'octava', cuerdas: .7 }, { n: 8, voz: 'cuerda', f: .88, arp: 2, bat: 1, bajo: 'octava', cuerdas: 1, sube: 1 }, { n: 16, voz: 'metal', f: 1, arp: 2, bat: 2, bajo: 'galope', cuerdas: 1.1, coro: 1 },
+  { n: 8, voz: 'piano', f: .62, arp: 3, bat: 0, bajo: 'largo', cuerdas: .9 }, { n: 4, voz: 'cuerda', f: .85, arp: 2, bat: 3, bajo: 'octava', cuerdas: 1.2, coro: 1, sube: 1 }, { n: 16, voz: 'metal', f: 1.08, arp: 2, bat: 2, bajo: 'galope', cuerdas: 1.2, coro: 1, alta: 1, k: 2 }, { n: 4, voz: 'metal', f: 1.05, arp: 1, bat: 1, bajo: 'largo', cuerdas: 1.3, coro: 1, k: 2 }];
 const SONGS = [
   { m: [...PRADO_A, ...PRADO_A, ...PRADO_B, ...PRADO_A], bpm: 98, key: 2, beats: 4, lead: 'dulce', arp: 1, drum: 1.1 },           // Bosque del Gozo
   { m: NANA, bpm: 84, key: 0, beats: 3, lead: 'caja', oct: 12, arp: 1, pad: 1.2, echo: 1.4 },                                   // Cumbres de la Fe
   { m: CAMINO, bpm: 80, key: -2, beats: 4, lead: 'flauta', arp: 1, drum: .7 },                                                 // Desierto de la Esperanza
   { m: VUELO, bpm: 106, key: -2, beats: 3, lead: 'arpa', arp: 1, pad: 1.3, echo: 1.3, second: 1 },                              // Nubes de la Humildad
   { m: GLORIA, bpm: 74, key: -4, beats: 4, lead: 'coral', arp: 1, pad: 1.8, second: 1, drum: .7 },                              // Ciudad de Luz
-  { m: FIESTA, bpm: 114, key: 2, beats: 4, lead: 'dulce', arp: 1.3, pad: 1.5, second: 1, epica: .72, alegre: 1 },               // Inicio
+  { m: [...M_INTRO, ...M_TEMA, ...M_SUBE, ...M_CORO, ...M_CORO2, 'G|D6:2 B5:2', 'C|C6:3 -:1', ...M_PUENTE, ...M_ALZA, ...M_CORO, ...M_CORO2, 'C/G|G5:1 C6:1 E6:1 D6:1', 'G|D6:3 B5:1', ...M_FIN], bpm: 116, key: 0, beats: 4, epica: 1, partes: M_PARTES }, // Inicio
   { m: [...A2, ...B1, ...A2], bpm: 78, key: 5, beats: 4, lead: 'caja', arp: 1, pad: 1.4, echo: 1.2 },                           // Reino bendecido
   { m: [...A1, ...A2], bpm: 52, key: -3, beats: 4, lead: 'nada', arp: .5, pad: 1.8 },                                           // Narración
   { m: PRUEBA, bpm: 124, key: 0, beats: 4, lead: 'dulce', arp: 1, drum: 1.6, boss: 1 },                                         // El Miedo
@@ -59,8 +66,8 @@ const SONGS = [
   { m: [...FUEGO, ...FUEGO], bpm: 126, key: -2, beats: 4, lead: 'coral', arp: 1, drum: 1.5, second: 1, boss: 1 },               // Volcán de Fuego
   { m: CORONA, bpm: 88, key: 0, beats: 4, lead: 'coral', arp: 1.1, pad: 2.6, second: 1, epica: 1 }                              // Portada
 ];
-const TRI = { '': [0, 4, 7], m: [0, 3, 7], sus: [0, 5, 7] };
-function chord(s) { const [c, b] = s.split('/'), m = c.match(/^([A-G][#b]?)(m|sus)?$/), pc = midi(m[1] + '0') % 12; return { pc, t: TRI[m[2] || ''].map(i => pc + i), bass: b ? midi(b + '0') % 12 : pc }; }
+const TRI = { '': [0, 4, 7], m: [0, 3, 7], sus: [0, 5, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], add9: [0, 4, 7, 14] };
+function chord(s) { const [c, b] = s.split('/'), m = c.match(/^([A-G][#b]?)(maj7|add9|m7|m|sus|7)?$/), pc = midi(m[1] + '0') % 12; return { pc, t: TRI[m[2] || ''].map(i => pc + i), bass: b ? midi(b + '0') % 12 : pc }; }
 const SCORE = SONGS.map(s => s.m.map(l => { const [c, r] = l.split('|'); let t = 0; return { c: chord(c), n: r.split(' ').map(x => { const [p, d] = x.split(':'), o = { t, d: +d, n: p === '-' ? null : midi(p) }; t += +d; return o; }) }; }));
 
 function build_(a) {
@@ -97,7 +104,49 @@ const LEAD = {
   caja: { w: 'triangle', a: .006, s: .18, k: .35, r: .7, v: .26, vib: 0, lp: 5000, rv: .5, ec: .42 },
   arpa: { w: 'p50', a: .005, s: .3, k: .3, r: .6, v: .13, vib: 0, lp: 2600, rv: .5, ec: .38 }, coral: { w: 'p25', det: [-6, 6], a: .04, s: .75, r: .3, v: .06, vib: 11, lp: 2700, rv: .45, ec: .28 }, nada: null
 };
+/* ---------- la pieza del menú ---------- */
+/** Golpe con caída de tono: bombo, timbal o tambor */
+function golpe(t, v, f = 130, f2 = 44, d = .32, rv = .15) { v *= .55; const a = SND.ctx, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d * .5); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g); g.connect(SND.mus); if (rv) { const e = a.createGain(); e.gain.value = rv; g.connect(e); e.connect(SND.rev); } o.start(t); o.stop(t + d + .02); }
+/** Soplo largo: platillo que cae, o viento que sube si f2 es mayor que f */
+function soplo(t, d, v, f, f2, crece) { const a = SND.ctx, s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = SND.noise; s.loop = true; b.type = 'bandpass'; b.Q.value = .6; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(crece ? .0005 : v, t); g.gain.exponentialRampToValueAtTime(crece ? v : .0005, t + d); s.connect(b); b.connect(g); g.connect(SND.mus); const e = a.createGain(); e.gain.value = .35; g.connect(e); e.connect(SND.rev); s.start(t); s.stop(t + d + .02); }
+const VOCES = {
+  corno: { w: 'p50', det: [-5, 5], a: .06, s: .85, k: .2, r: .35, v: .07, vib: 7, lp: 1500, rv: .6, ec: .15 }, metal: { w: 'p25', det: [-7, 0, 7], a: .022, s: .75, k: .18, r: .25, v: .05, vib: 11, lp: 3600, rv: .42, ec: .26 },
+  cuerda: { w: 'p25', det: [-9, 9], a: .07, s: .9, k: .3, r: .4, v: .055, vib: 15, lp: 2600, rv: .55, ec: .25 }, piano: { w: 'triangle', a: .005, s: .22, k: .5, r: .9, v: .27, vib: 0, lp: 4200, rv: .6, ec: .4 }
+};
+function suite(s, i, t) {
+  let j = i, k = 0; const Ps = s.partes; while (j >= Ps[k].n) j -= Ps[k++].n; const P = Ps[k], b = SCORE[SONGS.indexOf(s)][i], q = 60 / s.bpm, K = s.key + (P.k || 0), c = b.c, F = P.f, ult = j === P.n - 1, bar = 4 * q, pc = x => (x + K + 120) % 12, N_ = (n, at, d, o) => note(hz(n), t + at * q, d * q, o);
+  const bass = 36 + pc(c.bass) - (pc(c.bass) > 7 ? 12 : 0) + 0, ac = c.t.map(x => 48 + pc(x)).sort((x, y) => x - y);
+  // bajo
+  if (P.bajo === 'largo') { N_(bass, 0, 3.9, { w: 'triangle', a: .03, s: .85, r: .4, v: .115 * F, lp: 700 }); N_(bass + 12, 0, 3.9, { w: 'p50', det: [-4, 4], a: .12, s: .8, r: .4, v: .03 * F, lp: 700, rv: .3 }); }
+  else for (let m = 0; m < (P.bajo === 'galope' ? 12 : 8); m++) { const at = P.bajo === 'galope' ? (m / 3 | 0) + [0, .5, .75][m % 3] : m / 2, up = P.bajo === 'galope' ? m % 6 === 5 : m % 2; N_(bass + (up ? 12 : 0), at, P.bajo === 'galope' && m % 3 ? .2 : .42, { w: 'triangle', a: .008, s: .7, r: .07, v: .1 * F, lp: 1000 }); N_(bass + (up ? 12 : 0), at, .3, { w: 'p25', a: .006, s: .5, r: .06, v: .026 * F, lp: 900 }); }
+  // cuerdas que sostienen el acorde, abiertas a los lados
+  ac.forEach((n, m) => { const y = n < 52 ? n + 12 : n; N_(y, 0, 3.9, { w: 'p25', det: [-8, 8], a: P.bat === 2 ? .12 : .5, s: .9, r: .7, v: .026 * P.cuerdas * F, lp: 1700 + 500 * F, pan: (m - 1) * .55, rv: .6 }); });
+  // coro: vocales anchas una octava arriba
+  if (P.coro) ac.slice(0, 3).forEach((n, m) => N_(n + 12, 0, 3.9, { w: 'triangle', det: [-11, 0, 11], a: .22, s: .95, r: .8, v: .034 * F, vib: 9, lp: 1900, pan: (1 - m) * .6, rv: .9 }));
+  // arpegios: 1 corcheas que respiran, 2 semicorcheas en cascada con eco cruzado, 3 arpa íntima
+  const esc = [...ac.slice(0, 3), ...ac.map(n => n + 12), ac[0] + 24, ac[1] + 24].filter(n => n > 50);
+  if (P.arp === 1) [0, 2, 4, 5, 6, 5, 4, 2].forEach((m, z) => N_(esc[m % esc.length], z / 2, .45, { w: 'p12', a: .006, s: .35, k: .12, r: .25, v: .06 * F, lp: 3200, pan: z % 2 ? .45 : -.45, rv: .35, ec: .3 }));
+  if (P.arp === 2) { const L = esc.length; for (let z = 0; z < 16; z++) { const m = z % (2 * L - 2), n = esc[m < L ? m : 2 * L - 2 - m] + (z > 11 && ult ? 12 : 0); N_(n, z / 4, .2, { w: z % 2 ? 'p12' : 'p25', a: .004, s: .3, k: .07, r: .12, v: (z % 4 ? .036 : .055) * F, lp: 2400 + (P.sube ? 300 * j : 900), pan: Math.sin(z / 16 * 6.28) * .6, rv: .22, ec: .22 }); } }
+  if (P.arp === 3) [0, 2, 3, 5, 6, 5, 3, 2].forEach((m, z) => N_(esc[m % esc.length], z / 2, .9, { w: 'triangle', a: .006, s: .2, k: .3, r: .7, v: .085, lp: 3200, pan: z % 2 ? .4 : -.4, rv: .55, ec: .35 }));
+  // melodía, con cornos abajo, octava brillante y segunda voz
+  const V_ = VOCES[P.voz]; for (const m of b.n) if (m.n != null) {
+    const n = m.n + K, d = m.d * .96; N_(n, m.t, d, { ...V_, v: V_.v * F * 1.6 }); if (P.voz === 'metal') { N_(n - 12, m.t, d, { ...VOCES.corno, v: .055 * F, pan: -.25 }); N_(n + 12, m.t, .12, { w: 'sine', a: .004, s: .15, k: .25, r: .6, v: .04 * F, pan: .3, rv: .5, ec: .3 }); }
+    if (P.alta) N_(n, m.t, d, { ...VOCES.cuerda, v: .04 * F, pan: .35 }); if (m.d >= 1 && P.voz !== 'corno') { let h = null; for (const x of c.t) for (let o = 3; o < 8; o++) { const y = 12 * o + pc(x); if (y <= n - 3 && (h == null || y > h)) h = y; } if (h != null && n - h < 10) N_(h, m.t, d, { ...VOCES.cuerda, v: .026 * F, pan: -.35 }); }
+  }
+  // contracanto: una línea que baja por el acorde y emociona el coro
+  if (P.coro && P.bat === 2) [2, 1].forEach((m, z) => N_(ac[m % ac.length] + 12, z * 2 + .5, 1.45, { w: 'p50', det: [-6, 6], a: .1, s: .9, r: .4, v: .032 * F, vib: 10, lp: 2000, pan: .4, rv: .5 }));
+  // batería
+  const caja = (at, v) => { hiss(t + at * q, .17, .12 * v, 1900); hiss(t + at * q, .1, .06 * v, 5200); golpe(t + at * q, .12 * v, 230, 150, .12); }, tim = (at, v) => golpe(t + at * q, v, hz(bass + 14), hz(bass + 12) * .92, .6, .5), hat = (at, v) => hiss(t + at * q, .035, v, 7800);
+  if (P.bat === 2) { for (const at of [0, 1.5, 2, 3.5]) golpe(t + at * q, at % 1 ? .24 : .4); caja(1, .8); caja(3, .9); caja(3.75, .3); for (let z = 0; z < 16; z++) hat(z / 4, z % 4 === 2 ? .03 : z % 2 ? .009 : .016); tim(0, .22); if (ult || j % 4 === 3) { for (let z = 0; z < 4; z++) caja(3 + z / 4, .35 + z * .14); [170, 140, 110, 85].forEach((f, z) => golpe(t + (3 + z / 4) * q, .26, f, f * .55, .26, .3)); } }
+  if (P.bat === 1) { golpe(t, .32); golpe(t + 2 * q, .26); for (let z = 0; z < 8; z++) hat(z / 2, z % 2 ? .02 : .01); caja(3, .4); tim(0, .2); if (ult) for (let z = 0; z < 8; z++) caja(2 + z / 4, .2 + z * .09); }
+  if (P.bat === 3) { const e = j / P.n, n = j < 2 ? 8 : 16; for (let z = 0; z < n; z++) caja(z * 4 / n, .2 + .6 * (e + z / n / P.n)); for (let z = 0; z < 4; z++) golpe(t + z * q, .22 + .2 * e); tim(0, .3); tim(2, .3); }
+  if (!P.bat && P.voz === 'corno') { tim(0, .2); if (j > 3) tim(2.5, .14); if (ult) for (let z = 0; z < 8; z++) tim(2 + z / 4, .08 + z * .035); }
+  // entradas: golpe profundo y platillo; antes de cada cima, un viento que sube
+  if (j === 0) { if (P.voz !== 'piano') { soplo(t, 2.6, .17 * F, 7000, 4200); golpe(t, .5 * F, 90, 30, 1.3, .5); } else soplo(t, 2, .05, 5200, 3000); } else if (j % 8 === 0) soplo(t, 2, .12 * F, 6800, 4200); if (P.sube && j === P.n - 2) soplo(t, bar * 2, .15, 500, 7500, 1); if (k === 4 && j === 4) for (let z = 0; z < 6; z++) N_(ac[z % 3] + 36, z / 4, .1, { w: 'sine', a: .004, s: .1, k: .3, r: 1, v: .03, rv: .8, ec: .4, pan: z / 3 - 1 });
+  return bar;
+}
 function playBar(id, i, t, first) {
+  if (SONGS[id].partes) return suite(SONGS[id], i, t);
   const s = SONGS[id], B = SCORE[id], b = B[i], q = 60 / s.bpm, K = s.key, L = LEAD[s.lead], pass = Math.floor(i / 8), c = b.c, intro = first < (s.boss || s.epica ? 0 : 2);
   // bajo de triángulo, cálido
   const bass = 36 + (c.bass + K + 24) % 12 + ((c.bass + K + 24) % 12 < 3 ? 12 : 0), bn = (m, at, d, v = .24) => note(hz(m), t + at * q, d * q, { w: 'triangle', a: .012, s: .6, r: .16, v, lp: 900 });
@@ -114,10 +163,9 @@ function playBar(id, i, t, first) {
   }
   // portada: timbales, cornos una octava abajo, bajo profundo y platillo al abrir cada parte
   if (s.epica) {
-    const ps = s.alegre ? 2 + pass % 2 : pass, fz = [.7, .85, 1, 1.1][Math.min(3, ps)] * s.epica, timb = (at, v) => { note(hz(bass), t + at * q, .12, { w: 'sine', a: .003, s: .3, k: .12, r: .5, v: v * fz, lp: 500, rv: .5 }); hiss(t + at * q, .09, .05 * v * fz, 240); };
-    timb(0, .42); timb(2, .3); if (ps) { timb(1.5, .16); timb(3, .24); timb(3.5, .2); } if (i % 8 === 7) for (let k = 0; k < 8; k++) timb(3 + k / 8, .1 + k * .035);
-    if (ps) for (let k = 0; k < 8; k++) hiss(t + k * q / 2, .05, k % 2 ? .012 : .02, k % 2 ? 5200 : 3000); if (ps > 1) { hiss(t + q, .16, .045, 1700); hiss(t + 3 * q, .18, .055, 1700); if (s.alegre) { hiss(t + 3.5 * q, .06, .03, 1900); hiss(t + 3.75 * q, .06, .035, 1900); } }
-    if (s.alegre) for (const m of b.n) if (m.n != null) note(hz(m.n + K + 12), t + m.t * q, .12, { w: 'sine', a: .004, s: .12, k: .22, r: .5, v: .045, pan: .25, rv: .5, ec: .2 }); // campanitas
+    const fz = [.7, .85, 1, 1.1][Math.min(3, pass)], timb = (at, v) => { note(hz(bass), t + at * q, .12, { w: 'sine', a: .003, s: .3, k: .12, r: .5, v: v * fz, lp: 500, rv: .5 }); hiss(t + at * q, .09, .05 * v * fz, 240); };
+    timb(0, .42); timb(2, .3); if (pass) { timb(1.5, .16); timb(3, .24); timb(3.5, .2); } if (i % 8 === 7) for (let k = 0; k < 8; k++) timb(3 + k / 8, .1 + k * .035);
+    if (pass) for (let k = 0; k < 8; k++) hiss(t + k * q / 2, .05, k % 2 ? .012 : .02, k % 2 ? 5200 : 3000); if (pass > 1) { hiss(t + q, .16, .045, 1700); hiss(t + 3 * q, .18, .055, 1700); }
     for (const m of b.n) if (m.n != null) note(hz(m.n + K - 12), t + m.t * q, m.d * q * .96, { w: 'p50', det: [-5, 5], a: .045, s: .8, k: .2, r: .22, v: .042 * fz, vib: 6, lp: 1300, rv: .5, pan: -.2 });
     for (const x of [bass - 12, bass]) note(hz(x), t, s.beats * q * .97, { w: 'p25', det: [-6, 6], a: .08, s: .8, r: .3, v: .03 * fz, lp: 520, rv: .3 }); if (i % 8 === 0) { hiss(t, 1.7, .075, 6200); hiss(t, 1.1, .05, 3400); }
   }
@@ -126,15 +174,15 @@ function playBar(id, i, t, first) {
   if (s.drum && !intro) for (let k = 0; k < s.beats; k++) { if (s.boss) { if (k % 2 === 0) note(70, t + k * q, .06, { w: 'sine', a: .003, s: .2, r: .12, v: .3, lp: 400 }); else hiss(t + k * q, .13, .05, 1800); hiss(t + (k + .5) * q, .03, .02, 7000); } else { hiss(t + (k + .5) * q, .045, .011 * s.drum, 7500); if (k === 2) hiss(t + k * q, .1, .013 * s.drum, 2600); } }
   return s.beats * q;
 }
-const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 1.5, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78, 1.6]; // iguala el volumen entre canciones
+const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 1.7, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78, 1.6]; // iguala el volumen entre canciones
 const PORTADA = 18, HOME = 5, FIN = 6, NARR = 7, BOSSM = 8;
 
 /* ---------- canciones grabadas ---------- */
 // Cada canción es un archivo ya mezclado que el sistema repite solo: no depende de lo ocupado que esté el juego.
-const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [0.05, 84.2605], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024], [0.05, 87.3228]], PISTAS = new Map();
+const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [0.05, 149.0155], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024], [0.05, 87.3228]], PISTAS = new Map();
 function pista(id) {
   const ya = PISTAS.get(id); if (ya) { PISTAS.delete(id); PISTAS.set(id, ya); return ya; }
-  const p = fetch('/musica/' + (id === HOME ? 'inicio' : id) + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });
+  const p = fetch('/musica/' + (id === HOME ? 'menu' : id) + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });
   PISTAS.set(id, p); p.catch(() => PISTAS.delete(id)); for (const k of PISTAS.keys()) { if (PISTAS.size <= 4) break; if (k !== SND.song?.id && k !== id) PISTAS.delete(k); } return p;
 }
 function calla(seg = .4) { const c = SND.cur; SND.cur = null; SND.vivo = false; if (!c) return; const t = SND.ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + seg); c.s.stop(t + seg + .05); }

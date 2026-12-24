@@ -39,7 +39,7 @@ async function personal(req, env, url) {
   try {
     const antes = await leer(env.DB, 'J-' + clave); if (req.method === 'GET') return json({ V: antes });
     if (req.method !== 'PUT') return json({ error: 'Método no permitido' }, 405);
-    const t = await req.text(); if (t.length > 4096) return json({ error: 'Demasiado grande' }, 413);
+    const t = await req.text(); if (t.length > 8192) return json({ error: 'Demasiado grande' }, 413);
     let V; try { V = limpiar(JSON.parse(t)); } catch { return json({ error: 'Datos no válidos' }, 400); }
     const junto = unir(antes, V); if (JSON.stringify(junto) !== JSON.stringify(antes)) await guardar(env.DB, 'J-' + clave, junto); return json({ V: junto });
   } catch (e) { console.error('progreso', e); return json({ error: 'No se pudo guardar' }, 500); }

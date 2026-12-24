@@ -33,3 +33,10 @@ function aura(i, pose, x, y, e, id, o = {}) {
 }
 /** El animal que tiñe el aura fuera de la partida: el de más amistad entre los de cada uno */
 const suAnimal = i => { const m = V.pets.filter((_, k) => k % 2 === i); return m.length ? m.reduce((a, b) => V.am[b] > V.am[a] ? b : a) : V.pets[0] ?? null; };
+/** Mascota que da color al aura en el menú y en su reino: la que eligieron en Personalizar o, si no, la de más amistad */
+const auraDe = i => { const e = (V.aura?.[i] || 0) - 1; return e >= 0 && V.pets.includes(e) ? e : suAnimal(i); };
+function elegirAura(c) {
+  if (!V.pets.length) return; NAMES.forEach((n, i) => { el('h3', 'Aura de ' + n, '', c); const g_ = el('div', '', 'diez auras', c), marca = () => [...g_.children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === (V.aura[i] || 0)));
+    [-1, ...V.pets].forEach(id => { const b = btn('', () => { V.aura[i] = id + 1; save(); if (id >= 0) sfx('animal', id); marca(); }, '', g_); b.dataset.a = id + 1; if (id >= 0) { b.append(petViva(id)); el('span', PETS[id].n, '', b); el('i', '', '', b).style.background = PETS[id].c; } else { el('span', 'Automática', '', b); el('small', 'La de más amistad', '', b); } }); marca(); });
+  el('p', 'En la partida, el aura toma el color de la mascota que lleves.', '', c);
+}

@@ -36,7 +36,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🔄 **Vertical u horizontal** | En el teléfono, al girarlo o con el botón ⟳. |
 | 🖥️ **Computador** | Vista a pantalla completa, con teclado. |
 | 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
-| ✨ **Aura** | Brilla con todos los frutos, y se debilita y enrojece al perderlos. La mascota elegida la tiñe con su color; la amistad la hace crecer. |
+| ✨ **Aura** | Brilla con todos los frutos, y se debilita y enrojece al perderlos. La mascota elegida la tiñe con su color; la amistad la hace crecer. En *Personalizar* se elige la del menú. |
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
 | 🗺️ **Tres etapas por reino** | Rescatar a una mascota, ayudar al guardián del otro reino y vencer al jefe. |
@@ -46,12 +46,12 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🤲 **Bendecir** | Llenos los dos, dan fruto al guardián hasta completar su barra. |
 | ⚙️ **Opciones** | Emergentes dentro del juego: volúmenes, vibración, pantalla y dificultad. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
-| 🏰 **Reino propio** | Se camina y se visita de a dos. Las estrellas abren cielos, suelos y 18 adornos. |
+| 🏰 **Reino propio** | Se camina y se visita de a dos. Las estrellas abren cielos, suelos y 72 objetos distintos; caben 90. |
 | 🐾 **Mascotas** | Ocho formas de compartir con ellas: acariciar, dar comida, jugar, cepillar, arrullar, truco, vestir y foto juntos. Cada corazón hace que descansen menos. |
 | 📖 **Su historia** | Cada una tiene su cuento animado, su avatar y su tarjeta para compartir por WhatsApp. |
 | 🐱 **Los hijos de Aurora** | Serafiel, Sariel, Querubiel y Jofiel. De cada uno hay un recuerdo de bebé escondido, que se abre en su ficha. |
 | 📅 **Reto del día** | Un mapa nuevo cada día, igual para todos, con racha. |
-| 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
+| 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. En *Cómo jugar* lee las instrucciones, una por una. |
 | 🌅 **Portada** | El primer toque despierta la luz, el León, las palomas y una melodía de coronación. |
 | 🎼 **Música** | Chiptune original: una melodía por reino, una por jefe una fanfarria alegre en el menú. Cada poder, animal, trampa y evento tiene su propio efecto. |
 
@@ -100,6 +100,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/companero.js  compañero automático del modo individual
   js/avance.js     dificultad, nivel espiritual, misiones y opciones
   js/aura.js       aura de cada uno según sus frutos y su animal
+  js/adornos.js    los 72 objetos del reino propio
   js/casa.js       reino propio, mascotas, recuerdos y reto del día
   js/fichas.js     historia, avatar y tarjeta de cada mascota
   js/viajes.js     expediciones: mapas, vehículos, luz, sombras y compañero automático
