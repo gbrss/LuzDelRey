@@ -109,10 +109,13 @@ main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;paddin
 #box .who canvas{width:88px;height:108px;image-rendering:pixelated}
 #box .si{color:#b8ffb0}#box .no{color:#c9c2e6}
 #box .wa{display:grid;place-items:center;min-height:56px;background:#1fa855;color:#fff;text-decoration:none;border:3px solid #0d0a24;box-shadow:inset 3px 3px 0 #7ff0ad,inset -3px -3px 0 #0f6b34,0 4px 0 #070514;font-size:10px;user-select:none}
-#box .regla{text-align:left;font-size:8px;line-height:1.9;padding:12px;background:#1d1547;box-shadow:none;border-color:#4a3d86}
-#box .regla.lee{background:#ffcf4a;color:#3a2400;border-color:#fff}
+#box .regla{text-align:left;font-size:8px;line-height:1.9;padding:12px;margin:0;background:#1d1547;border:3px solid #4a3d86}
+#box.intro{background:none;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:max(26px,env(safe-area-inset-top))}
+#box .verso{min-height:92px;max-width:380px;margin:0;font-size:11px;line-height:2.1;color:#fff3c4;text-shadow:2px 2px 0 #0d0a24,0 0 14px #ffb84a}
+#box .verso.ve{animation:verso 1s ease-out}
+@keyframes verso{from{opacity:0;transform:translateY(8px)}}
+#box .salta{margin-top:auto;min-height:40px;padding:6px 18px;background:#2a1d5c;box-shadow:none;border-color:#6a5cb0;font-size:8px}
 #box .oir{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514;min-height:54px;font-size:10px}
-#box .nota{color:#cfd6ff;margin:0}
 #box .off{filter:brightness(0) opacity(.5)}
 </style>
 <div id="box"></div>

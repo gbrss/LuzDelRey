@@ -1,17 +1,10 @@
-// Voz que lee las reglas y, si se activa, los avisos del juego. Usa la voz en español del teléfono.
-const VOZ = { on: false, es: null, run: 0 };
-const canSpeak = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-try { VOZ.on = localStorage.getItem('ldr-voz') === '1'; } catch (e) {}
-function pickVoice() { if (!canSpeak()) return; const v = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)), score = q => (/es[-_](CL|419|US|MX)/i.test(q.lang) ? 4 : 0) + (/natural|neural|premium|enhanced|google/i.test(q.name) ? 3 : 0) + (/paulina|mónica|monica|angelica|francisca|catalina|dalia|sabina|helena|elvira|female|mujer/i.test(q.name) ? 2 : 0); VOZ.es = v.sort((a, b) => score(b) - score(a))[0] || null; }
-if (canSpeak()) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
-const clean = t => t.replace(/[★☆✦▲▼◀▶↻⌂♪·]/g, ' ').replace(/\s+/g, ' ').trim();
-const duck = q => { if (SND.g) SND.g.gain.value = SND.on ? q ? .1 : .5 : 0; };
-function stopVoice() { VOZ.run++; if (canSpeak()) speechSynthesis.cancel(); duck(0); }
-/** Lee una lista en orden. each(i) avisa qué línea va; end() al terminar. Devuelve false si el teléfono no tiene voz. */
-function readAloud(list, each, end) {
-  stopVoice(); if (!canSpeak()) return false; const run = VOZ.run; let i = 0; duck(1);
-  const next = () => { if (run !== VOZ.run) return; if (i >= list.length) { duck(0); end?.(); return; } const u = new SpeechSynthesisUtterance(clean(list[i])); u.lang = VOZ.es?.lang || 'es-CL'; if (VOZ.es) u.voice = VOZ.es; u.rate = .96; u.pitch = 1.08; u.onend = () => { if (run === VOZ.run) { i++; setTimeout(next, 180); } }; u.onerror = () => { if (run === VOZ.run) { duck(0); end?.(1); } }; each?.(i); VOZ.u = u; speechSynthesis.speak(u); };
-  next(); return true;
+// La voz de la apertura: una grabación con sus tiempos, para mostrar cada frase al sonar.
+const VOZ = { run: 0, src: null, buf: null, dur: 70.8, at: [0.6, 7.65, 15.91, 23.29, 30.29, 40.8, 51.65, 56.79, 64.33], txt: ["Juan Luis. Janira. Yo soy la luz, y todo fruto nace de mí.", "Les entrego cinco reinos y diez guardianes que los aman: ocho gatos y dos perras.", "Los frutos son su vida. Cuídenlos, porque se gastan, y el enemigo los quiere robar.", "Compártanlos. Si uno cae, el otro tiene quince segundos para levantarlo.", "Suban uno sobre el otro, y llegarán más alto. Junto a cada jaula, permanezcan los dos, y el guardián será libre.", "Permanezcan cerca. El amor y la paz crecerán por gracia, y serán uno. Entonces volarán, con el León y la Paloma.", "Cuando el enemigo mire a uno, el otro lo vencerá.", "Llenen sus frutos, y lleguen juntos a la puerta. Su abundancia bendecirá a otro reino.", "Vayan en paz. Yo estaré con ustedes."] };
+const loadVoice = () => VOZ.buf || (VOZ.buf = fetch('/voz/inicio.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => SND.ctx.decodeAudioData(b, ok, no))).catch(() => (VOZ.buf = null)));
+function stopVoice() { VOZ.run++; if (VOZ.src) { try { VOZ.src.stop(); } catch (e) {} VOZ.src = null; } }
+/** Reproduce la apertura. line(i) avisa la frase; end() al terminar. Sin audio, avanza igual con los textos. */
+async function narrate(line, end) {
+  stopVoice(); const run = VOZ.run, buf = SND.ctx ? await loadVoice() : null; if (run !== VOZ.run) return; let now, last = -1;
+  if (buf) { const s = VOZ.src = SND.ctx.createBufferSource(), t0 = SND.ctx.currentTime + .8; s.buffer = buf; s.connect(SND.voz); s.start(t0); now = () => SND.ctx.currentTime - t0; } else { const t0 = performance.now() + 800; now = () => (performance.now() - t0) / 1000; }
+  const tick = () => { if (run !== VOZ.run) return; const t = now(); let i = -1; while (i + 1 < VOZ.at.length && VOZ.at[i + 1] <= t + .1) i++; if (i !== last) line(last = i); if (t > VOZ.dur) { stopVoice(); return end(); } setTimeout(tick, 80); }; tick();
 }
-function guide(t) { if (VOZ.on) readAloud([t]); }
-function toggleVoice() { VOZ.on = !VOZ.on; try { localStorage.setItem('ldr-voz', VOZ.on ? '1' : '0'); } catch (e) {} if (VOZ.on) readAloud(['Voz activada.']); else stopVoice(); }

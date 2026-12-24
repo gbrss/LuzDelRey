@@ -37,7 +37,8 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
 | 🏰 **Reino propio** | Las estrellas abren cielos, suelos y adornos. Se guarda para los dos. |
-| 🔊 **Voz** | Lee las reglas en voz alta y, si se activa, también los avisos de la partida. |
+| 🔊 **La voz** | Al empezar, una voz profunda cuenta la historia y las reglas. Se puede volver a oír en *Cómo jugar*. |
+| 🎼 **Música** | Chiptune original: el *Himno de la Luz* y sus variaciones, sintetizado en vivo. |
 
 ## 🐾 Los diez
 
@@ -80,7 +81,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/mundos.js     fondos, texturas y los cinco mapas
   js/juego.js      física, reglas, dibujo y pantallas
   js/red.js        partida en línea
-  js/voz.js        lectura en voz alta
+  js/voz.js        la voz de la apertura
   js/sonido.js     música y efectos
 servidor/index.js     Worker y Durable Object de las salas
 servidor/progreso.js  lectura y guardado en D1
@@ -123,6 +124,6 @@ npm test
 
 **Hecho con amor por Juan Luis y Janira** 🤍
 
-<sub>Tipografía Press Start 2P, de CodeMan38, con licencia SIL Open Font 1.1.</sub>
+<sub>Voz creada con Piper, modelo es_MX claude de HirCoir (Apache 2.0). Tipografía Press Start 2P, de CodeMan38, con licencia SIL Open Font 1.1.</sub>
 
 </div>
