@@ -284,6 +284,6 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 <script src="/js/viajes-dibujo.js"></script>
 <script src="/js/cuenta.js"></script>
 <script src="/js/juego.js"></script>
-<script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
+<script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator){const n=navigator.serviceWorker,habia=!!n.controller;n.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});/* si llega una versión nueva antes de empezar a jugar, se abre de inmediato */n.addEventListener('controllerchange',()=>{if(habia&&PORTA&&performance.now()<2e4)location.reload()})}</script>
 </body>
 </html>

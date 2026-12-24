@@ -174,6 +174,7 @@ npm test
 | `portada.cjs` | La portada espera el toque, suena su melodía y «Comenzar» pasa al menú |
 | `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
+| `version.cjs` | Abre desde lo guardado, sin internet, y pasa a la versión nueva en la misma apertura |
 | `cuentas.cjs` | Entra con un Google de mentira, une progresos entre teléfonos, rechaza credenciales falsas y recorre el panel |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 
