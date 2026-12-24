@@ -51,6 +51,8 @@ function receive(m) {
   if (m.k === 'reino') { NET.rx = true; mergeV(m.V); save(); NET.rx = false; if (mode === 'home') homeInit(); if (mode === 'home' && box.className === 'home') homeScreen(); return; }
   if (m.k === 'sigue' || m.k === 'retoma') return m.k === 'retoma' && enCurso() ? undefined : recibePartida(m);
   if (m.k === 'menu') { NET.menu = !!m.on; if (mode === 'play' && !m.on) say('¡' + NAMES[1 - NET.me] + ' volvió!'); return roomChanged(); }
+  if (m.k === 'casa') { if (CASA && Array.isArray(m.p)) { const antes = CASA.o; CASA.o = { p: m.p, at: performance.now() }; if (!antes && mode === 'casa') { CASA.P[1 - CASA.me].x = m.p[0]; say('¡' + NAMES[1 - NET.me] + ' llegó a su reino!'); sfx('llega'); } } return; }
+  if (m.k === 'mimo' || m.k === 'llama') { if (mode === 'casa') m.k === 'mimo' ? mimar(m.id, m.a, 1) : llamar(m.id, 1); return; }
   if (m.k === 'p') return peerState(m.p);
   if (m.k === 's') return !NET.host && snapshot(m);
   if (m.k === 'e') { NET.got = m.q; NET.rx = true; try { EV[m.a[0]]?.(...m.a.slice(1)); } finally { NET.rx = false; } }
@@ -83,7 +85,7 @@ function snapshot(s) {
 
 /* ---------- lo que hizo el otro ---------- */
 const him = () => G.P[1 - NET.me], EV = {
-  apertura(lv, e) { if (THEMES[lv]) openingNet(lv, e); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv, e, o) { if (THEMES[lv]) newGame(lv, e, o); }, item(i) { takeItem(i); }, mision() { cumplida(); }, bendice() { sumaBendicion(him()); }, dif(i) { if (DIF[i]) { G.dif = i; say('Dificultad: ' + DIF[i].n + '.'); } }, inicio() { if (mode === 'end') homeScreen(); },
+  apertura(lv, e, k) { if (THEMES[lv]) openingNet(lv, e, k); }, gatito(k) { takeKit(k); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv, e, o) { if (THEMES[lv]) newGame(lv, e, o); }, item(i) { takeItem(i); }, mision() { cumplida(); }, bendice() { sumaBendicion(him()); }, dif(i) { if (DIF[i]) { G.dif = i; say('Dificultad: ' + DIF[i].n + '.'); } }, inicio() { if (mode === 'end') homeScreen(); },
   dar(mult) { const p = G.P[NET.me]; gotFruit(him(), p, mult); },
   poder(id, x, y, f) { const p = him(); p.x = x; p.y = y; p.face = f; G.cds[id] = descanso(id); usePower(p, id); }, fusion() { startFusion(); },
   foe(i) { const f = G.L.foes[i]; if (f && f.dead <= 0) killFoe(f); }, fruto(i) { takeFruit(him(), i); }, gema(i) { takeGem(i); }, altar(i) { lightAltar(G.L.altars[i]); },

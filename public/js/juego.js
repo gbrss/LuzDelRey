@@ -22,7 +22,7 @@ function newGame(lv, e = 0, o = {}) {
   G.cds = {}; for (const p of G.P) Object.defineProperty(p, 'cd', { get: () => G.cds[p.pet] || 0, set: v => { if (p.pet != null) G.cds[p.pet] = v; } });
   for (const c of L.cages) if (V.pets.includes(c.id)) c.free = 1;
   [0, 1].forEach(i => { G.P[i].pet = V.pets.includes(c.pets?.[i]) ? c.pets[i] : V.pets[i] ?? null; }); if (G.P[0].pet === G.P[1].pet && G.P[0].pet != null) G.P[1].pet = V.pets.find(x => x !== G.P[0].pet) ?? null; cam = 0; mode = 'play'; mainEl.className = yo() >= 0 ? 'online j' + yo() : ''; Object.assign(SOLO, { stay: 0, late: 0, aim: null, hop: 0, hug: 0, gate: 0 }); box.style.display = 'none'; box.className = '';
-  music(lv, THEMES[lv].root); say(o.reto ? 'Reto del día: lleguen juntos al portal lo antes posible.' : e === 1 ? 'Junten las ' + GUIA[lv].cosa + ' de ' + GUIA[lv].n + ' y rescaten a ' + PETS[L.cages[0].id].n + '.' : e === 2 ? 'Llenen los dos frutos y venzan a ' + BOSS[lv].n + '.' : lv ? 'Rescaten a ' + PETS[L.cages[0].id].n + ' y lleguen al portal.' : 'Cada uno usa sus botones. ¡Avancen juntos!'); petButtons(); sizeNow(); sfx('inicio');
+  music(lv, THEMES[lv].root); say(o.reto ? 'Reto del día: lleguen juntos al portal lo antes posible.' : e === 1 ? 'Junten las ' + GUIA[lv].cosa + ' de ' + GUIA[lv].n + ' y rescaten a ' + PETS[L.cages[0].id].n + '.' : e === 2 ? 'Llenen los dos frutos y venzan a ' + BOSS[lv].n + '.' : lv ? 'Rescaten a ' + PETS[L.cages[0].id].n + ' y lleguen al portal.' : 'Cada uno usa sus botones. ¡Avancen juntos!'); petButtons(); sizeNow(); sfx('inicio'); hay ? prepara(BOSSM + lv, FIN) : prepara(lv);
   if (V.pets.length === 0 && yo() >= 0) say('Eres ' + NAMES[yo()] + '. ¡Avancen juntos!');
 }
 let msgT = 0; function say(t) { if ($('msg').textContent !== t) { $('msg').textContent = t; } msgT = 5; }
@@ -37,7 +37,7 @@ function petButtons() {
     if (id == null) { b.textContent = 'Sin compañero'; b.setAttribute('aria-label', NAMES[i] + ', poder'); return; }
     const c = canvas(46, 38); c.getContext('2d').drawImage(petSprite(id, 'sit'), 0, 0); const s = document.createElement('span'); s.textContent = PETS[id].p; const f = document.createElement('i'); b.append(c, s, f); b.setAttribute('aria-label', NAMES[i] + ', poder de ' + PETS[id].n);
   });
-document.querySelectorAll('.cam').forEach((b, i) => { b.innerHTML = ''; const n = document.createElement('span'); n.textContent = NAMES[i]; b.append(n); const c = document.createElement('em'); c.textContent = V.pets.length ? 'Cambiar animal' : 'Sin animales'; b.append(c); b.setAttribute('aria-label', NAMES[i] + ', cambiar animal'); });
+document.querySelectorAll('.dar').forEach(b => { b.textContent = 'Dar fruto'; }); document.querySelectorAll('.cam').forEach((b, i) => { b.innerHTML = ''; const n = document.createElement('span'); n.textContent = NAMES[i]; b.append(n); const c = document.createElement('em'); c.textContent = V.pets.length ? 'Cambiar animal' : 'Sin animales'; b.append(c); b.setAttribute('aria-label', NAMES[i] + ', cambiar animal'); });
 }
 function swapPet(i) {
   if (NET.on) i = NET.me; const calla = SOLO.on && i !== SOLO.me;
@@ -59,7 +59,7 @@ function choosePet(i, id) { const p = G.P[i], o = G.P[1 - i]; if (p.pet === id) 
 
 /* ---------- acciones ---------- */
 function press(k, v) {
-  if (NET.on && +k[0] !== NET.me) return;
+  if (NET.on && +k[0] !== NET.me) return; if (mode === 'casa') { const a = v && !keys[k]; keys[k] = v; if (a && !PICK.open && 'dp'.includes(k[1])) casaAct(k[1]); return; }
   if (v && !keys[k] && mode === 'play' && !G.win) { const i = +k[0], p = G.P[i], a = k[1]; if (!p.down) { if (a === 'j') p.buf = .13; if (paused()) return; if (a === 'd') give(p); if (a === 'p') power(p); } }
   if (!v && k[1] === 'j' && G) { const p = G.P[+k[0]]; if (p.vy < -260 && !p.boost) p.vy = -260; } keys[k] = v;
 }
@@ -150,7 +150,7 @@ function movePlayer(p, dt, list) {
 }
 function killFoe(f) { ev('foe', G.L.foes.indexOf(f)); f.dead = 14; sfx('stomp'); burst(f.x, f.y - 16, '#a06bff', 22); G.love = Math.min(100, G.love + 2); }
 function step(dt) {
-  T += dt; if (mode === 'home') return stepHome(dt); if (mode !== 'play') return; if (paused()) { netTick(dt); return; } if (PICK.open && !NET.on) return; PAL(dt);
+  T += dt; if (mode === 'casa') return stepCasa(dt); if (mode === 'home') return stepHome(dt); if (mode !== 'play') return; if (paused()) { netTick(dt); return; } if (PICK.open && !NET.on) return; PAL(dt);
   const L = G.L, P = G.P, b = G.boss; G.t += dt; shake -= dt; msgT -= dt; G.fuse = Math.max(0, G.fuse - dt); for (const k in G.cds) G.cds[k] = Math.max(0, G.cds[k] - dt); G.shield -= dt; G.freeze -= dt; G.light -= dt;
   if (G.fade) { const a = G.fade; G.fade = Math.max(0, G.fade - dt); if (a > .8 && G.fade <= .8) respawn(); }
   if (G.win) { G.win += dt; for (const p of P) { p.joy = 1; } if (Math.random() < .7) { const p = P[Math.random() * 2 | 0]; G.parts.push({ x: p.x, y: p.y - 26, vx: (L.portal + 70 - p.x) * 1.1, vy: -50 + Math.random() * 40, c: ['#ffe95a', '#ff8cc0', '#8be9fd', '#fff'][Math.random() * 4 | 0], t: .85, g: 0 }); } if (G.e < 2 && !G.reto) { if (G.win > 2.6) return pasaEtapa(); } else if (G.win > 5) return results(); }
@@ -187,7 +187,7 @@ function step(dt) {
   } G.shots = G.shots.filter(s => s.t > 0);
   stepBoss(dt, up);
   // portal
-  stepMision(mu);
+  stepMision(mu); for (const q of L.kit) if (!V.kit.includes(q.id)) { const c = mu.find(p => Math.abs(p.x - q.x) < 24 && Math.abs(p.y - 20 - q.y) < 36); if (c) { ev('gatito', q.id); takeKit(q.id); } else if (mu.some(p => Math.abs(p.x - q.x) < 230) && G.t - (q.s || -9) > 6) { q.s = G.t; sfx('miau'); } }
   if (!G.win && b.dead && P.every(p => Math.abs(p.x - L.portal) < 60 && !p.down)) {
     const f = falta(); if (f) say(f); else if (G.e === 2 && !G.reto) say('Vayan los dos junto a ' + GUIA[G.lv].n + ' y toquen Dar fruto.'); else if (auth()) { ev('gana'); win(); }
   }
@@ -205,7 +205,7 @@ function takeGem(i) { const q = G.L.gems[i]; if (!q || q.got) return; q.got = 1;
 function freeCage(c) { if (!c || c.free) return; c.free = 1; c.at = G.t; if (!V.pets.includes(c.id)) V.pets.push(c.id); save(); const p = G.P.find(q => q.pet == null) || G.P[c.id === 9 ? 0 : 1]; p.pet = c.id; p.tr = []; sfx('free', c.id); burst(c.x, GY - 30, PETS[c.id].c, 60, 200); say('¡' + PETS[c.id].n + ' está con ustedes! ' + PETS[c.id].d); petButtons(); msgT = 8; }
 function win() {
   if (G.win) return; G.win = .01; G.shots = []; vib([30, 50, 30, 50, 90]); if (G.e < 2 && !G.reto) { sfx('sube'); return say('¡Etapa ' + (G.e + 1) + ' superada! Sigan juntos.'); }
-  SND.song = null; sfx('win'); say(G.reto ? '¡Lo lograron juntos!' : '¡Misión cumplida! Su abundancia llena a otro reino.');
+  music(null); sfx('win'); say(G.reto ? '¡Lo lograron juntos!' : '¡Misión cumplida! Su abundancia llena a otro reino.');
 }
 const bossMusic = () => { music(G.lv, 0, 1); sfx('tell'); setTimeout(() => sfx('impacto'), 500); say(BOSS[G.lv].n + ' mira a uno: ese lo distrae y el otro le salta encima.'); msgT = 7; };
 function startBoss() { const b = G.boss; if (b.on || b.dead) return; b.on = 1; b.t = 2; bossMusic(); }
@@ -236,14 +236,14 @@ function stepBoss(dt, up) {
 function ui() { const f = G.love >= 100 && G.peace >= 100 && !G.fuse && !G.win && near(90) && !G.P.some(p => p.down); const F = $('fus'); if ((F.style.display === 'block') !== f) { F.style.display = f ? 'block' : 'none'; $('msg').style.display = f ? 'none' : 'flex'; } document.querySelectorAll('.pow i').forEach((e, k) => { const p = G.P[e.closest('.p').dataset.p]; e.style.height = p.pet == null || !PETS[p.pet].cd ? '0' : Math.max(0, p.cd / descanso(p.pet) * 100).toFixed(0) + '%'; }); }
 
 /* ---------- dibujo ---------- */
-const lo = canvas(320, 480), x2 = lo.getContext('2d'); let K = 1, vw = 320, vh = 480;
+const lo = canvas(320, 480); let x2 = lo.getContext('2d'), K = 1, vw = 320, vh = 480;
 const R = (x, y, w, h, c) => { x2.fillStyle = c; x2.fillRect(Math.round(x), Math.round(y), w, h); };
 const spr = (s, x, y, flip) => { x = Math.round(x); y = Math.round(y); if (flip) { x2.save(); x2.translate(x + s.width, y); x2.scale(-1, 1); x2.drawImage(s, 0, 0); x2.restore(); } else x2.drawImage(s, x, y); };
 const glowTex = (c, r) => once('gl' + c + r, () => { const k = canvas(r * 2, r * 2), x = k.getContext('2d'), h = hex(c); for (let j = 0; j < r * 2; j++) for (let i = 0; i < r * 2; i++) { const d = Math.hypot(i - r, j - r) / r, v = Math.max(0, 1 - d) ** 1.6, q = Math.floor(v * 6 + BAY[(j & 3) * 4 + (i & 3)]) / 6; if (q > 0) { x.fillStyle = `rgba(${h},${q * .75})`; x.fillRect(i, j, 1, 1); } } return k; });
 const glow = (x, y, r, c, a = 1) => { x2.save(); x2.globalAlpha = a; x2.globalCompositeOperation = 'lighter'; x2.drawImage(glowTex(c, r), Math.round(x - r), Math.round(y - r)); x2.restore(); };
 new ResizeObserver(() => mainEl.style.setProperty('--bar', $('bar').offsetHeight + 'px')).observe($('bar'));
 const LAND = matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:600px)'); let camY = 0;
-function sizeNow() { const r = devicePixelRatio || 1, W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } K = Math.max(1, Math.min(Math.round(W / 325), LAND.matches ? Math.round(H / 285) : Math.floor(H / 330) || 1)); vw = Math.ceil(W / K); vh = Math.ceil(H / K); if (lo.width !== vw || lo.height !== vh) { lo.width = vw; lo.height = vh; } }
+function sizeNow() { const r = devicePixelRatio || 1, W = Math.round(cv.clientWidth * r), H = Math.round(cv.clientHeight * r); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } K = Math.max(1, Math.min(Math.round(W / 325), LAND.matches ? Math.round(H / 285) : Math.floor(H / 330) || 1)); if (CASA && CASA.solo != null && !LAND.matches) K += W < 700 ? K : 1; vw = Math.ceil(W / K); vh = Math.ceil(H / K); if (lo.width !== vw || lo.height !== vh) { lo.width = vw; lo.height = vh; } }
 const layers = i => once('bg' + i, () => THEMES[i].bg());
 function backdrop(ti, cx, base) {
   const th = THEMES[ti], s = skyTex(th.sky, Math.max(200, base - 40)); R(0, 0, vw, vh, th.sky[th.sky.length - 1]); for (let x = 0; x < vw; x += 64) x2.drawImage(s, x, 0);
@@ -259,7 +259,7 @@ function tiles(s, pal, cx) {
   x2.save(); x2.beginPath(); x2.rect(a, y - 6, b - a, h + 6); x2.clip(); for (let j = 0; j < h; j += 80) for (let i = Math.floor(a / 64) * 64; i < b; i += 64) x2.drawImage(G1, i, y + j); for (let i = Math.floor(a / 64) * 64; i < b; i += 64) x2.drawImage(T1, i, y - 4); if (h > 50) { x2.globalAlpha = .25; R(a, y + 46, b - a, h, INK); x2.globalAlpha = 1; } R(s.x, y, 2, h, INK); R(s.x + s.w - 2, y, 2, h, INK); if (s.one) R(s.x, y + h - 2, s.w, 2, INK); x2.restore();
 }
 function weather(w, cx) { for (let k = 0; k < 34; k++) { const v = 10 + k % 5 * 6; let x, y; if (w === 'snow') { x = ((k * 71 + Math.sin(T + k) * 14 - cx * .6) % vw + vw) % vw; y = (k * 53 + T * (v + 16)) % vh; R(x, y, k % 3 ? 1 : 2, k % 3 ? 1 : 2, '#fff'); } else if (w === 'dust') { x = ((k * 71 + T * (v * 2 + 20) - cx * .6) % vw + vw) % vw; y = (k * 47 + Math.sin(T + k) * 8) % vh; x2.globalAlpha = .5; R(x, y, 3, 1, '#ffe3a0'); x2.globalAlpha = 1; } else { x = ((k * 71 + Math.sin(T * .7 + k) * 20 - cx * .6) % vw + vw) % vw; y = vh - (k * 43 + T * v * .6) % (vh * .8); const a = Math.sin(T * 3 + k * 2); if (a > 0) { R(x, y, 1, 1, w === 'fly' ? '#eaff8a' : '#fff6c0'); if (a > .7) glow(x, y, 6, w === 'fly' ? '#a8e04a' : '#ffe08a', .6); } } } }
-function drawPet(id, x, y, flip, moving, idle, t = T) { const s = petSprite(id, moving ? 'walk' + ((t * 9 | 0) % 4) : idle > 3 && (id === 2 || idle > 9) ? 'sleep' : 'sit'); spr(s, x - 23, y - 37, flip); if (!moving && idle > 3 && (id === 2 || idle > 9)) { const k = (T * .7) % 1; x2.globalAlpha = 1 - k; const a = x + 12 + k * 6, b = y - 24 - k * 14; R(a, b, 4, 1, '#fff'); R(a + 2, b + 1, 1, 1, '#fff'); R(a + 1, b + 2, 1, 1, '#fff'); R(a, b + 3, 4, 1, '#fff'); x2.globalAlpha = 1; } }
+function drawPet(id, x, y, flip, moving, idle, t = T) { const pose = moving ? 'walk' + ((t * 9 | 0) % 4) : idle > 3 && (id === 2 || idle > 9) ? 'sleep' : 'sit', s = petSprite(id, pose); if (V.acc[id] === 4) drawAcc(id, x, y, flip, pose); spr(s, x - 23, y - 37, flip); if (V.acc[id] !== 4) drawAcc(id, x, y, flip, pose); if (!moving && idle > 3 && (id === 2 || idle > 9)) { const k = (T * .7) % 1; x2.globalAlpha = 1 - k; const a = x + 12 + k * 6, b = y - 24 - k * 14; R(a, b, 4, 1, '#fff'); R(a + 2, b + 1, 1, 1, '#fff'); R(a + 1, b + 2, 1, 1, '#fff'); R(a, b + 3, 4, 1, '#fff'); x2.globalAlpha = 1; } }
 function drawHero(p) {
   const run = Math.abs(p.vx) > 20 && p.on; let pose = p.down ? 'down' : G.win > .5 ? (T * 4 | 0) % 2 ? 'joy' : 'idle0' : !p.on ? p.vy < 0 ? 'jump' : 'fall' : run ? 'run' + ((T * 11 | 0) % 6) : 'idle' + ((T * 2 + p.i * .5 | 0) % 2); const fl = p.face < 0, y = p.y - 51 - (G.win > .5 && (T * 4 | 0) % 2 ? 6 : 0), fly = G.fuse > 0 || p.wing > 0 || G.win > .5;
   if (nivel() > 1) glow(p.x, p.y - 22, 26 + Math.min(16, nivel()), '#ffe08a', .22 + nivel() * .014);
@@ -294,6 +294,7 @@ function drawWorld() {
   }
   for (const d of L.dyn) if (d.k === 'viento' && vis(d.x)) { x2.globalAlpha = .16; R(d.x, d.y, d.w, d.h, '#ffffff'); x2.globalAlpha = .75; for (let k = 0; k < 16; k++) { const z = (T * (.5 + k % 3 * .16) + k * .37) % 1, y = d.y + d.h * (1 - z), x = d.x + 6 + (k * 23) % (d.w - 12) + Math.sin(z * 9 + k) * 3; R(x, y, 2, 9, k % 3 ? '#ffffff' : '#bfe6ff'); } x2.globalAlpha = 1; R(d.x - 2, GY - 4, d.w + 4, 4, INK); R(d.x, GY - 3, d.w, 2, '#bfe6ff'); }
   for (const q of L.items) if (!q.got && vis(q.x)) { const y = q.y + Math.sin(T * 3 + q.x) * 3; glow(q.x, y, 24, GUIA[G.lv].c, .7); x2.drawImage(itemSprite(G.lv), Math.round(q.x - 9), Math.round(y - 10)); }
+  for (const q of L.kit) if (!V.kit.includes(q.id) && vis(q.x)) { const y = q.y + Math.sin(T * 2) * 3; glow(q.x, y, 26, '#ffd0e6', .6); x2.drawImage(once('nubita', () => mk(40, 18, B => { for (const [a, b, z] of [[10, 10, 7], [20, 8, 8], [30, 10, 7]]) B.e(a, b, z, z * .7, '#ffffff'); }, { line: 0 })), Math.round(q.x - 20), Math.round(y + 4)); drawKit(q.id, q.x, y + 10, Math.sin(T) > 0, 0); }
   if (L.guia && vis(L.guia)) { if (G.done) glow(L.guia, GY - 26, 46, '#ffe9a8', .7); spr(guardSprite(G.lv, G.done), L.guia - 20, GY - 51 - (G.done && (T * 3 | 0) % 2 ? 3 : 0)); }
   // animales por rescatar
   for (const c of L.cages) if (vis(c.x) && !c.free) { const q = PETS[c.id]; glow(c.x, GY - 26, 50, q.c, .5 + Math.sin(T * 3) * .15); drawPet(c.id, c.x, GY - 6, (T | 0) % 4 > 1, 0, 0); R(c.x - 32, GY - 58, 64, 6, INK); R(c.x - 31, GY - 57, 62, 4, '#8a7ab0'); R(c.x - 32, GY - 7, 64, 7, INK); R(c.x - 31, GY - 6, 62, 5, '#6a5a90'); for (let k = 0; k < 6; k++) { R(c.x - 30 + k * 11.4, GY - 53, 3, 47, INK); R(c.x - 29 + k * 11.4, GY - 53, 1, 47, '#a89ad0'); } R(c.x - 26, GY - 68, 52, 6, INK); R(c.x - 25, GY - 67, 50 * Math.min(1, c.t / 1.3), 4, q.c); }
@@ -305,7 +306,7 @@ function drawWorld() {
   if (!b.dead && vis(b.x, 120)) { glow(b.x, b.y - 44, 80, BOSS[G.lv].c2, .45); if (b.inv > 0 && (T * 14 | 0) % 2) x2.globalAlpha = .4; const s = bossSprite(G.lv, G.freeze > 0 || b.inv > .8 ? 2 : b.st === 'tell' ? 1 : (T * 3 | 0) % 2), j = b.st === 'tell' ? Math.sin(T * 60) * 2 : 0; spr(s, b.x - 46 + j, b.y - 87, G.P[b.tg].x < b.x); if (G.freeze > 0) { x2.globalAlpha = .35; R(b.x - 40, b.y - 84, 80, 84, '#bfe6ff'); } x2.globalAlpha = 1; if (b.on && !b.inv > 0) { } }
   for (const s of G.shots) { if (s.k === 'sword') { glow(s.x, s.y, 30, '#8be9fd', .8); spr(swordSprite(), s.x - 20, s.y - 8, s.vx < 0); } else if (s.k === 'wave') { for (let k = 0; k < 4; k++) R(s.x - 8 + k * 4, GY - 6 - (k % 2) * 7 - Math.sin(T * 20 + k) * 2, 4, 12, k % 2 ? BOSS[G.lv].c2 : '#ff4a6e'); } else { glow(s.x, s.y, 18, '#ff4a6e', .7); x2.drawImage(once('orbb', () => mk(16, 16, B => { B.e(8, 8, 6, 6, '#5a1a4a'); B.e(7, 7, 3, 3, '#ff4a6e'); })), Math.round(s.x - 8), Math.round(s.y - 8)); } }
   // compañeros que siguen a cada uno
-  for (const p of P) if (p.pet != null) { const t = p.tr[0] || [p.x, p.y, p.face, 1], mv = Math.abs(p.vx) > 15 || !p.on, tx = t[0] - (mv ? 0 : p.face * 26), k = p.px === undefined || Math.abs(p.px - tx) > 200 ? 1 : .25; p.px = (p.px ?? tx) + (tx - (p.px ?? tx)) * k; p.py = (p.py ?? t[1]) + (t[1] - (p.py ?? t[1])) * (mv ? 1 : .3); if (PETS[p.pet].cd && p.cd > 0) { } drawPet(p.pet, p.px, p.py, p.face < 0, mv || Math.abs(p.px - tx) > 3, p.idle); }
+  for (const p of P) if (p.pet != null) { const t = p.tr[0] || [p.x, p.y, p.face, 1], mv = Math.abs(p.vx) > 15 || !p.on, tx = t[0] - (mv ? 0 : p.face * 26), k = p.px === undefined || Math.abs(p.px - tx) > 200 ? 1 : .25; p.px = (p.px ?? tx) + (tx - (p.px ?? tx)) * k; p.py = (p.py ?? t[1]) + (t[1] - (p.py ?? t[1])) * (mv ? 1 : .3); if (PETS[p.pet].cd && p.cd > 0) { } drawPet(p.pet, p.px, p.py, p.face < 0, mv || Math.abs(p.px - tx) > 3, p.idle); if (p.pet === 0) V.kit.forEach((k, n) => { drawKit(k, p.px - p.face * (27 + n * 15), p.py - (mv ? Math.abs(Math.sin(T * 9 + n)) * 3 : 0), p.face < 0, mv); }); }
   // fusión: león y paloma
   const mxx = (P[0].x + P[1].x) / 2, my = (P[0].y + P[1].y) / 2;
   if (G.fuse > 0 || G.win > .8) { const e = G.win ? 1 : Math.min(1, G.fuse, (G.fmax - G.fuse) * 2); glow(mxx, my - 74, 110, '#ffc04a', .45 * e); x2.globalAlpha = .85 * e; spr(lionSprite(), mxx - 48, my - 138 + Math.sin(T * 2) * 3); x2.globalAlpha = 1; const a = T * 1.6; glow(mxx + Math.cos(a) * 62, my - 104 + Math.sin(a * 2) * 12, 26, '#dfe9ff', .8); spr(doveSprite((T * 8 | 0) % 2), mxx + Math.cos(a) * 62 - 20, my - 120 + Math.sin(a * 2) * 12, Math.sin(a) > 0); }
@@ -326,7 +327,7 @@ function hud(cx, oy) {
   const gd = g.createLinearGradient(0, 0, 0, 92); gd.addColorStop(0, 'rgba(9,6,28,.85)'); gd.addColorStop(1, 'rgba(9,6,28,0)'); g.fillStyle = gd; g.fillRect(0, 0, W, 92);
   for (const p of G.P) { const right = p.i, x = right ? W - 10 : 10; txt(NAMES[p.i], x, 18, 8, right ? '#ffb0d6' : '#a9c4ff', right ? 'right' : 'left'); const sep = HP > 5 && W < 400 ? 16 : 19; for (let q = 0; q < HP; q++) { const s = fruitSprite(q < p.n ? right ? '#ff6fa8' : '#6ea0ff' : '#3a2f58'); g.globalAlpha = q < p.n ? 1 : .55; g.drawImage(s, right ? W - 28 - q * sep : 8 + q * sep, 23, 18, 20); } g.globalAlpha = 1; }
   txt(G.reto ? 'RETO ' + (G.t | 0) + ' s' : 'Etapa ' + (G.e + 1) + '/3', W / 2, 17, 7, '#ffd76a', 'center'); for (let q = 0; q < 3; q++) { g.globalAlpha = q < G.gems ? 1 : .3; g.drawImage(gemSprite(), W / 2 - 29 + q * 20, 23, 18, 18); } g.globalAlpha = 1;
-  const w = Math.min(190, (W - 50) / 4), gx = q => q < 2 || W < 830 ? 10 + q * (w + 10) : W - (4 - q) * (w + 10); [['Amor', G.love / 100, '#ff6b81'], ['Paz', G.peace / 100, '#8be9fd'], ...KPETS[G.lv].map((id, i) => [PETS[id].f, G.meters[i] / NEED, PETS[id].c])].forEach(([n, v, c], q) => { const x = gx(q); txt(n, x, 58, 6, v >= 1 ? '#fff6a0' : '#fff'); meter(x, 63, w, v, c); });
+  const w = Math.min(190, (W - 50) / 4), gx = q => q < 2 || W < 830 ? 10 + q * (w + 10) : W - (4 - q) * (w + 10); [['Amor', G.love / 100, '#ff6b81'], ['Paz', G.peace / 100, '#8be9fd'], ...(G.reto ? [] : KPETS[G.lv].map((id, i) => [PETS[id].f, G.meters[i] / NEED, PETS[id].c]))].forEach(([n, v, c], q) => { const x = gx(q); txt(n, x, 58, 6, v >= 1 ? '#fff6a0' : '#fff'); meter(x, 63, w, v, c); });
   const S = (x, y) => [(x - cx) * k, (y + oy) * k], b = G.boss;
   for (const p of G.P) { if (p.down) { const [a, c] = S(p.x, p.y - 56); txt(Math.ceil(p.down) + '', a, c - 12, 12, '#ff8a9a', 'center'); meter(a - 24, c - 8, 48, p.down / D_().down, '#ff4a6e', 5); } const [a, c] = S(p.x, 0); if (a < 0 || a > W) { const m = Math.round(Math.abs(p.x - G.P[1 - p.i].x) / 20) + ' m', l = a < 0; txt(l ? '◀' : '▶', l ? 14 : W - 14, 130, 14, p.i ? '#ff8cc0' : '#7fa8ff', 'center'); txt(NAMES[p.i] + ' ' + m, l ? 28 : W - 28, 128, 7, '#fff', l ? 'left' : 'right'); } }
   if (paused()) { g.fillStyle = 'rgba(9,6,28,.72)'; g.fillRect(0, H * .4, W, 78); txt(NET.menu && NET.peer ? NAMES[1 - NET.me] + ' fue al menú' : NET.st === 'dentro' ? 'Esperando a ' + NAMES[1 - NET.me] + '...' : 'Reconectando...', W / 2, H * .4 + 34, 10, '#ffe95a', 'center'); txt('La partida está en pausa', W / 2, H * .4 + 56, 7, '#fff', 'center'); }
@@ -348,7 +349,7 @@ function homeInit() { home = V.pets.map((id, k) => ({ id, x: 40 + k * 71 % 420, 
 function stepHome(dt) { if (scene) scene.t += dt; for (const a of home || []) { a.t -= dt; if (a.t < 0) { a.mv = !a.mv; a.t = 2 + Math.random() * 5; a.idle = 0; if (Math.random() < .5) a.d *= -1; } if (a.mv) { a.x += a.d * 32 * dt; if (a.x < 20) a.d = 1; if (a.x > vw - 20) a.d = -1; } else a.idle += dt; } }
 function drawHome() {
   const si = SKY[V.sky][2], pal = THEMES[GND[V.ground][2]].g, oy = vh - Math.round(vh * (vh > vw ? .5 : .33)) - GY; backdrop(si, T * 3, oy + GY); x2.save(); x2.translate(0, oy);
-  const D = V.deco, put = (k, x) => { const s = dec(k); x2.drawImage(s, Math.round(x - s.width / 2), GY - s.height + 3); };
+  const D = V.lug.length ? 0 : V.deco; for (const [k, x] of V.lug) { const s = ADORNOS[k] && dec(ADORNOS[k][0]), X = x - CW / 2 + vw / 2; if (s && X > -60 && X < vw + 60) x2.drawImage(s, Math.round(X - s.width / 2), GY - s.height + 3); } const put = (k, x) => { const s = dec(k); x2.drawImage(s, Math.round(x - s.width / 2), GY - s.height + 3); };
   if (D === 3 || D === 5) { put('casa', vw * .16); put('casa', vw * .86); } if (D === 2 || D === 5) { put('arbol', vw * .3); put('arbol', vw * .97); if (D === 2) put('arbol', vw * .06); } if (D === 4 || D === 5) { glow(vw * .72, GY - 30, 44, '#8be9fd', .4); put('fuente', vw * .72); }
   tiles({ x: -10, y: GY, w: vw + 20, h: 260 }, pal, 0); if (D === 1 || D === 5 || D === 2) for (let k = 0; k < 11; k++) put(k % 3 ? 'flor' : 'flor2', 12 + k * vw / 10);
   for (const a of home || []) drawPet(a.id, a.x, GY + (a.id % 3) * 7, a.d < 0, a.mv, a.idle, T * .8);
@@ -356,21 +357,21 @@ function drawHome() {
   const hy = GY - 48 + Math.sin(T * 3) * 2; R(c - 5, hy, 4, 4, '#ff6b81'); R(c + 1, hy, 4, 4, '#ff6b81'); R(c - 4, hy + 4, 8, 2, '#ff6b81'); R(c - 2, hy + 6, 4, 2, '#ff6b81'); x2.restore(); weather(THEMES[si].w, 0);
 }
 function draw() {
-  sizeNow(); x2.imageSmoothingEnabled = false; let v; if (scene) drawIntro(); else if (mode === 'home') drawHome(); else if (G) v = drawWorld();
-  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(lo, 0, 0, vw * K, vh * K); if (mode === 'play' && v) hud(v.cx, v.oy);
+  sizeNow(); x2.imageSmoothingEnabled = false; let v; if (scene) drawIntro(); else if (mode === 'casa') v = drawCasa(); else if (mode === 'home') drawHome(); else if (G) v = drawWorld();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(lo, 0, 0, vw * K, vh * K); if (mode === 'play' && v) hud(v.cx, v.oy); else if (mode === 'casa' && v) hudCasa(v.cx, v.oy);
 }
 
 /* ---------- pantallas ---------- */
 const el = (t, x, c, p) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; (p || box).append(e); return e; };
 const btn = (t, f, c, p) => { const b = el('button', t, c, p); b.type = 'button'; b.onclick = () => { audio(); sfx('click'); f(); }; return b; };
 const st = (n, big, p) => { const s = el('div', '★'.repeat(n) + '☆'.repeat(3 - n), 'st' + (big ? ' big' : ''), p); s.setAttribute('aria-label', n + ' de 3 estrellas'); return s; };
-function show(cls) { scene = null; box.innerHTML = ''; box.className = cls || ''; box.style.display = cls === 'home' || cls === 'intro' ? 'flex' : 'block'; screen = ''; stopVoice(); box.style.background = ''; box.scrollTop = 0; for (const k in keys) keys[k] = false; }
+function show(cls) { scene = null; if (CASA?.solo != null) { CASA = null; mode = 'home'; } box.innerHTML = ''; box.className = cls || ''; box.style.display = cls === 'home' || cls === 'intro' || cls === 'ficha' ? 'flex' : 'block'; screen = ''; stopVoice(); box.style.background = ''; box.scrollTop = 0; for (const k in keys) keys[k] = false; }
 function homeScreen() {
   if (mode === 'play' && !G.win) suspende(); else if (mode === 'end') ev('inicio'); stopVoice(); mode = 'home'; closePick(); mainEl.className = 'menu'; homeInit(); music(3, 0); show('home');
   const a = el('div'); el('div', 'LUZ DEL REY', 'logo', a); el('h1', V.name, '', a); el('div', 'Nivel espiritual ' + nivel() + ' · ★ ' + total() + '/15', 'sub', a);
   if (NET.on) el('div', NET.st !== 'dentro' ? 'Conectando...' : NET.peer ? '● ' + NAMES[1 - NET.me] + (hold && !NET.menu && enCurso() ? ' te espera en la partida' : ' está en línea') : '○ Esperando a ' + NAMES[1 - NET.me], 'sub red', a);
   const c = el('div', '', 'col'), pd = pendiente(); if (pd) btn(rotulo(pd), continuar, 'go sigue', c); if (ONLINE && !NET.on) btn('JUGAR A DISTANCIA', roomScreen, pd ? '' : 'go', c); if (NET.on) btn(pd ? 'Elegir otro reino' : 'JUGAR', () => NET.peer ? mapScreen() : roomScreen(), pd ? '' : 'go', c); else { btn('JUGAR SOLO', soloScreen, 'go solo', c); btn(PC.matches ? 'De a dos en este equipo' : 'De a dos en este teléfono', () => { SOLO.on = false; mapScreen(); }, 'par', c); }
-  const t = el('div', '', 'two', c); if (NET.on) btn('Sala ' + NET.code, roomScreen, '', t); btn('Mi reino', custom, '', t); btn('Los diez', album, '', t); btn('Cómo jugar', help, '', t);
+  const t = el('div', '', 'two', c); if (NET.on) btn('Sala ' + NET.code, roomScreen, '', t); btn('Mi reino', entrarCasa, 'reino', t); btn(V.reto.d === hoy() ? 'Reto del día ✓' : 'Reto del día', retoScreen, '', t); btn('Personalizar', custom, '', t); btn('Mis mascotas', album, '', t); btn('Cómo jugar', help, '', t);
   btn('Opciones', openOpc, '', t);
   if (t.children.length % 2) t.lastChild.style.gridColumn = '1/-1';
 }
@@ -416,8 +417,8 @@ function mapScreen() {
 const juega = (lv, e) => { if (PC.matches) fullScreen(1); startMatch(lv, e); };
 function stageScreen(lv) { show(); el('h2', THEMES[lv].n); const c = el('div', '', 'col'); ['Rescate de ' + PETS[KPETS[lv][0]].n, 'La misión de ' + GUIA[lv].n, 'Contra ' + BOSS[lv].n].forEach((n, e) => { const b = btn('Etapa ' + (e + 1) + ': ' + n + (V.gem[lv] >> e & 1 ? ' ★' : ''), () => juega(lv, e), e === V.et[lv] ? 'go' : '', c); b.style.fontSize = '9px'; b.disabled = e > V.et[lv]; }); el('p', 'Hay una estrella escondida en cada etapa.', '', c); btn('Volver', mapScreen, '', c); }
 function custom() { mode = 'home'; show(); box.style.background = 'rgba(9,6,28,.72)'; el('h2', 'Mi reino'); el('p', 'Tienen ★ ' + total() + '. Cada estrella abre algo nuevo.'); const c = el('div', '', 'col'); const i = el('input', '', '', c); i.value = V.name; i.maxLength = 18; i.setAttribute('aria-label', 'Nombre del reino'); i.oninput = () => { V.name = i.value; save(); }; for (const [n, k, L] of [['Cielo', 'sky', SKY], ['Suelo', 'ground', GND], ['Adornos', 'deco', DECO]]) { el('h3', n, '', c); const r = el('div', '', 'two', c); L.forEach((o, q) => { const lock = total() < o[1], b = btn(lock ? '★ ' + o[1] : o[0], () => { V[k] = q; save(); [...r.children].forEach((e, m) => e.setAttribute('aria-pressed', m === q)); }, '', r); b.disabled = lock; b.setAttribute('aria-pressed', V[k] === q); }); } if (ONLINE) { el('h3', 'Progreso', '', c); el('p', '', '', c).id = 'nube'; el('div', '', 'code chica', c).id = 'clave'; el('p', 'Con este código recuperas tu progreso en otro teléfono. No lo compartas.', '', c); const k = el('input', '', '', c); k.maxLength = 10; k.placeholder = 'Tengo un código'; k.autocomplete = 'off'; k.setAttribute('aria-label', 'Código de progreso'); k.oninput = () => { k.value = k.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }; const rb = btn('Recuperar progreso', async () => { if (!/^[A-HJ-NP-Z2-9]{10}$/.test(k.value)) { rb.textContent = 'Revisa el código'; return; } rb.textContent = 'Buscando...'; try { if (await recoverV(k.value)) custom(); else rb.textContent = 'Ese código no existe'; } catch (e) { rb.textContent = 'Sin conexión, intenta de nuevo'; } }, '', c); nubeLabel(); } btn('LISTO', () => { V.name = V.name.trim() || 'Nuestro Reino'; save(); box.style.background = ''; homeScreen(); }, 'go', c); }
-function album() { show(); el('h2', 'Los diez'); const c = el('div', '', 'col'); PETS.forEach((q, i) => { const has = V.pets.includes(i), d = el('div', '', 'card', c), k = canvas(46, 38); k.getContext('2d').drawImage(petSprite(i, 'sit'), 0, 0); if (!has) k.className = 'off'; d.append(k); const t = el('div', '', '', d), n = el('div', q.n, '', t); n.style.color = q.c; el('p', has ? q.f + ' · ' + q.p + '. ' + q.d : 'Espera en ' + THEMES[KPETS.findIndex(z => z.includes(i))].n + '.', '', t); }); btn('Volver', homeScreen, '', c); }
-const RULES = ['Esta es una aventura para dos. Cada uno mueve a su personaje, y nadie puede ganar solo.', 'Los frutos son su vida. Se gastan con el tiempo, y los malos los roban.', 'Pueden darse frutos estando cerca. Si tu pareja queda sin fuerzas, tienes quince segundos para darle uno y levantarla.', 'Súbanse uno a la cabeza del otro para llegar más alto.', 'Para liberar a un animal, pónganse los dos junto a su jaula. Cada animal les da un poder.', 'Con el botón Cambiar animal eligen quién los acompaña.', 'La columna de luz violeta es un portal: uno se queda sobre la placa celeste y el otro cruza.', 'Permanezcan juntos para cargar el amor y la paz. Cuando se llenan, aparece la fusión, y vuelan por diez segundos con el León y la Paloma.', 'El jefe mira a uno de los dos. Ese lo distrae, y el otro le salta encima.', 'Cada reino tiene tres etapas: rescatar a un animal, ayudar al guardián, y vencer al jefe.', 'Al final, los dos llenos, den fruto al guardián hasta completar su barra. Así bendicen a otro reino.', 'El viento de luz los levanta: entren en la columna blanca para subir.'];
+function album() { show(); el('h2', 'Mis mascotas'); const c = el('div', '', 'col'); PETS.forEach((q, i) => { const has = V.pets.includes(i), d = has ? btn('', () => ficha(i), 'card toca2', c) : el('div', '', 'card', c), k = canvas(46, 38); k.getContext('2d').drawImage(petSprite(i, 'sit'), 0, 0); if (!has) k.className = 'off'; d.append(k); const t = el('div', '', '', d), n = el('div', q.n, '', t); n.style.color = q.c; el('p', has ? latidos(i) + ' ' + q.f + ' · ' + q.p + '. ' + q.d : 'Espera en ' + THEMES[KPETS.findIndex(z => z.includes(i))].n + '.', '', t); }); el('h3', 'Los gatitos de Aurora: ' + V.kit.length + ' de 4', '', c); [0, 1, 2, 3].forEach(k => { const has = V.kit.includes(k), d = el('div', '', 'card', c), q = canvas(46, 38); q.getContext('2d').drawImage(kitSprite(k, 0), 10, 14); if (!has) q.className = 'off'; d.append(q); const t = el('div', '', '', d); if (has) { const n = el('input', '', '', t); n.value = V.kitn[k]; n.maxLength = 12; n.placeholder = 'Ponle nombre'; n.setAttribute('aria-label', 'Nombre del gatito ' + (k + 1)); n.onchange = () => { V.kitn[k] = n.value.trim(); save(); }; } else el('p', 'Se escucha maullar en ' + ['el Bosque del Gozo, etapa 2', 'las Cumbres de la Fe, etapa 1', 'las Nubes de la Humildad, etapa 1', 'la Ciudad de Luz, etapa 2'][k] + '. Está muy alto.', '', t); }); if (V.fin) btn('Ver el final otra vez', verFinal, '', c); btn('Volver', homeScreen, '', c); }
+const RULES = ['Esta es una aventura para dos. Cada uno mueve a su personaje, y nadie puede ganar solo.', 'Los frutos son su vida. Se gastan con el tiempo, y los malos los roban.', 'Pueden darse frutos estando cerca. Si tu pareja queda sin fuerzas, tienes quince segundos para darle uno y levantarla.', 'Súbanse uno a la cabeza del otro para llegar más alto.', 'Para liberar a un animal, pónganse los dos junto a su jaula. Cada animal les da un poder.', 'Con el botón Cambiar animal eligen quién los acompaña.', 'La columna de luz violeta es un portal: uno se queda sobre la placa celeste y el otro cruza.', 'Permanezcan juntos para cargar el amor y la paz. Cuando se llenan, aparece la fusión, y vuelan por diez segundos con el León y la Paloma.', 'El jefe mira a uno de los dos. Ese lo distrae, y el otro le salta encima.', 'Cada reino tiene tres etapas: rescatar a un animal, ayudar al guardián, y vencer al jefe.', 'Al final, los dos llenos, den fruto al guardián hasta completar su barra. Así bendicen a otro reino.', 'El viento de luz los levanta: entren en la columna blanca para subir.', 'En su reino pueden acariciar, alimentar, jugar y vestir a las mascotas. Con más amistad, su poder descansa menos.'];
 function help() {
   show(); el('h2', 'Cómo jugar'); const c = el('div', '', 'col'); btn('♪ ESCUCHAR LA VOZ', () => intro(() => { homeScreen(); help(); }), 'oir', c);
   RULES.forEach((t, i) => el('p', i + 1 + '. ' + t, 'regla', c));
@@ -428,20 +429,25 @@ function help() {
 // La apertura se muestra al comenzar la partida; no se repite entre un reino y el siguiente.
 // En línea la ven los dos, y el reino parte cuando ambos la terminaron o saltaron.
 let vista = false; const INI = { lv: null, yo: false, otro: false };
-function startMatch(lv, e = 0) { if (vista) return newGame(lv, e); if (!NET.on) return intro(() => { vista = true; newGame(lv, e); }); ev('apertura', lv, e); openingNet(lv, e); }
-function openingNet(lv, e = 0) { Object.assign(INI, { lv, e, yo: false, otro: false }); intro(() => { INI.yo = true; ev('listo'); openingGo(); }); }
+/** k: escena que se muestra antes (0 la apertura, 1 a 4 la de cada reino); null si no hay */
+function startMatch(lv, e = 0, k) {
+  k ??= !vista ? 0 : lv && !e && !V.et[lv] && !V.stars[lv] ? lv : null; if (k == null) return newGame(lv, e);
+  if (!NET.on) return intro(() => { vista = true; newGame(lv, e); }, k); ev('apertura', lv, e, k); openingNet(lv, e, k);
+}
+function openingNet(lv, e = 0, k = 0) { Object.assign(INI, { lv, e, yo: false, otro: false }); intro(() => { INI.yo = true; ev('listo'); openingGo(); }, k); }
 function openingGo() {
   if (INI.lv == null || !INI.yo) return; if (INI.otro) { if (NET.host) { const lv = INI.lv; NET.rx = false; newGame(lv, INI.e); } return; }
   show(); const c = el('div', '', 'col'); el('h2', 'Todo listo', '', c); el('p', 'Esperando a que ' + NAMES[1 - NET.me] + ' termine de escuchar...', '', c); btn('Volver', () => { INI.lv = null; ev('cancela'); homeScreen(); }, '', c);
 }
 function openingStop() { if (INI.lv == null) return; INI.lv = null; stopVoice(); homeScreen(); }
-function intro(next) {
-  if (mode === 'play' && !G.win) { hold = true; guardaFoto(); } mode = 'home'; mainEl.className = 'menu'; audio(); show('intro'); scene = { t: 0, i: -1 }; music(NARR, 0);
+function intro(next, k = 0) {
+  if (mode === 'play' && !G.win) { hold = true; guardaFoto(); } mode = 'home'; mainEl.className = 'menu'; audio(); show('intro'); closePick(); scene = { t: 0, i: -1, k }; music(NARR, 0);
   const t = el('p', '', 'verso'), end = () => { if (!scene) return; scene = null; stopVoice(); next(); };
   t.setAttribute('aria-live', 'polite'); btn('Saltar', end, 'salta');
-  narrate(i => { if (scene) scene.i = i; t.classList.remove('ve'); void t.offsetWidth; t.textContent = i < 0 ? '' : VOZ.txt[i]; t.classList.add('ve'); }, end);
+  narrate(i => { if (scene) scene.i = i; t.classList.remove('ve'); void t.offsetWidth; t.textContent = i < 0 ? '' : ESC[k].txt[i]; t.classList.add('ve'); }, end, k);
 }
 function drawIntro() {
+  if (scene.k) return drawEscena();
   const S = scene, base = vh - 96, oy = base - GY, li = Math.min(1, S.t / 7), fin = S.i >= 8 ? 1 : 0, c = vw / 2, ly = base - Math.min(250, vh * (LAND.matches ? .5 : .42)); S.g = (S.g || 0) + (fin - (S.g || 0)) * .02;
   backdrop(4, T * 2, base); x2.globalAlpha = .62 * (1 - li * .55); R(0, 0, vw, vh, '#050312'); x2.globalAlpha = 1;
   // rayos y resplandor de lo alto
@@ -455,7 +461,20 @@ function drawIntro() {
   x2.restore(); if (S.i >= 5) { const a = T * .8; spr(doveSprite((T * 7 | 0) % 2), c + Math.cos(a) * 74 - 20, ly + 34 + Math.sin(a * 2) * 12, Math.sin(a) > 0); }
   weather('spark', 0); if (S.g > .02) { x2.globalAlpha = S.g * .25; R(0, 0, vw, vh, '#fff3c4'); x2.globalAlpha = 1; }
 }
-function results() { closePick(); borraFoto(); hold = false; mode = 'end'; music(FIN); [0, 1, 2].forEach(k => setTimeout(() => { if (mode === 'end') sfx(k < s ? 'estrella' : 'noestrella', k); }, 350 + k * 420)); const i = G.lv, s = 1 + (G.gemb === 7 ? 1 : 0) + (G.downs === 0 ? 1 : 0), was = V.stars[i], tot0 = total(); V.stars[i] = Math.max(was, s); V.open = Math.max(V.open, Math.min(5, i + 2)); if (!V.guard.includes(i)) V.guard.push(i); save(); show(); el('h2', '¡Reino bendecido!'); st(s, 1); el('p', '★ ' + GUIA[i].n + ' y su reino vuelven a dar fruto'); el('p', (G.gemb === 7 ? '★' : '☆') + ' Estrellas ocultas: ' + G.gems + ' de 3'); el('p', (G.downs === 0 ? '★' : '☆') + (G.downs ? ' Quedaron sin fuerzas ' + G.downs + (G.downs > 1 ? ' veces' : ' vez') : ' Nadie quedó sin fuerzas')); const neu = [...SKY, ...GND, ...DECO].filter(o => o[1] > tot0 && o[1] <= total()); if (neu.length) el('p', 'Nuevo para su reino: ' + neu.map(o => o[0]).join(', ') + '.'); if (i === 4 && !was) el('p', 'Los cinco reinos volvieron a dar fruto. Gracias por permanecer juntos.'); const c = el('div', '', 'col'); if (i < 4) btn('SIGUIENTE REINO', () => newGame(i + 1), 'go', c); btn('Personalizar mi reino', () => { homeScreen(); custom(); }, '', c); btn('Repetir', () => newGame(i), '', c); btn('Inicio', homeScreen, '', c); }
+/** Escenas entre reinos: la pareja avanza por el reino que viene. La 5 es el final, con todos en casa. */
+function drawEscena() {
+  const S = scene, fin = S.k === 5, ti = fin ? SKY[V.sky][2] : S.k, base = vh - 96, oy = base - GY, c = vw / 2, a_ = Math.min(1, S.t / 2), ly = base - Math.min(240, vh * (LAND.matches ? .5 : .42)), cx = fin ? T * 2 : S.t * 46; backdrop(ti, cx, base);
+  glow(c, ly, 140, '#ffc95a', .5 * a_); glow(c, ly, 80, '#fff0b8', .5 * a_); x2.globalAlpha = Math.min(.92, S.t / 3); spr(lionSprite(1), c - 48, ly - 48 + Math.sin(T * .9) * 3); x2.globalAlpha = 1;
+  if (!fin) { x2.globalAlpha = .5 * Math.min(1, S.t / 5); spr(bossSprite(S.k, (T * 2 | 0) % 2), vw - 74, base - 86, 1); x2.globalAlpha = 1; }
+  x2.save(); x2.translate(-Math.round(fin ? 0 : cx), oy); tiles({ x: -20, y: GY, w: vw + 60 + cx, h: 260 }, THEMES[ti].g, fin ? 0 : cx); x2.restore(); x2.save(); x2.translate(0, oy);
+  const pets = fin ? [0, 9, 3, 4, 7, 6, 1, 5, 8, 2] : V.pets; if (fin) [0, 1, 2, 3, 4].forEach((q, n) => { const X = c + (n - 2) * Math.min(64, vw / 5.6); glow(X, GY - 34, 30, '#ffe9a8', .4 * a_); x2.globalAlpha = Math.max(0, Math.min(1, S.t - 13 - n * .5)); spr(guardSprite(q, 1), X - 20, GY - 60); x2.globalAlpha = 1; });
+  pets.forEach((id, k) => { const sd = k % 2 ? 1 : -1, X = fin ? c + sd * (46 + (k >> 1) * 26) : c - 50 - k * 27; drawPet(id, X, GY + (k % 3) * 5 + (fin ? 6 : 0), fin && sd > 0, !fin, fin ? 0 : 0); }); if (fin || V.pets.includes(0)) V.kit.forEach((k, n) => drawKit(k, fin ? c - 24 + n * 17 : c - 66 - pets.length * 27 - n * 15, GY + 14, 0, !fin));
+  for (const i of [0, 1]) { const X = c - 18 + i * 36, w = fin && S.i >= 3; if (w) { const z = wingSprite([0, 1, 2, 1][(T * 6 | 0) % 4]); spr(z, X - 31, GY - 60); spr(z, X + 1, GY - 60, 1); } glow(X, GY - 20, 36, '#ffe08a', .35); spr(heroSprite(i, fin ? S.i >= 4 && (T * 3 | 0) % 2 ? 'joy' : 'idle0' : 'run' + ((T * 9 + i * 3 | 0) % 6)), X - 22, GY - 51 - (w ? 8 : 0), fin && i === 1); }
+  x2.restore(); if (fin) { const a = T * .8; spr(doveSprite((T * 7 | 0) % 2), c + Math.cos(a) * 74 - 20, ly + 34 + Math.sin(a * 2) * 12, Math.sin(a) > 0); } weather(fin ? 'spark' : THEMES[ti].w, cx);
+  R(0, 0, vw, Math.max(0, 60 * (1 - a_)), '#050312'); x2.globalAlpha = 1 - a_; R(0, 0, vw, vh, '#050312'); x2.globalAlpha = .45; R(0, 0, vw, 86, '#0d0a24'); x2.globalAlpha = 1;
+}
+const verFinal = () => intro(() => { V.fin = 1; save(); homeScreen(); }, 5);
+function results() { if (G.reto) return retoFin(); closePick(); borraFoto(); hold = false; mode = 'end'; music(FIN); [0, 1, 2].forEach(k => setTimeout(() => { if (mode === 'end') sfx(k < s ? 'estrella' : 'noestrella', k); }, 350 + k * 420)); const i = G.lv, s = 1 + (G.gemb === 7 ? 1 : 0) + (G.downs === 0 ? 1 : 0), was = V.stars[i], tot0 = total(); V.stars[i] = Math.max(was, s); V.open = Math.max(V.open, Math.min(5, i + 2)); if (!V.guard.includes(i)) V.guard.push(i); save(); show(); el('h2', '¡Reino bendecido!'); st(s, 1); el('p', '★ ' + GUIA[i].n + ' y su reino vuelven a dar fruto'); el('p', (G.gemb === 7 ? '★' : '☆') + ' Estrellas ocultas: ' + G.gems + ' de 3'); el('p', (G.downs === 0 ? '★' : '☆') + (G.downs ? ' Quedaron sin fuerzas ' + G.downs + (G.downs > 1 ? ' veces' : ' vez') : ' Nadie quedó sin fuerzas')); const neu = [...SKY, ...GND, ...DECO].filter(o => o[1] > tot0 && o[1] <= total()); if (neu.length) el('p', 'Nuevo para su reino: ' + neu.map(o => o[0]).join(', ') + '.'); if (i === 4 && !was) el('p', 'Los cinco reinos volvieron a dar fruto. Gracias por permanecer juntos.'); const c = el('div', '', 'col'); if (i < 4) btn('SIGUIENTE REINO', () => startMatch(i + 1, 0, i + 1), 'go', c); else btn('VER EL FINAL', verFinal, 'go', c); btn('Ir a mi reino', () => { homeScreen(); entrarCasa(); }, '', c); btn('Repetir', () => newGame(i), '', c); btn('Inicio', homeScreen, '', c); }
 
 /* ---------- controles ---------- */
 // Táctil: en cada evento se recalcula qué botones están bajo los dedos que siguen en pantalla.
@@ -464,7 +483,7 @@ const pad = $('pad'), dedos = {};
 const botones = () => [...pad.querySelectorAll('[data-k]')].map(b => [b, b.getBoundingClientRect()]).filter(q => q[1].width);
 function bajo(x, y, L) { let m = null, d = 1e9; for (const [b, r] of L) { const e = b.dataset.k[1] === 'j' ? 26 : 9, dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), q = Math.hypot(dx, dy); if (q <= e && q < d) { d = q; m = b; } } return m; }
 function tocar(e) {
-  if (mode !== 'play' || PICK.open) { for (const k in dedos) delete dedos[k]; return; }
+  if (!jugable() || PICK.open) { for (const k in dedos) { dedos[k].classList.remove('on'); delete dedos[k]; } return; }
   const L = botones(), vivos = {}, nuevos = e.type === 'touchstart' ? [...e.changedTouches].map(t => t.identifier) : [];
   for (const t of e.touches) {
     const enPad = pad.contains(t.target), enCv = t.target === cv; if (!enPad && !enCv || t.target.closest?.('.cam,#voz')) continue; let b = bajo(t.clientX, t.clientY, L); const antes = dedos[t.identifier], fijo = antes && !antes.classList.contains('mv');
@@ -476,15 +495,15 @@ function tocar(e) {
   for (const id of nuevos) if (vivos[id]) press(vivos[id].dataset.k, false); // un toque nuevo siempre cuenta
   for (const b of on) { b.classList.add('on'); press(b.dataset.k, true); } for (const k in dedos) delete dedos[k]; Object.assign(dedos, vivos);
 }
-for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(n, e => { if (e.cancelable && mode === 'play' && !PICK.open && (e.target === cv || pad.contains(e.target) && !e.target.closest('.cam,#voz'))) e.preventDefault(); tocar(e); }, { passive: false });
+for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(n, e => { if (e.cancelable && jugable() && !PICK.open && (e.target === cv || pad.contains(e.target) && !e.target.closest('.cam,#voz'))) e.preventDefault(); tocar(e); }, { passive: false });
 // ratón y lápiz
 const raton = {}; pad.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; const b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); raton[e.pointerId] = b; b.classList.add('on'); press(b.dataset.k, true); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const b = raton[e.pointerId]; if (b) { delete raton[e.pointerId]; b.classList.remove('on'); press(b.dataset.k, false); } });
 pad.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('contextmenu', e => e.preventDefault());
-document.querySelectorAll('.cam').forEach((b, i) => { b.onclick = () => openPick(i); }); $('elige').onclick = closePick;
+document.querySelectorAll('.cam').forEach((b, i) => { b.onclick = () => mode === 'casa' ? menuLlamar() : openPick(i); }); $('elige').onclick = closePick;
 const MAP = { KeyA: '0l', KeyD: '0r', KeyW: '0j', KeyS: '0d', KeyQ: '0p', ArrowLeft: '1l', ArrowRight: '1r', ArrowUp: '1j', ArrowDown: '1d', Minus: '1p', Slash: '1p' };
-addEventListener('keydown', e => { if (mode !== 'play') return; audio(); const k = MAP[e.code]; if (k) { e.preventDefault(); press(yo() >= 0 ? yo() + k[1] : k, true); } if (e.repeat) return; if (e.code === 'KeyE') swapPet(Math.max(0, yo())); if (e.code === 'Period') swapPet(yo() >= 0 ? yo() : 1); if (e.code === 'Escape' || e.code === 'KeyP') PICK.open ? closePick() : openOpc(); if (e.code === 'KeyF') fullScreen(); if (e.code === 'Space') { e.preventDefault(); fuse(); } });
-addEventListener('keyup', e => { const k = MAP[e.code]; if (k) press(yo() >= 0 ? yo() + k[1] : k, false); }); addEventListener('blur', () => { for (const k in keys) press(k, false); });
+addEventListener('keydown', e => { if (!jugable()) return; if (PICK.open && e.code !== 'Escape' && e.code !== 'KeyP') return; audio(); const k = MAP[e.code], quien = mode === 'casa' ? CASA.me : yo(); if (k) { e.preventDefault(); press(quien >= 0 ? quien + k[1] : k, true); } if (e.repeat) return; if (mode === 'casa') { if (e.code === 'KeyE') menuLlamar(); if (e.code === 'Escape' || e.code === 'KeyP') PICK.open ? closePick() : openOpc(); if (e.code === 'KeyF') fullScreen(); return; } if (e.code === 'KeyE') swapPet(Math.max(0, yo())); if (e.code === 'Period') swapPet(yo() >= 0 ? yo() : 1); if (e.code === 'Escape' || e.code === 'KeyP') PICK.open ? closePick() : openOpc(); if (e.code === 'KeyF') fullScreen(); if (e.code === 'Space') { e.preventDefault(); fuse(); } });
+addEventListener('keyup', e => { const k = MAP[e.code]; const quien = mode === 'casa' ? CASA.me : yo(); if (k) press(quien >= 0 ? quien + k[1] : k, false); }); addEventListener('blur', () => { for (const k in keys) press(k, false); });
 $('fus').onclick = fuse; $('bHome').onclick = () => { audio(); if (!(G && G.win && mode === 'play')) homeScreen(); }; $('bOpc').onclick = () => { audio(); PICK.open ? closePick() : openOpc(); };
 
 document.querySelectorAll('#voz button').forEach((b, n) => { b.onclick = () => { if (mode !== 'play') return; if (NET.on) { cheer(NET.me, n); ev('saludo', n); } else if (SOLO.on) { cheer(SOLO.me, n); const o = 1 - SOLO.me; if (n === 0) { SOLO.stay = 0; SOLO.call = 1; } if (n === 1) { SOLO.stay = 1; say(NAMES[o] + ' se queda ahí. Toca ¡Ven! para que te siga.'); } if (n === 2) { press(o + 'j', true); SOLO.hop = .38; } if (n === 3) setTimeout(() => cheer(o, 3), 500); } }; });

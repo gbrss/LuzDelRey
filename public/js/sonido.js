@@ -43,19 +43,26 @@ function chord(s) { const [c, b] = s.split('/'), m = c.match(/^([A-G][#b]?)(m|su
 const SCORE = SONGS.map(s => s.m.map(l => { const [c, r] = l.split('|'); let t = 0; return { c: chord(c), n: r.split(' ').map(x => { const [p, d] = x.split(':'), o = { t, d: +d, n: p === '-' ? null : midi(p) }; t += +d; return o; }) }; }));
 
 function build_(a) {
-  const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, lim = a.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(a.destination);
-  SND.g = G(VOL, lim); SND.mg = G(OPC.mus / 10, SND.g); SND.mus = G(1, SND.mg); SND.fg = G(OPC.fx / 10, SND.g); SND.fx = G(1.15, SND.fg); SND.voz = G(OPC.voz * .11, a.destination);
+  const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, lim = a.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.release.value = .15; lim.connect(a.destination);
+  // la música va directo a la salida: un efecto fuerte ya no le baja el volumen
+  SND.mg = G(1, a.destination); SND.g = G(VOL, lim); SND.fg = G(1, SND.g); SND.fx = G(1.15, SND.fg); SND.voz = G(1, a.destination);
   const wave = d => { const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * d); return a.createPeriodicWave(re, im); }; SND.w = { p12: wave(.125), p25: wave(.25), p50: wave(.5) };
-  // sala: eco con repeticiones suaves y una reverberación larga
-  const len = a.sampleRate * 3 | 0, ir = a.createBuffer(2, len, a.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { const t = i / a.sampleRate; y += ((Math.random() * 2 - 1) - y) * (.5 * Math.exp(-t * 1.2) + .05); d[i] = y * Math.exp(-t * 2.1) * Math.min(1, t * 40); } }
-  const rev = a.createConvolver(); rev.buffer = ir; const rg = G(.9, SND.mus); rev.connect(rg); SND.rev = G(1, rev); const r2 = a.createConvolver(); r2.buffer = ir; r2.connect(G(.5, SND.fg)); SND.fxr = G(1, r2);
-  const dl = a.createDelay(2), fb = G(.34), lp = a.createBiquadFilter(), eg = G(.4, SND.mus); lp.frequency.value = 2200; dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(eg); lp.connect(SND.rev); SND.dl = dl; SND.echo = G(1, dl);
-  const nb = a.createBuffer(1, a.sampleRate, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; SND.noise = nb;
+  const r2 = a.createConvolver(); r2.buffer = sala(a, 1.4, 3.4); r2.connect(G(.55, SND.fg)); SND.fxr = G(1, r2);
+  const nb = a.createBuffer(1, a.sampleRate, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; SND.noise = nb; volumen();
 }
-function audio() { if (!SND.ctx) try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); build_(SND.ctx); if (SND.song) SND.mus.gain.value = GAIN[SND.song.id]; if (SND.song) SND.next = SND.ctx.currentTime + .15; } catch (e) {} if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {}); }
-// El navegador solo permite sonido tras un toque, y puede volver a pausarlo: cualquier toque lo reactiva.
+function sala(a, seg, cae) { const len = a.sampleRate * seg | 0, ir = a.createBuffer(2, len, a.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { const t = i / a.sampleRate; y += ((Math.random() * 2 - 1) - y) * (.5 * Math.exp(-t * 1.2) + .05); d[i] = y * Math.exp(-t * cae) * Math.min(1, t * 40); } } return ir; }
+/** Solo si no se pudo bajar una canción: se toca en vivo */
+function buildVivo(a) {
+  if (SND.mus) return; const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }; SND.mus = G(1, G(VOL * 1.3, SND.mg));
+  const rev = a.createConvolver(); rev.buffer = sala(a, 3, 2.1); rev.connect(G(.9, SND.mus)); SND.rev = G(1, rev); const dl = a.createDelay(2), fb = G(.34), lp = a.createBiquadFilter(), eg = G(.4, SND.mus); lp.frequency.value = 2200; dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(eg); lp.connect(SND.rev); SND.dl = dl; SND.echo = G(1, dl);
+}
+function audio() {
+  if (!SND.ctx) try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }); build_(SND.ctx); SND.ctx.onstatechange = despierta; if (SND.song) suenaPista(SND.song.id); } catch (e) {} despierta();
+}
+// El navegador solo permite sonido tras un toque, y el teléfono puede pausarlo (una llamada, otra app). Se retoma solo.
+function despierta() { const a = SND.ctx; if (a && a.state !== 'running' && a.state !== 'closed' && !document.hidden) a.resume().catch(() => {}); }
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => audio(), { capture: true, passive: true });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', despierta); addEventListener('focus', despierta); setInterval(despierta, 1000);
 /** Una nota: onda, ataque, caída hasta 's', soltura, vibrato que entra tarde, brillo, paneo y envíos a sala y eco. */
 function note(f, t, d, o) {
   const a = SND.ctx, v = a.createGain(), end = t + d + (o.r || .1), pan = a.createStereoPanner ? a.createStereoPanner() : null, lp = a.createBiquadFilter(); lp.frequency.value = o.lp || 6000; lp.Q.value = .3;
@@ -91,10 +98,27 @@ function playBar(id, i, t, first) {
 }
 const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 2.43, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22]; // iguala el volumen entre canciones
 const HOME = 5, FIN = 6, NARR = 7, BOSSM = 8;
-function music(k, root, boss) { const id = k == null ? null : boss ? BOSSM + k : root === 0 && k === 3 && mode === 'home' ? HOME : k; if (id == null) { SND.song = null; return; } if (SND.song && SND.song.id === id) return; SND.song = { id }; SND.bar = 0; if (SND.ctx) { const t = SND.ctx.currentTime, g = SND.mus.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .25); g.linearRampToValueAtTime(GAIN[id], t + .5); SND.next = t + .3; } }
-setInterval(() => {
-  const a = SND.ctx, s = SND.song; if (!a || !s || !SND.on || document.hidden || a.state !== 'running') return; if (SND.next < a.currentTime) SND.next = a.currentTime + .06;
-  while (SND.next < a.currentTime + .4) { const B = SCORE[s.id], w = SONGS[s.id].boss ? 0 : 2, f = SND.bar++, i = f < w ? 0 : (f - w) % B.length; SND.dl.delayTime.value = 45 / SONGS[s.id].bpm; SND.next += playBar(s.id, i, SND.next, f); }
-}, 120);
 
+/* ---------- canciones grabadas ---------- */
+// Cada canción es un archivo ya mezclado que el sistema repite solo: no depende de lo ocupado que esté el juego.
+const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [7.1088, 120.05], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761]], PISTAS = new Map();
+function pista(id) {
+  const ya = PISTAS.get(id); if (ya) { PISTAS.delete(id); PISTAS.set(id, ya); return ya; }
+  const p = fetch('/musica/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });
+  PISTAS.set(id, p); p.catch(() => PISTAS.delete(id)); for (const k of PISTAS.keys()) { if (PISTAS.size <= 4) break; if (k !== SND.song?.id && k !== id) PISTAS.delete(k); } return p;
+}
+function calla(seg = .4) { const c = SND.cur; SND.cur = null; SND.vivo = false; if (!c) return; const t = SND.ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + seg); c.s.stop(t + seg + .05); }
+function suenaPista(id) {
+  const n = SND.tok = (SND.tok || 0) + 1; pista(id).then(b => { if (n !== SND.tok || !SND.song || SND.song.id !== id) return; calla(); const a = SND.ctx, s = a.createBufferSource(), g = a.createGain(), t = a.currentTime; s.buffer = b; s.loop = true; s.loopStart = LOOP[id][0] + .15; s.loopEnd = LOOP[id][1] + .15; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .35); s.connect(g); g.connect(SND.mg); s.start(t); SND.cur = { id, s, g }; })
+    .catch(() => { if (n !== SND.tok) return; calla(); buildVivo(SND.ctx); SND.mus.gain.value = GAIN[id]; SND.bar = 0; SND.next = SND.ctx.currentTime + .1; SND.vivo = true; });
+}
+function music(k, root, boss) {
+  const id = k == null ? null : boss ? BOSSM + k : root === 0 && k === 3 && mode !== 'play' ? HOME : k; if (id == null) { SND.song = null; SND.tok = (SND.tok || 0) + 1; if (SND.ctx) calla(.6); return; }
+  if (SND.song && SND.song.id === id) return; SND.song = { id }; if (SND.ctx) suenaPista(id);
+}
+const prepara = (...ids) => { if (SND.ctx) ids.forEach(id => pista(id).catch(() => {})); };
+setInterval(() => {
+  const a = SND.ctx, s = SND.song; if (!SND.vivo || !a || !s || document.hidden || a.state !== 'running') return; if (SND.next < a.currentTime) SND.next = a.currentTime + .06;
+  while (SND.next < a.currentTime + .9) { const B = SCORE[s.id], w = SONGS[s.id].boss ? 0 : 2, f = SND.bar++, i = f < w ? 0 : (f - w) % B.length; SND.dl.delayTime.value = 45 / SONGS[s.id].bpm; SND.next += playBar(s.id, i, SND.next, f); }
+}, 120);
 function volumen() { if (SND.mg) { SND.mg.gain.value = (OPC.mus / 10) ** 1.4; SND.fg.gain.value = (OPC.fx / 10) ** 1.4; SND.voz.gain.value = OPC.voz * .11; } }

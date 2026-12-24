@@ -70,6 +70,21 @@ main:not(.online) .p .cam{flex-direction:column;justify-content:center;gap:0;lin
 .vol input{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:none;touch-action:pan-x}
 .vol input::-webkit-slider-runnable-track{height:12px;background:#0d0a24;border:3px solid #6a5cb0}.vol input::-moz-range-track{height:8px;background:#0d0a24;border:3px solid #6a5cb0}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:28px;margin-top:-11px;background:#ffcf4a;border:3px solid #0d0a24;box-shadow:inset 2px 2px 0 #fff0b0}.vol input::-moz-range-thumb{width:16px;height:22px;border-radius:0;background:#ffcf4a;border:3px solid #0d0a24}
+#elige .mimos{justify-items:stretch}#elige .mimos canvas{width:92px;height:88px;margin:0 auto}#elige .mimos img{width:100%;max-height:52vh;object-fit:contain}
+#elige .avc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#elige .avc button{min-height:34px;box-shadow:none}#elige .avc button[aria-pressed=true]{outline:3px solid #fff}#elige .tres button[aria-pressed=true]{background:#ffcf4a;color:#3a2400}
+#elige .cor{color:#ff6b81!important;font-size:13px!important;letter-spacing:3px}
+main.casa #voz{display:none!important}
+#box .card.toca2{width:100%;min-height:0;font:inherit;color:#fff;box-shadow:none;cursor:pointer}#box .card.toca2::after{content:"▶";position:absolute;right:10px;top:10px;font-size:9px;color:#ffe29a}#box .card{position:relative}
+#box.ficha{background:none!important;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+#box .cuento{width:100%;max-width:560px;background:rgba(18,12,48,.86);border:3px solid #ffd76a;padding:10px 12px;cursor:pointer}
+#box .cuento h2{margin:0;font-size:12px}#box .cuento p{margin:7px 0 0;font-size:9px;line-height:1.9;min-height:51px}#box .cuento .cor{margin:4px 0 0;min-height:0;color:#ff6b81;font-size:11px;letter-spacing:2px}
+#box .cuento .pasos{color:#ffe29a;letter-spacing:5px;font-size:8px;margin-top:4px;min-height:0}
+#box .pieficha{width:100%;max-width:560px;display:grid;gap:7px}
+#box .mim{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#box .mim button{min-height:38px;font-size:7px;padding:3px 1px}
+#box .tresb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#box .tresb button{min-height:42px;font-size:8px;padding:3px}
+@media (orientation:landscape) and (max-height:600px){#box .cuento p{min-height:0;font-size:8px;margin-top:4px}#box .cuento{padding:6px 10px}#box .mim{grid-template-columns:repeat(8,1fr)}#box .mim button{min-height:32px}#box .tresb button{min-height:34px}}
+#box .reino{background:#2f9e68;box-shadow:inset 3px 3px 0 #7ee0a8,inset -3px -3px 0 #1b5e3e,0 4px 0 #070514}
+#box .retoimg{width:100%;image-rendering:pixelated;border:3px solid #ffd76a}
 #box .map small{display:block;font-size:7px;color:#ffe29a}
 #elige button:disabled{opacity:.5}#elige .cansa canvas{opacity:.45}
 .p button{height:50px;touch-action:none}
@@ -216,6 +231,8 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 <script src="/js/companero.js"></script>
 <script src="/js/partida.js"></script>
 <script src="/js/avance.js"></script>
+<script src="/js/casa.js"></script>
+<script src="/js/fichas.js"></script>
 <script src="/js/juego.js"></script>
 <script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
 </body>

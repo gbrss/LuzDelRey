@@ -43,9 +43,13 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🤲 **Bendecir** | Llenos los dos, dan fruto al guardián hasta completar su barra. |
 | ⚙️ **Opciones** | Emergentes dentro del juego: volúmenes, vibración, pantalla y dificultad. |
 | 👹 **Jefes** | Miran a uno. Ese lo distrae y el otro le salta encima. |
-| 🏰 **Reino propio** | Las estrellas abren cielos, suelos y adornos. Se guarda para los dos. |
-| 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
-| 🎼 **Música** | Chiptune original sintetizado en vivo: una melodía por reino, una por jefe y el *Himno de la Luz* en el inicio. Cada poder, animal, trampa y evento tiene su propio efecto. |
+| 🏰 **Reino propio** | Se camina y se visita de a dos. Las estrellas abren cielos, suelos y 18 adornos. |
+| 🐾 **Mascotas** | Ocho formas de compartir con ellas: acariciar, dar comida, jugar, cepillar, arrullar, truco, vestir y foto juntos. Cada corazón hace que descansen menos. |
+| 📖 **Su historia** | Cada una tiene su cuento animado, su avatar y su tarjeta para compartir por WhatsApp. |
+| 🐱 **Los gatitos de Aurora** | Cuatro escondidos por los reinos. Ustedes les ponen nombre. |
+| 📅 **Reto del día** | Un mapa nuevo cada día, igual para todos, con racha. |
+| 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
+| 🎼 **Música** | Chiptune original: una melodía por reino, una por jefe y el *Himno de la Luz* en el inicio. Cada poder, animal, trampa y evento tiene su propio efecto. |
 
 ## 🐾 Los diez
 
@@ -91,9 +95,12 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
   js/avance.js     dificultad, nivel espiritual, misiones y opciones
+  js/casa.js       reino propio, mascotas, gatitos y reto del día
+  js/fichas.js     historia, avatar y tarjeta de cada mascota
   js/partida.js    pausar y continuar una partida
   js/voz.js        la voz de la apertura
-  js/sonido.js     música
+  js/sonido.js     reproductor de música; si falta el archivo, la toca en vivo
+  musica/          las trece melodías
   js/efectos.js    efectos de sonido
 servidor/index.js     Worker y Durable Object de las salas
 servidor/progreso.js  lectura y guardado en D1
@@ -130,7 +137,10 @@ npm test
 | `solo.cjs` | Termina los cinco reinos en individual, con cada personaje |
 | `tactil.cjs` | El salto nunca se traba, se elige animal con un toque y cada uno recarga por su cuenta |
 | `continuar.cjs` | Ir al menú y volver no reinicia la partida: en línea, en individual y al cerrarse la página |
-| `apertura.cjs` | La introducción sale al comenzar, en individual y en línea, y no se repite entre reinos |
+| `apertura.cjs` | La introducción sale al comenzar, en individual y en línea, y cada reino abre con su propio relato |
+| `reino.cjs` | Reino propio, mascotas, gatitos, fichas, avatar y tarjeta |
+| `retos.cjs` | El mapa de cada uno de los próximos 30 días se puede terminar |
+| `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 
