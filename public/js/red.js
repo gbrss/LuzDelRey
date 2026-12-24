@@ -79,7 +79,7 @@ function snapshot(s) {
 const him = () => G.P[1 - NET.me], EV = {
   apertura(lv) { if (THEMES[lv]) openingNet(lv); }, listo() { INI.otro = true; openingGo(); }, cancela() { openingStop(); }, ir(lv) { if (THEMES[lv]) newGame(lv); }, inicio() { if (mode !== 'home') homeScreen(); },
   dar(mult) { const p = G.P[NET.me]; gotFruit(him(), p, mult); },
-  poder(id, x, y, f) { const p = him(); p.x = x; p.y = y; p.face = f; usePower(p, id); }, fusion() { startFusion(); },
+  poder(id, x, y, f) { const p = him(); p.x = x; p.y = y; p.face = f; G.cds[id] = PETS[id].cd; usePower(p, id); }, fusion() { startFusion(); },
   foe(i) { const f = G.L.foes[i]; if (f && f.dead <= 0) killFoe(f); }, fruto(i) { takeFruit(him(), i); }, gema(i) { takeGem(i); }, altar(i) { lightAltar(G.L.altars[i]); },
   golpe(i) { hitBoss(G.P[i] || null); }, jaula(i) { freeCage(G.L.cages[i]); }, gana() { win(); }, cae() { G.downs++; sfx('down'); say('¡' + NAMES[1 - NET.me] + ' quedó sin fuerzas! Acércate y dale un fruto.'); }, falla() { fail(); },
   suelta(x, y, f, id) { dropFruit(x, y, f, id); }, toma(id) { G.loose = G.loose.filter(q => q.id !== id); }, bon() { startBoss(); }, saludo(n) { cheer(1 - NET.me, n); }
