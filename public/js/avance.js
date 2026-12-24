@@ -10,7 +10,7 @@ const vib = p => { if (OPC.vib && navigator.vibrate && TOUCH.matches) try { navi
 const D_ = () => DIF[G?.dif ?? 1];
 
 /* ---------- nivel espiritual ---------- */
-// Sube con los frutos llenos (hasta 11), cada guardián bendecido (5) y cada gatito encontrado (4).
+// Sube con los frutos llenos (hasta 11), cada guardián bendecido (5) y cada recuerdo de los hijos de Aurora (4).
 const nivel = () => V.spirit + V.guard.length + V.kit.length;
 const DONES = [[4, 'Un fruto más de vida'], [7, 'La fusión dura 13 segundos'], [10, 'Los animales descansan menos'], [13, 'Otro fruto más de vida'], [16, 'La fusión dura 16 segundos'], [20, 'Luz plena: dar fruto nunca te lo quita']];
 const vidaMax = n => 5 + (n >= 4) + (n >= 13), fusionMax = n => n >= 16 ? 16 : n >= 7 ? 13 : 10;
@@ -67,4 +67,4 @@ function openOpc() {
   if (G_) { if (NET.on) el('p', 'En línea la partida sigue mientras miras esto.', 'nota', c); const q = el('div', '', 'two', c), r = btn('Reiniciar etapa', () => { if (r.dataset.si) { closePick(); newGame(G.lv, G.e, { ...G.o, dif: G.dif }); } else { r.dataset.si = 1; r.textContent = '¿Seguro? Toca otra vez'; } }, '', q); btn('Ir al menú', () => { closePick(); if (!G.win) homeScreen(); }, '', q); }
   btn(G_ ? 'SEGUIR JUGANDO' : 'LISTO', closePick, 'go', c);
 }
-function verNivel() { const n = nivel(), c = caja('Nivel espiritual ' + n, 'opc'); el('p', 'Sube al llenar frutos, bendecir guardianes y encontrar a los gatitos de Aurora.', '', c); for (const [k, d] of DONES) { const p = el('p', (n >= k ? '★ ' : '☆ ') + 'Nivel ' + k + ': ' + d + '.', n >= k ? 'don' : 'nodon', c); p.style.textAlign = 'left'; } btn('Volver', openOpc, '', c); }
+function verNivel() { const n = nivel(), c = caja('Nivel espiritual ' + n, 'opc'); el('p', 'Sube al llenar frutos, bendecir guardianes y encontrar los recuerdos de los hijos de Aurora.', '', c); for (const [k, d] of DONES) { const p = el('p', (n >= k ? '★ ' : '☆ ') + 'Nivel ' + k + ': ' + d + '.', n >= k ? 'don' : 'nodon', c); p.style.textAlign = 'left'; } btn('Volver', openOpc, '', c); }

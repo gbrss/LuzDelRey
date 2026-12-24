@@ -46,7 +46,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🏰 **Reino propio** | Se camina y se visita de a dos. Las estrellas abren cielos, suelos y 18 adornos. |
 | 🐾 **Mascotas** | Ocho formas de compartir con ellas: acariciar, dar comida, jugar, cepillar, arrullar, truco, vestir y foto juntos. Cada corazón hace que descansen menos. |
 | 📖 **Su historia** | Cada una tiene su cuento animado, su avatar y su tarjeta para compartir por WhatsApp. |
-| 🐱 **Los gatitos de Aurora** | Cuatro escondidos por los reinos. Ustedes les ponen nombre. |
+| 🐱 **Los hijos de Aurora** | Serafiel, Sariel, Querubiel y Jofiel. De cada uno hay un recuerdo de bebé escondido, que se abre en su ficha. |
 | 📅 **Reto del día** | Un mapa nuevo cada día, igual para todos, con racha. |
 | 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. Se puede volver a oír en *Cómo jugar*. |
 | 🎼 **Música** | Chiptune original: una melodía por reino, una por jefe y el *Himno de la Luz* en el inicio. Cada poder, animal, trampa y evento tiene su propio efecto. |
@@ -95,7 +95,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
   js/avance.js     dificultad, nivel espiritual, misiones y opciones
-  js/casa.js       reino propio, mascotas, gatitos y reto del día
+  js/casa.js       reino propio, mascotas, recuerdos y reto del día
   js/fichas.js     historia, avatar y tarjeta de cada mascota
   js/partida.js    pausar y continuar una partida
   js/voz.js        la voz de la apertura
@@ -138,7 +138,7 @@ npm test
 | `tactil.cjs` | El salto nunca se traba, se elige animal con un toque y cada uno recarga por su cuenta |
 | `continuar.cjs` | Ir al menú y volver no reinicia la partida: en línea, en individual y al cerrarse la página |
 | `apertura.cjs` | La introducción sale al comenzar, en individual y en línea, y cada reino abre con su propio relato |
-| `reino.cjs` | Reino propio, mascotas, gatitos, fichas, avatar y tarjeta |
+| `reino.cjs` | Reino propio, mascotas, recuerdos, fichas, avatar y tarjeta |
 | `retos.cjs` | El mapa de cada uno de los próximos 30 días se puede terminar |
 | `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |

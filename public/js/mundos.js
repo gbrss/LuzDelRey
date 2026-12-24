@@ -150,7 +150,7 @@ function build(lv, e = 0, reto) {
     const off = { flat: c => c.x0 + 120, altar: c => c.x0 + 118, cage: c => c.x0 + 40, gate: c => c.x0 + 50, rock: c => c.x0 + 60, stack: c => c.x0 + 300, spikes: c => c.x0 + 290, beams: c => c.x0 + 170, ices: c => c.x0 + 180 }, C_ = L.chunks.filter(c => c.t !== 'start' && c.t !== 'guia' && c.t !== 'portal');
     for (let k = 0; k < 4; k++) { const c = C_[Math.min(C_.length - 1, Math.round((k + .5) * C_.length / 4 - .5))]; L.items.push({ x: off[c.t] ? off[c.t](c) : c.x1 - 50, y: GY - 26, got: 0 }); }
   }
-  const K_ = { '0-1': ['viento', 0, 195, 170], '1-0': ['duo', 1, 215, 148], '3-0': ['bounce', 2, 195, 170], '4-1': ['duo', 3, 215, 148] }[lv + '-' + e]; if (K_ && !reto) { const c = L.chunks.find(c => c.t === K_[0]); if (c) L.kit.push({ x: c.x0 + K_[2], y: GY - K_[3] - 96, id: K_[1] }); }
+  const K_ = { '0-1': ['viento', 0, 195, 170], '2-2': ['viento', 1, 195, 170], '3-0': ['bounce', 2, 195, 170], '4-1': ['duo', 3, 215, 148] }[lv + '-' + e]; if (K_ && !reto) { const c = L.chunks.find(c => c.t === K_[0]); if (c) L.kit.push({ x: c.x0 + K_[2], y: GY - K_[3] - 96, id: K_[1] }); }
   if (!L.boss) L.boss = { x0: 1e6, x1: 1e6 + 400, no: 1 }; L.gems.forEach((q, i) => { q.b = reto ? i : e; });
   return L;
 }
