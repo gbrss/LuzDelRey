@@ -1,0 +1,9 @@
+// Modo individual: el robot mueve solo a una persona y el compañero automático hace su parte. Antes: npm run dev
+let pw; try { pw = require('playwright'); } catch { pw = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); }
+(async () => {
+  const b = await pw.chromium.launch({ args: ['--no-proxy-server'] }), p = await b.newPage({ viewport: { width: 390, height: 780 } }); let bad = 0; p.on('pageerror', e => { console.log('ERROR', e.message); bad++; });
+  await p.addInitScript(() => { window.NOLOOP = window.SIN_PORTADA = 1; }); await p.goto(process.env.URL || 'http://127.0.0.1:8787'); await p.addScriptTag({ path: require('path').join(__dirname, 'robot.js') });
+  const r = await p.evaluate(() => { let bot = 0; const P = press, W = power, D = give, S = swapPet, B = burst; let vuelos = 0; window.press = (k, v) => { if (!bot || +k[0] === SOLO.me) P(k, v); }; window.power = q => { if (!bot || q.i === SOLO.me) W(q); }; window.give = q => { if (!bot || q.i === SOLO.me) D(q); }; window.swapPet = i => { if (!bot || i === SOLO.me) S(i); };
+    const out = []; for (const me of [0, 1]) for (let lv = 0; lv < 5; lv++) { V.pets = KPETS.slice(0, lv).flat(); SOLO.on = true; SOLO.me = window.LIDER = me; newGame(lv); let t = 0; vuelos = 0; let px = null; while (mode === 'play' && t < 300) { t += 1 / 60; bot = 1; robot(1 / 60); bot = 0; const o = G.P[1 - me].x; step(1 / 60); if (!G.fade && Math.abs(G.P[1 - me].x - o) > 60) vuelos++; } out.push([mode === 'end', me, lv + 1, t | 0, G.downs, vuelos, mode === 'end' ? '' : robotLog().slice(-160)]); } return out; });
+  for (const [ok, me, lv, t, d, v, l] of r) { console.log((ok ? 'BIEN ' : 'FALLA') + ' reino ' + lv, 'con ' + (me ? 'Janira' : 'Juan Luis'), t + 's', 'sin fuerzas:', d, 'traído:', v, l); if (!ok) bad++; } await b.close(); process.exit(bad ? 1 : 0);
+})();

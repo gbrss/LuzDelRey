@@ -31,7 +31,9 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 
 | | |
 |---|---|
-| 📱 **Cada uno en su teléfono** | Uno crea la sala y manda el enlace por WhatsApp. También se puede jugar en un mismo teléfono. |
+| 📱 **Cada uno en su teléfono** | Uno crea la sala y manda el enlace por WhatsApp. También se puede jugar de a dos en un mismo equipo. |
+| 🧍 **Modo individual** | Mueves a uno y el juego mueve a tu pareja: te sigue, hace de escalera, pisa las placas, pelea y te rescata. |
+| 🖥️ **Computador** | Vista a pantalla completa, con teclado. |
 | 🍎 **Frutos** | Son la vida. Se gastan, los malos los roban y se comparten estando cerca. |
 | 🆘 **Rescate** | Si uno queda sin fuerzas, el otro tiene 15 segundos para levantarlo. |
 | 🕊️ **Fusión** | Con amor y paz llenos vuelan por 10 segundos con el León y la Paloma. |
@@ -82,6 +84,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/mundos.js     fondos, texturas y los cinco mapas
   js/juego.js      física, reglas, dibujo y pantallas
   js/red.js        partida en línea
+  js/companero.js  compañero automático del modo individual
   js/voz.js        la voz de la apertura
   js/sonido.js     música y efectos
 servidor/index.js     Worker y Durable Object de las salas
@@ -116,6 +119,7 @@ npm test
 | Prueba | Qué hace |
 |---|---|
 | `local.cjs` | Un robot termina los cinco reinos en un mismo teléfono |
+| `solo.cjs` | Termina los cinco reinos en individual, con cada personaje |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 

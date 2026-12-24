@@ -11,7 +11,7 @@ const r1 = v => Math.round(v * 10) / 10;
 
 function connect(code, who) {
   leave(1); let id = store.get('ldr-id'); if (!id) { id = crypto.randomUUID(); store.set('ldr-id', id); }
-  NET.on = true; NET.code = code; NET.me = who; NET.st = 'conectando'; NET.quit = 0; store.set('ldr-sala', code); store.set('ldr-who', who);
+  NET.on = true; SOLO.on = false; NET.code = code; NET.me = who; NET.st = 'conectando'; NET.quit = 0; store.set('ldr-sala', code); store.set('ldr-who', who);
   const ws = NET.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + code + '?who=' + who + '&id=' + id); NET.last = Date.now();
   ws.onmessage = e => { if (ws !== NET.ws) return; NET.last = Date.now(); if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } receive(m); };
   ws.onclose = e => { if (ws !== NET.ws || NET.quit) return; NET.peer = false; if (e.code === 4001 || e.code === 4002) { NET.quit = 1; NET.st = e.code === 4002 ? 'llena' : 'otro'; NET.on = false; if (mode !== 'home') homeScreen(); return roomChanged(); } NET.st = 'reconectando'; roomChanged(); setTimeout(() => { if (ws === NET.ws && !NET.quit) connect(code, NET.me); }, Math.min(8000, 600 * 2 ** NET.try++)); };

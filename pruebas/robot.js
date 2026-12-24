@@ -17,7 +17,7 @@
 let t=0,log=[],lastc=null,ct=0,stuck=0,lvl=-1;
 window.robot=dt=>{if(mode!=='play'||!G)return;if(G.lv!==lvl){lvl=G.lv;t=ct=stuck=0;log=[];lastc=null;aim[0]=aim[1]=null}
 t+=dt;jt[0]-=dt;jt[1]-=dt;for(const p of G.P)if(jt[p.i]<=0)press(p.i+'j',false);if(G.win||G.fade)return;const [A,B]=G.P;
-const L=G.L,mn=Math.min(A.x,B.x),c=L.chunks.find(c=>mn<c.x1-(c.t==='boss'?-900:0))||L.chunks[L.chunks.length-1],a=c.x0;
+const L=G.L,mn=window.LIDER!=null?G.P[window.LIDER].x:Math.min(A.x,B.x),c=L.chunks.find(c=>mn<c.x1-(c.t==='boss'?-900:0))||L.chunks[L.chunks.length-1],a=c.x0;
     if(c!==lastc){log.push(c.t+':'+(t|0));lastc=c;ct=0}ct+=1/60;if(ct>100&&!stuck){stuck=1;log.push('STUCK '+c.t+' A'+(A.x-a|0)+','+(A.y|0)+' B'+(B.x-a|0)+','+(B.y|0)+' vA'+A.vx+','+A.vy+' aim'+aim+' on'+(A.on&&A.on.k)+' '+JSON.stringify(keys))}
     const dn=G.P.find(p=>p.down);if(dn){const o=G.P[1-dn.i];if(!o.down){walk(o,dn.x);if(near(70)&&mine(o))give(o)}return}
     const f=c.x1+14,D=k=>L.dyn.find(d=>d.k===k&&d.x>=a&&d.x<=c.x1);

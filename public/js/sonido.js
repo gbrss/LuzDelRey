@@ -38,7 +38,10 @@ function build_(a) {
   const dl = a.createDelay(2), fb = G(.34), lp = a.createBiquadFilter(), eg = G(.4, SND.mus); lp.frequency.value = 2200; dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(eg); lp.connect(SND.rev); SND.dl = dl; SND.echo = G(1, dl);
   const nb = a.createBuffer(1, a.sampleRate, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; SND.noise = nb;
 }
-function audio() { if (!SND.ctx) try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); build_(SND.ctx); if (SND.song) SND.mus.gain.value = GAIN[SND.song.id]; if (SND.song) SND.next = SND.ctx.currentTime + .15; } catch (e) {} if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume(); }
+function audio() { if (!SND.ctx) try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); build_(SND.ctx); if (SND.song) SND.mus.gain.value = GAIN[SND.song.id]; if (SND.song) SND.next = SND.ctx.currentTime + .15; } catch (e) {} if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {}); }
+// El navegador solo permite sonido tras un toque, y puede volver a pausarlo: cualquier toque lo reactiva.
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => audio(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {}); });
 /** Una nota: onda, ataque, caída hasta 's', soltura, vibrato que entra tarde, brillo, paneo y envíos a sala y eco. */
 function note(f, t, d, o) {
   const a = SND.ctx, v = a.createGain(), end = t + d + (o.r || .1), pan = a.createStereoPanner ? a.createStereoPanner() : null, lp = a.createBiquadFilter(); lp.frequency.value = o.lp || 6000; lp.Q.value = .3;

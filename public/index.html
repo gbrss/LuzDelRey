@@ -73,10 +73,10 @@ main.online .p .pow{grid-area:3/3/4/4}
 main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:9px}
 #voz button{height:34px;font-size:7px;background:#3a2f70;box-shadow:inset 2px 2px 0 #6a5cb0,inset -2px -2px 0 #241b4c}
 </style>
-<div id="bar"><button id="bHome" aria-label="Volver al reino">⌂</button><div id="msg" aria-live="polite"></div><button id="fus">✦ ¡Fusión! ✦</button><button id="bSnd" aria-label="Sonido">♪</button></div>
+<div id="bar"><button id="bHome" aria-label="Volver al reino">⌂</button><div id="msg" aria-live="polite"></div><button id="fus">✦ ¡Fusión! ✦</button><button id="bSnd" aria-label="Sonido">♪</button><button id="bFull" aria-label="Pantalla completa">⛶</button></div>
 <div id="pad">
-<div class="p" data-p="0"><b>Juan Luis</b><button class="mv" data-k="0l" aria-label="Juan Luis izquierda">◀</button><button class="mv" data-k="0j" aria-label="Juan Luis saltar">▲</button><button class="mv" data-k="0r" aria-label="Juan Luis derecha">▶</button><button class="dar" data-k="0d">Dar fruto</button><button class="pow" data-k="0p"></button></div>
-<div class="p" data-p="1"><b>Janira</b><button class="mv" data-k="1l" aria-label="Janira izquierda">◀</button><button class="mv" data-k="1j" aria-label="Janira saltar">▲</button><button class="mv" data-k="1r" aria-label="Janira derecha">▶</button><button class="dar" data-k="1d">Dar fruto</button><button class="pow" data-k="1p"></button></div>
+<div class="p" data-p="0"><b>Juan Luis</b><button class="mv" data-k="0l" aria-label="Juan Luis izquierda">◀</button><button class="mv" data-k="0j" aria-label="Juan Luis saltar">▲</button><button class="mv" data-k="0r" aria-label="Juan Luis derecha">▶</button><button class="dar" data-k="0d" data-t="S">Dar fruto</button><button class="pow" data-k="0p" data-t="Q"></button></div>
+<div class="p" data-p="1"><b>Janira</b><button class="mv" data-k="1l" aria-label="Janira izquierda">◀</button><button class="mv" data-k="1j" aria-label="Janira saltar">▲</button><button class="mv" data-k="1r" aria-label="Janira derecha">▶</button><button class="dar" data-k="1d" data-t="↓">Dar fruto</button><button class="pow" data-k="1p" data-t="-"></button></div>
 <div id="voz"><button>¡Ven!</button><button>¡Espera!</button><button>¡Salta!</button><button aria-label="Te amo">♥</button></div>
 </div>
 <style>
@@ -118,6 +118,31 @@ main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;paddin
 #box .salta{margin-top:auto;min-height:40px;padding:6px 18px;background:#2a1d5c;box-shadow:none;border-color:#6a5cb0;font-size:8px}
 #box .oir{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514;min-height:54px;font-size:10px}
 #box .off{filter:brightness(0) opacity(.5)}
+#bFull{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+main{max-width:none}
+canvas#c{position:absolute;inset:0;height:100%}
+#bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:min(640px,40vw);grid-template-columns:44px 1fr 44px 44px;border:4px solid #ffd76a;background:rgba(29,21,71,.94);min-height:64px;z-index:2}
+#msg{font-size:10px}#bFull{display:block}
+#pad,main.online #pad{position:absolute;inset:auto 20px 20px;display:flex;justify-content:space-between;align-items:flex-end;padding:0;pointer-events:none}
+main.menu #pad{display:none}
+.p,main.online .p{width:min(350px,27vw);grid-template-columns:1fr 1.5fr;grid-template-rows:auto 52px;gap:8px;pointer-events:auto}
+.p .mv{display:none}.p b{font-size:10px;cursor:pointer;text-shadow:2px 2px 0 #0d0a24}
+.p .dar,main.online .p .dar{grid-area:2/1/3/2;height:auto;position:relative}
+.p .pow,main.online .p .pow{grid-area:2/2/3/3;height:auto;font-size:9px}
+.p [data-t]::after{content:attr(data-t);position:absolute;right:6px;top:5px;font-size:9px;opacity:.85}
+main.online #voz{width:min(350px,27vw);pointer-events:auto;padding:0}
+main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .pow::after{content:"Q"}
+#box{padding-top:5vh}#box .col{max-width:460px}#box h1{font-size:34px}#box h2{font-size:18px}#box p,#box .regla{font-size:10px}#box .sub{font-size:11px}#box .verso{font-size:17px;max-width:900px}
+#box.home .col{max-width:860px;grid-template-columns:1fr 1fr 1fr}
+#box.home .col>.go:first-child:nth-last-child(2){grid-column:1/-1}
+#box.home .col>.par{font-size:10px}
+#box.home .two{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#box.home .two>*{grid-column:auto!important}
+}
+#box.home{cursor:default}
+#box .toca{align-self:center;margin-bottom:12vh;background:none;border:0;box-shadow:none;font-size:13px;min-height:64px;color:#fff3c4;text-shadow:2px 2px 0 #0d0a24,0 0 14px #ffb84a;animation:toca 1.1s ease-in-out infinite alternate}
+@keyframes toca{from{opacity:.45}}
+#box .solo{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514}
 </style>
 <div id="box"></div>
 </main>
@@ -126,6 +151,7 @@ main.online #voz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;paddin
 <script src="/js/sonido.js"></script>
 <script src="/js/voz.js"></script>
 <script src="/js/red.js"></script>
+<script src="/js/companero.js"></script>
 <script src="/js/juego.js"></script>
 <script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
 </body>
