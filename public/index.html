@@ -222,6 +222,10 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 #box.home{cursor:default}
 #box .toca{align-self:center;margin-bottom:12vh;background:none;border:0;box-shadow:none;font-size:13px;min-height:64px;color:#fff3c4;text-shadow:2px 2px 0 #0d0a24,0 0 14px #ffb84a;animation:toca 1.1s ease-in-out infinite alternate}
 @keyframes toca{from{opacity:.45}}
+#box .porta h1{transition:transform 1.2s cubic-bezier(.2,1.6,.4,1)}#box .pie{align-self:center;width:min(300px,86%);margin-bottom:7vh;display:grid}#box .pie .toca{justify-self:center;margin:0;white-space:nowrap}@media (min-width:900px) and (pointer:fine){#box .pie{margin-bottom:0;width:340px}}
+#box.viva .porta h1{transform:scale(1.32) translateY(8px);animation:gloria 2.2s ease-in-out infinite alternate}#box .entra{animation:entra .7s cubic-bezier(.2,1.6,.4,1) .9s backwards;font-size:14px!important;min-height:58px!important}
+@keyframes gloria{from{text-shadow:3px 3px 0 #7a2253,0 0 14px #ff9f43}to{text-shadow:3px 3px 0 #7a2253,0 0 34px #ffd76a,0 0 60px #ff9f43}}@keyframes entra{from{opacity:0;transform:translateY(40px) scale(.7)}}
+@media (orientation:landscape) and (max-height:600px){#box .pie{margin-bottom:0;width:230px}#box .entra{min-height:44px!important;font-size:11px!important}#box.viva .porta h1{transform:scale(1.15)}}
 #box.home .col>.sigue{grid-column:1/-1}@media (orientation:landscape){#box.home .col:has(.sigue + .sigue)>.sigue{grid-column:span 3;font-size:7px}}#box .sigue{background:#ffcf4a;color:#3a2400;box-shadow:inset 3px 3px 0 #fff0b0,inset -3px -3px 0 #b5801a,0 4px 0 #070514;font-size:10px}
 #box .solo{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514}
 </style>

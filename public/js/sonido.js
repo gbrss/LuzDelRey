@@ -29,6 +29,11 @@ const CRISTAL = ['Em|E5:1 B4:.5 G5:.5 F#5:1 E5:1', 'C|G5:1 E5:1 C5:2', 'Am|A4:1 
 const MAREA = ['C|G4:1 C5:1 E5:1', 'C|G5:2 E5:1', 'F|A5:1 G5:1 F5:1', 'C/E|E5:2 C5:1', 'Am|A4:1 C5:1 E5:1', 'F|F5:2 D5:1', 'G|D5:1 E5:1 D5:1', 'G|B4:2 G4:1', 'C|G4:1 C5:1 E5:1', 'Em|G5:2 B5:1', 'F|A5:1 C6:1 A5:1', 'C/E|G5:2 E5:1', 'Dm|F5:1 E5:1 D5:1', 'G|B4:1 D5:1 F5:1', 'C|E5:1 D5:1 C5:1', 'C|C5:3'], MAREA_B = ['Am|C6:2 B5:1', 'Em|G5:2 E5:1', 'F|A5:1 G5:1 F5:1', 'C|E5:3', 'F|F5:1 A5:1 C6:1', 'C/E|G5:2 E5:1', 'D|F#5:1 A5:1 D6:1', 'G|B5:3', 'Am|E5:1 A5:1 C6:1', 'Em|B5:2 G5:1', 'F|A5:1 C6:1 D6:1', 'C|C6:2 G5:1', 'Dm|A5:1 F5:1 D5:1', 'Fm|Ab5:2 F5:1', 'G|D5:1 F5:1 B5:1', 'G|G5:3'];
 const ABISMO = ['Am|E5:2 A5:2', 'F|C5:1 F5:1 A5:2', 'C|G5:3 E5:1', 'G/B|D5:4', 'Dm|F5:2 A5:1 G5:1', 'Am/C|E5:2 C5:2', 'E|B4:1 E5:1 G#5:2', 'Am|A5:4', 'F|A5:1 C6:2 A5:1', 'G|B5:2 G5:2', 'Em|G5:1 B5:2 G5:1', 'Am|E5:4', 'Dm|D5:1 F5:1 A5:1 F5:1', 'Am/E|E5:2 A5:2', 'E|G#5:1 B5:1 E5:2', 'Am|A4:4'];
 const FUEGO = ['Am|A4:1 E5:1 D5:.5 C5:.5 B4:1', 'F|C5:1 A5:1 G5:.5 F5:.5 E5:1', 'G|D5:1 B5:1 A5:.5 G5:.5 D5:1', 'Am|E5:3 -:1', 'Dm|D5:1 A5:1 G5:.5 F5:.5 E5:1', 'Am/C|E5:1 C6:1 B5:.5 A5:.5 E5:1', 'F|A5:1 G5:1 F5:1 E5:1', 'E|G#5:2 B5:2', 'C|E5:1 G5:1 C6:2', 'G/B|D6:1.5 B5:.5 G5:2', 'Am|C6:1 A5:1 E5:2', 'Em|G5:1 B5:1 E5:2', 'F|A5:1 C6:1 F5:2', 'C/E|G5:1.5 E5:.5 C5:2', 'Dm|F5:1 A5:1 D6:1 C6:1', 'E|B5:2 G#5:2'];
+// portada: el motivo del himno, en tono de coronación
+const CORONA = ['Am|A4:1.5 B4:.5 C5:1 E5:1', 'F|A5:3 G5:1', 'C|E5:1.5 F5:.5 G5:1 C5:1', 'G|D5:3 E5:1', 'Am|C5:1.5 D5:.5 E5:1 A5:1', 'F|C6:3 B5:1', 'Dm|A5:1 F5:1 D5:1 F5:1', 'E|E5:2 G#5:2',
+  'F|A5:1.5 C6:.5 C6:2', 'G|B5:1.5 D6:.5 D6:2', 'Em|E6:1 D6:1 B5:1 G5:1', 'Am|A5:3 C6:1', 'F|D6:1 C6:1 A5:1 F5:1', 'C/G|G5:1.5 C6:.5 E6:2', 'Dm|D6:1 C6:1 A5:1 D6:1', 'G|D6:2 B5:2',
+  'C|G5:1 C6:1 E6:2', 'G/B|D6:1.5 C6:.5 B5:2', 'Am|C6:1 B5:1 A5:1 E5:1', 'Em/G|G5:3 B5:1', 'F|A5:1 C6:1 F5:1 A5:1', 'C/E|G5:2 C6:2', 'Dm|D6:1.5 C6:.5 A5:1 D6:1', 'G|B5:1 C6:1 D6:2',
+  'C|E6:3 D6:1', 'G/B|D6:1 B5:1 G5:2', 'Am|C6:1 E6:1 C6:1 A5:1', 'F|A5:3 C6:1', 'Fm|C6:1 Ab5:1 F5:1 Ab5:1', 'C/G|G5:2 E6:2', 'G|D6:3 B5:1', 'C|C6:4'];
 const SONGS = [
   { m: [...PRADO_A, ...PRADO_A, ...PRADO_B, ...PRADO_A], bpm: 98, key: 2, beats: 4, lead: 'dulce', arp: 1, drum: 1.1 },           // Bosque del Gozo
   { m: NANA, bpm: 84, key: 0, beats: 3, lead: 'caja', oct: 12, arp: 1, pad: 1.2, echo: 1.4 },                                   // Cumbres de la Fe
@@ -47,7 +52,8 @@ const SONGS = [
   { m: CRISTAL, bpm: 92, key: 0, beats: 4, lead: 'caja', arp: 1, pad: 1.2, drum: .8, echo: 1.5 },                              // Cavernas de Cristal
   { m: [...MAREA, ...MAREA, ...MAREA_B, ...MAREA], bpm: 132, key: 2, beats: 3, lead: 'flauta', arp: 1, pad: .9, drum: 1.1 },    // Mar Abierto
   { m: ABISMO, bpm: 66, key: -3, beats: 4, lead: 'arpa', arp: 1, pad: 1.9, echo: 1.6, second: 1 },                              // Fondo del Mar
-  { m: [...FUEGO, ...FUEGO], bpm: 126, key: -2, beats: 4, lead: 'coral', arp: 1, drum: 1.5, second: 1, boss: 1 }                // Volcán de Fuego
+  { m: [...FUEGO, ...FUEGO], bpm: 126, key: -2, beats: 4, lead: 'coral', arp: 1, drum: 1.5, second: 1, boss: 1 },               // Volcán de Fuego
+  { m: CORONA, bpm: 88, key: 0, beats: 4, lead: 'coral', arp: 1.1, pad: 2.6, second: 1, epica: 1 }                              // Portada
 ];
 const TRI = { '': [0, 4, 7], m: [0, 3, 7], sus: [0, 5, 7] };
 function chord(s) { const [c, b] = s.split('/'), m = c.match(/^([A-G][#b]?)(m|sus)?$/), pc = midi(m[1] + '0') % 12; return { pc, t: TRI[m[2] || ''].map(i => pc + i), bass: b ? midi(b + '0') % 12 : pc }; }
@@ -88,7 +94,7 @@ const LEAD = {
   arpa: { w: 'p50', a: .005, s: .3, k: .3, r: .6, v: .13, vib: 0, lp: 2600, rv: .5, ec: .38 }, coral: { w: 'p25', det: [-6, 6], a: .04, s: .75, r: .3, v: .06, vib: 11, lp: 2700, rv: .45, ec: .28 }, nada: null
 };
 function playBar(id, i, t, first) {
-  const s = SONGS[id], B = SCORE[id], b = B[i], q = 60 / s.bpm, K = s.key, L = LEAD[s.lead], pass = Math.floor(i / 8), c = b.c, intro = first < (s.boss ? 0 : 2);
+  const s = SONGS[id], B = SCORE[id], b = B[i], q = 60 / s.bpm, K = s.key, L = LEAD[s.lead], pass = Math.floor(i / 8), c = b.c, intro = first < (s.boss || s.epica ? 0 : 2);
   // bajo de triángulo, cálido
   const bass = 36 + (c.bass + K + 24) % 12 + ((c.bass + K + 24) % 12 < 3 ? 12 : 0), bn = (m, at, d, v = .24) => note(hz(m), t + at * q, d * q, { w: 'triangle', a: .012, s: .6, r: .16, v, lp: 900 });
   if (s.boss) for (let k = 0; k < 8; k++) bn(bass + (k % 4 === 3 ? 12 : 0), k / 2, .4, .22); else if (s.beats === 3) { bn(bass, 0, 2.6); } else { bn(bass, 0, 2.3); bn(bass + (c.bass === c.pc ? 7 : 12), 2.5, 1.3, .15); }
@@ -102,17 +108,25 @@ function playBar(id, i, t, first) {
     // segunda voz: la nota del acorde que queda debajo de la melodía
     if ((s.second || pass === 2 || pass === 3) && m.d >= 1) { const u = m.n + K; let h = null; for (const x of c.t) for (let o = 3; o < 8; o++) { const y = 12 * o + (x + K + 120) % 12; if (y <= u - 3 && (h == null || y > h)) h = y; } if (h != null && u - h < 10) note(hz(h), at, d, { w: 'p50', a: .05, s: .7, r: .25, v: .032, lp: 1900, pan: .25, rv: .4 }); }
   }
+  // portada: timbales, cornos una octava abajo, bajo profundo y platillo al abrir cada parte
+  if (s.epica) {
+    const fz = [.7, .85, 1, 1.1][Math.min(3, pass)], timb = (at, v) => { note(hz(bass), t + at * q, .12, { w: 'sine', a: .003, s: .3, k: .12, r: .5, v: v * fz, lp: 500, rv: .5 }); hiss(t + at * q, .09, .05 * v * fz, 240); };
+    timb(0, .42); timb(2, .3); if (pass) { timb(1.5, .16); timb(3, .24); timb(3.5, .2); } if (i % 8 === 7) for (let k = 0; k < 8; k++) timb(3 + k / 8, .1 + k * .035);
+    if (pass) for (let k = 0; k < 8; k++) hiss(t + k * q / 2, .05, k % 2 ? .012 : .02, k % 2 ? 5200 : 3000); if (pass > 1) { hiss(t + q, .16, .045, 1700); hiss(t + 3 * q, .18, .055, 1700); }
+    for (const m of b.n) if (m.n != null) note(hz(m.n + K - 12), t + m.t * q, m.d * q * .96, { w: 'p50', det: [-5, 5], a: .045, s: .8, k: .2, r: .22, v: .042 * fz, vib: 6, lp: 1300, rv: .5, pan: -.2 });
+    for (const x of [bass - 12, bass]) note(hz(x), t, s.beats * q * .97, { w: 'p25', det: [-6, 6], a: .08, s: .8, r: .3, v: .03 * fz, lp: 520, rv: .3 }); if (i % 8 === 0) { hiss(t, 1.7, .075, 6200); hiss(t, 1.1, .05, 3400); }
+  }
   // destello de campana al abrir cada frase
   if (i % 8 === 0 && !s.boss) [12, 19, 24].forEach((x, k) => note(hz(tones[0] + x), t + k * q * .25, .1, { w: 'sine', a: .004, s: .05, k: .3, r: 1.2, v: .035, pan: .4 - k * .4, rv: .8, ec: .3 }));
   if (s.drum && !intro) for (let k = 0; k < s.beats; k++) { if (s.boss) { if (k % 2 === 0) note(70, t + k * q, .06, { w: 'sine', a: .003, s: .2, r: .12, v: .3, lp: 400 }); else hiss(t + k * q, .13, .05, 1800); hiss(t + (k + .5) * q, .03, .02, 7000); } else { hiss(t + (k + .5) * q, .045, .011 * s.drum, 7500); if (k === 2) hiss(t + k * q, .1, .013 * s.drum, 2600); } }
   return s.beats * q;
 }
-const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 2.43, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78]; // iguala el volumen entre canciones
-const HOME = 5, FIN = 6, NARR = 7, BOSSM = 8;
+const GAIN = [2.93, 1.58, 3.1, 2.42, 2.36, 2.43, 1.79, 1.14, 2.22, 1.5, 2.18, 2.23, 2.22, 2.24, 1.47, 2.05, 1.85, 1.78, 1.6]; // iguala el volumen entre canciones
+const PORTADA = 18, HOME = 5, FIN = 6, NARR = 7, BOSSM = 8;
 
 /* ---------- canciones grabadas ---------- */
 // Cada canción es un archivo ya mezclado que el sistema repite solo: no depende de lo ocupado que esté el juego.
-const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [7.1088, 120.05], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024]], PISTAS = new Map();
+const LOOP = [[4.948, 83.3153], [4.3357, 38.6214], [6.05, 54.05], [3.4462, 30.616], [6.5365, 84.3743], [7.1088, 120.05], [6.2039, 80.05], [9.2808, 83.1269], [0.05, 15.5339], [0.05, 16.3212], [0.05, 15.7877], [0.05, 14.8192], [0.05, 27.8761], [4.3357, 72.9071], [5.2674, 47.0065], [2.7773, 90.05], [7.3227, 65.5045], [0.05, 61.0024], [0.05, 87.3228]], PISTAS = new Map();
 function pista(id) {
   const ya = PISTAS.get(id); if (ya) { PISTAS.delete(id); PISTAS.set(id, ya); return ya; }
   const p = fetch('/musica/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const dec = (c, d) => new Promise((ok, no) => { const q = c.decodeAudioData(d, ok, no); q?.catch?.(no); }); let o; try { o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { return dec(SND.ctx, b); } return dec(o, b.slice(0)).catch(() => dec(SND.ctx, b)); });
@@ -130,6 +144,6 @@ function music(k, root, boss) {
 const prepara = (...ids) => { if (SND.ctx) ids.forEach(id => pista(id).catch(() => {})); };
 setInterval(() => {
   const a = SND.ctx, s = SND.song; if (!SND.vivo || !a || !s || document.hidden || a.state !== 'running') return; if (SND.next < a.currentTime) SND.next = a.currentTime + .06;
-  while (SND.next < a.currentTime + .9) { const B = SCORE[s.id], w = SONGS[s.id].boss ? 0 : 2, f = SND.bar++, i = f < w ? 0 : (f - w) % B.length; SND.dl.delayTime.value = 45 / SONGS[s.id].bpm; SND.next += playBar(s.id, i, SND.next, f); }
+  while (SND.next < a.currentTime + .9) { const B = SCORE[s.id], w = SONGS[s.id].boss || SONGS[s.id].epica ? 0 : 2, f = SND.bar++, i = f < w ? 0 : (f - w) % B.length; SND.dl.delayTime.value = 45 / SONGS[s.id].bpm; SND.next += playBar(s.id, i, SND.next, f); }
 }, 120);
 function volumen() { if (SND.mg) { SND.mg.gain.value = (OPC.mus / 10) ** 1.4; SND.fg.gain.value = (OPC.fx / 10) ** 1.4; SND.voz.gain.value = OPC.voz * .11; } }

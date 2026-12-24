@@ -353,15 +353,15 @@ function hud(cx, oy) {
 function homeInit() { home = V.pets.map((id, k) => ({ id, x: 40 + k * 71 % 420, d: k % 2 ? 1 : -1, t: k, mv: k % 2, idle: 0 })); }
 function stepHome(dt) { if (scene) scene.t += dt; for (const a of home || []) { a.t -= dt; if (a.t < 0) { a.mv = !a.mv; a.t = 2 + Math.random() * 5; a.idle = 0; if (Math.random() < .5) a.d *= -1; } if (a.mv) { a.x += a.d * 32 * dt; if (a.x < 20) a.d = 1; if (a.x > vw - 20) a.d = -1; } else a.idle += dt; } }
 // el suelo queda justo sobre los botones, para que ellos y sus mascotas siempre se vean
-const pisoHome = () => { const c = box.className === 'home' && box.querySelector('.col'), H = cv.clientHeight || 1, y = c && c.offsetHeight ? c.offsetTop / H * vh - 34 : vh * (vh > vw ? .5 : .67); return Math.round(Math.max(118, Math.min(vh - 60, y))) - GY; };
+const pisoHome = () => { const c = box.className === 'home' && box.querySelector('.col'), H = cv.clientHeight || 1, y = c && c.offsetHeight ? c.offsetTop / H * vh - 34 : vh * (PORTA ? vh > vw ? .74 : .76 : vh > vw ? .5 : .67); return Math.round(Math.max(118, Math.min(vh - 60, y))) - GY; };
 function drawHome() {
-  const si = SKY[V.sky][2], pal = THEMES[GND[V.ground][2]].g, oy = pisoHome(); backdrop(si, T * 3, oy + GY); x2.save(); x2.translate(0, oy);
+  const si = SKY[V.sky][2], pal = THEMES[GND[V.ground][2]].g, oy = pisoHome(); backdrop(si, T * 3, oy + GY); x2.save(); x2.translate(0, oy); if (PORTA) drawPortada(oy);
   const D = V.lug.length ? 0 : V.deco; for (const [k, x] of V.lug) { const s = ADORNOS[k] && dec(ADORNOS[k][0]), X = x - CW / 2 + vw / 2; if (s && X > -60 && X < vw + 60) x2.drawImage(s, Math.round(X - s.width / 2), GY - s.height + 3); } const put = (k, x) => { const s = dec(k); x2.drawImage(s, Math.round(x - s.width / 2), GY - s.height + 3); };
   if (D === 3 || D === 5) { put('casa', vw * .16); put('casa', vw * .86); } if (D === 2 || D === 5) { put('arbol', vw * .3); put('arbol', vw * .97); if (D === 2) put('arbol', vw * .06); } if (D === 4 || D === 5) { glow(vw * .72, GY - 30, 44, '#8be9fd', .4); put('fuente', vw * .72); }
   { const t = groundTex(pal); for (let y = GY + 240; y + oy < vh; y += 80) for (let x = 0; x < vw; x += 64) x2.drawImage(t, x, y); x2.globalAlpha = .25; R(0, GY + 240, vw, Math.max(0, vh - oy - GY - 240), INK); x2.globalAlpha = 1; } tiles({ x: -10, y: GY, w: vw + 20, h: 240 }, pal, 0); if (D === 1 || D === 5 || D === 2) for (let k = 0; k < 11; k++) put(k % 3 ? 'flor' : 'flor2', 12 + k * vw / 10);
   for (const a of home || []) drawPet(a.id, a.x, GY + (a.id % 3) * 7, a.d < 0, a.mv, a.idle, T * .8);
   const c = vw / 2; for (const i of [0, 1]) { x2.globalAlpha = .3; R(c - 34 + i * 40, GY + 15, 24, 2, INK); x2.globalAlpha = 1; aura(i, 'idle' + ((T * 2 + i * .5 | 0) % 2), c - 21 + i * 40, GY + 17, 1, suAnimal(i), { fl: i === 1 }); spr(heroSprite(i, 'idle' + ((T * 2 + i * .5 | 0) % 2)), c - 43 + i * 40, GY - 34, i === 1); }
-  const hy = GY - 48 + Math.sin(T * 3) * 2; R(c - 5, hy, 4, 4, '#ff6b81'); R(c + 1, hy, 4, 4, '#ff6b81'); R(c - 4, hy + 4, 8, 2, '#ff6b81'); R(c - 2, hy + 6, 4, 2, '#ff6b81'); x2.restore(); weather(THEMES[si].w, 0);
+  const hy = GY - 48 + Math.sin(T * 3) * 2; R(c - 5, hy, 4, 4, '#ff6b81'); R(c + 1, hy, 4, 4, '#ff6b81'); R(c - 4, hy + 4, 8, 2, '#ff6b81'); R(c - 2, hy + 6, 4, 2, '#ff6b81'); x2.restore(); weather(THEMES[si].w, 0); if (PORTA?.on && PORTA.t < .7) { x2.globalAlpha = (1 - PORTA.t / .7) * .85; R(0, 0, vw, vh, '#fff6d8'); x2.globalAlpha = 1; }
 }
 function draw() {
   sizeNow(); x2.imageSmoothingEnabled = false; let v; if (scene) drawIntro(); else if (mode === 'casa') v = drawCasa(); else if (mode === 'viaje') v = drawViaje(); else if (mode === 'home') drawHome(); else if (G) v = drawWorld();
@@ -515,8 +515,28 @@ $('fus').onclick = fuse; $('bHome').onclick = () => { audio(); if (!(G && G.win 
 
 document.querySelectorAll('#voz button').forEach((b, n) => { b.onclick = () => { if (mode !== 'play') return; if (NET.on) { cheer(NET.me, n); ev('saludo', n); } else if (SOLO.on) { cheer(SOLO.me, n); const o = 1 - SOLO.me; if (n === 0) { SOLO.stay = 0; SOLO.call = 1; } if (n === 1) { SOLO.stay = 1; say(NAMES[o] + ' se queda ahí. Toca ¡Ven! para que te siga.'); } if (n === 2) { press(o + 'j', true); SOLO.hop = .38; } if (n === 3) setTimeout(() => cheer(o, 3), 500); } }; });
 const arranca = () => { homeScreen(); const m = location.pathname.match(/^\/s\/([A-HJ-NP-Z2-9]{6})$/), s = store.get('ldr-sala'); if (ONLINE && m && m[1] !== s) roomScreen(m[1]); else if (ONLINE && s) connect(s, +(store.get('ldr-who') ?? 0)); pullV(); };
-// portada: el primer toque enciende la música
-if (window.SIN_PORTADA) arranca(); else { mainEl.className = 'menu'; homeInit(); music(3, 0); show('home'); const a = el('div'); el('div', 'UNA AVENTURA PARA DOS', 'logo', a); el('h1', 'Luz del Rey', '', a); const t = btn(PC.matches ? 'HAZ CLIC PARA COMENZAR' : 'TOCA PARA COMENZAR', () => {}, 'toca'), ya = () => { if (!t.isConnected) return; removeEventListener('keydown', ya); removeEventListener('click', ya); arranca(); }; addEventListener('click', ya); addEventListener('keydown', ya); }
+/* ---------- portada ---------- */
+// El navegador no deja sonar nada hasta el primer toque: ese toque despierta la escena y su melodía, y recién ahí aparece «Comenzar».
+let PORTA = null;
+function portada() {
+  mainEl.className = 'menu'; homeInit(); show('home'); PORTA = { on: 0, t: 0 }; music(PORTADA); pista(PORTADA).catch(() => {}); const a = el('div', '', 'porta'); el('div', 'UNA AVENTURA PARA DOS', 'logo', a); el('h1', 'Luz del Rey', '', a); const b = el('div', '', 'pie'), t = el('button', PC.matches ? 'HAZ CLIC EN LA PANTALLA' : 'TOCA LA PANTALLA', 'toca', b); t.type = 'button';
+  const fin = () => { removeEventListener('keydown', toque); removeEventListener('click', toque); }, vive = () => {
+    if (!PORTA || PORTA.on) return; PORTA.on = 1; PORTA.t = 0; box.classList.add('viva'); b.innerHTML = ''; const c = btn('COMENZAR', () => { fin(); PORTA = null; arranca(); }, 'go entra', b); setTimeout(() => c.isConnected && PC.matches && c.focus(), 1400);
+  }, toque = e => { if (!PORTA) return fin(); if (PORTA.on || e.type === 'keydown' && ['Tab', 'Shift'].includes(e.key)) return; audio(); e.preventDefault?.(); vive(); setTimeout(() => sfx('portada'), 120); };
+  addEventListener('click', toque); addEventListener('keydown', toque);
+  // si el teléfono ya permite sonido (por ejemplo, instalado como app), parte sola
+  try { audio(); setTimeout(() => { if (SND.ctx?.state === 'running') vive(); }, 700); } catch (e) {}
+}
+/** Luz, León y Paloma de la portada, detrás de la pareja */
+function drawPortada(oy) {
+  const P = PORTA; P.t += 1 / 60; const e = P.on ? Math.min(1, P.t / 2.6) : 0, c = vw / 2, alto = Math.min(150, GY + oy - 150), y = GY - 60 - Math.max(48, alto * .62);
+  x2.globalAlpha = .55 * (1 - e); if (e < 1) R(-10, -oy, vw + 20, GY + oy, '#070418'); x2.globalAlpha = 1; if (!e) return;
+  x2.save(); x2.globalCompositeOperation = 'lighter'; x2.fillStyle = '#ffdf8a'; for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + P.t * .07, w = .07 + .03 * Math.sin(P.t + k * 2), L = Math.hypot(vw, vh) * .8; x2.globalAlpha = (.07 + .05 * Math.sin(P.t * .9 + k * 1.7)) * e; x2.beginPath(); x2.moveTo(c, y); x2.lineTo(c + Math.cos(a - w) * L, y + Math.sin(a - w) * L); x2.lineTo(c + Math.cos(a + w) * L, y + Math.sin(a + w) * L); x2.fill(); } x2.restore();
+  glow(c, y, 150, '#ffc04a', (.55 + .1 * Math.sin(P.t * 2)) * e); glow(c, y, 84, '#fff0b8', .5 * e); x2.globalAlpha = Math.max(0, Math.min(.96, (P.t - .5) / 1.6)); spr(lionSprite(1), c - 48, y - 48 + Math.sin(P.t * 1.1) * 3); x2.globalAlpha = 1;
+  const f = Math.max(0, Math.min(1, (P.t - 1.4) / 1.4)); if (f) for (const s of [0, 1]) { const a = P.t * .9 + s * Math.PI, X = c + Math.cos(a) * (74 + (1 - f) * 200), Y = y + 6 + Math.sin(a * 2) * 16; glow(X, Y, 24, '#dfe9ff', .7 * f); spr(doveSprite((T * 8 + s | 0) % 2), X - 20, Y - 17, Math.sin(a) > 0); }
+  for (let k = 0; k < 46; k++) { const z = (P.t * (.09 + k % 5 * .025) + k * .217) % 1, X = (k * 67 + Math.sin(P.t + k) * 14) % (vw + 20) - 10, Y = GY - z * (GY + oy); x2.globalAlpha = Math.sin(z * Math.PI) * e; R(X, Y, k % 4 ? 2 : 3, k % 4 ? 2 : 3, k % 3 ? '#ffe08a' : '#ffffff'); } x2.globalAlpha = 1;
+}
+if (window.SIN_PORTADA) arranca(); else portada();
 let last = performance.now(), acc = 0;
 function loop(t) { acc += Math.min(.1, (t - last) / 1000); last = t; let n = 0; while (acc > 1 / 60 && n++ < 6) { step(1 / 60); acc -= 1 / 60; } if (n > 6) acc = 0; draw(); if (!window.NOLOOP) requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
