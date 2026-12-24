@@ -40,7 +40,7 @@ function trazar(w) {
 }
 
 /* ---------- partida ---------- */
-function iniciaV(w, con, o = {}) {
+function iniciaV(w, con, o = {}) { CTA.v++;
   ev('vini', w, con, o = { ...o, dif: o.dif ?? OPC.dif }); stopVoice(); closePick(); screen = ''; scene = null; for (const k in keys) keys[k] = false; const D = DIF[o.dif], hm = o.dif === 0 ? 7 : o.dif === 2 ? 4 : 5, a = suAnimal(0), b = suAnimal(1);
   VJ = { w, con, dif: o.dif, modo: modo(), x: 70, y: 0, vx: 0, vy: 0, a: 0, on: true, vg: 0, safe: 70, hp: hm, hm, amor: 0, inv: 2, esc: 0, hielo: 0, luz: 0, boost: 0, jun: [-9, -9], buf: 0, ap: -.12, cool: 0, tiros: [], parts: [], t: 0, tm: 0, check: 70, ca: 0, cambio: 0, S: null, orb: [], meta: 0, fin: 0, fade: 0, caidas: 0, pet: [a, b === a ? V.pets.find(q => q !== a) ?? null : b], cds: {}, tp: 0, net: null, age: 0, D };
   const J = VJ; J.L = trazar(w); J.y = J.L.F(J.x) - (MUNDOS[w].libre ? 130 : 0); if (o.f) rearmaV(o.f); NET.menu = false; NET.heard = Date.now(); entraV(); if (!o.f) { vozV(w); say(MUNDOS[w].d); msgT = 9; sfx('inicio'); }

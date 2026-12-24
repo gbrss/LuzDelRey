@@ -253,6 +253,15 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 #box .palabra .cita{margin-top:6px;color:#ffe27a;opacity:0;transform:translateY(5px);transition:opacity .6s,transform .6s}#box .palabra.lista .cita{opacity:1;transform:none}
 @media (min-width:900px) and (pointer:fine){#box .palabra{width:min(940px,90vw);font-size:12px;min-height:80px;margin-top:30px}#box .palabra i::after{width:10px;height:13px}}
 @media (orientation:landscape) and (max-height:600px){#box .palabra{width:min(620px,84vw);font-size:8px;line-height:1.6;min-height:44px;margin-top:9px}#box .palabra .cita{margin-top:2px}}
+#box .pieh{display:grid;grid-template-columns:1fr 38px;gap:8px;align-items:stretch}#box .pieh>*{min-height:34px;font-size:7px;padding:3px 6px}#box .pieh span{display:grid;place-items:center;color:#cfd6ff;text-shadow:1px 1px 0 #0d0a24}
+#box .pieh .engr{background:#2a2156;box-shadow:inset 2px 2px 0 #54479a,inset -2px -2px 0 #171038;font-size:13px;color:#cfd6ff}
+#box .pieh .dentro{background:#2a2156;box-shadow:inset 2px 2px 0 #54479a,inset -2px -2px 0 #171038;color:#b8ffb0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#box .google,#elige .opc .google{background:#fff;color:#1f1f1f;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #c3c8da,0 4px 0 #070514}#elige .opc .google{min-height:52px;font-size:10px}
+#elige .opc .cta{background:#4a3d9a;box-shadow:inset 3px 3px 0 #8a7ae0,inset -3px -3px 0 #2c2266,0 4px 0 #070514}#elige .opc .inst{background:#c23d85;box-shadow:inset 3px 3px 0 #ff8cc6,inset -3px -3px 0 #7a2253,0 4px 0 #070514}
+#elige .opc .borrar{background:#4a2338;box-shadow:inset 3px 3px 0 #7d3f5f,inset -3px -3px 0 #2b1220,0 4px 0 #070514}
+#elige .quien{display:flex;align-items:center;justify-content:center;gap:12px}#elige .quien img{width:54px;height:54px;border:3px solid #ffd76a}#elige .quien div{min-width:0;display:grid;gap:6px;text-align:left}#elige .quien b{font-weight:400;color:#ffe29a;font-size:9px}#elige .quien small{font-size:7px;color:#cfd6ff;overflow-wrap:anywhere}
+#elige .priv{color:#cfd6ff;text-align:center;font-size:7px;padding:8px}#elige .opc .paso{text-align:left}#elige .icono{width:72px;height:72px;margin:0 auto;border:3px solid #ffd76a;image-rendering:pixelated}
+@media (orientation:landscape) and (max-height:600px){#box.home .pieh{position:absolute;right:max(10px,env(safe-area-inset-right));top:10px;width:178px;grid-template-columns:1fr 34px}#box.home .pieh>*{min-height:36px;white-space:normal}}
 </style>
 <div id="elige" role="dialog" aria-label="Elegir mascota"></div>
 <div id="box"></div>
@@ -273,6 +282,7 @@ main.online .p[data-p="1"] .dar::after{content:"S"}main.online .p[data-p="1"] .p
 <script src="/js/fichas.js"></script>
 <script src="/js/viajes.js"></script>
 <script src="/js/viajes-dibujo.js"></script>
+<script src="/js/cuenta.js"></script>
 <script src="/js/juego.js"></script>
 <script>if(document.querySelector('meta[name="en-linea"]')&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})</script>
 </body>

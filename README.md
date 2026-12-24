@@ -52,6 +52,8 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🐱 **Los hijos de Aurora** | Serafiel, Sariel, Querubiel y Jofiel. De cada uno hay un recuerdo de bebé escondido, que se abre en su ficha. |
 | 📅 **Reto del día** | Un mapa nuevo cada día, igual para todos, con racha. |
 | 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. En *Cómo jugar* lee las instrucciones, una por una. |
+| 👤 **Cuenta** | Con Google, el progreso sigue a cada persona en cualquier teléfono. Al entrar se suma lo que ya había, y también se puede jugar sin cuenta. |
+| 📲 **En la pantalla de inicio** | Desde *Opciones* se añade el juego junto a las demás aplicaciones. |
 | 🌅 **Portada** | El primer toque despierta la luz, el León, las palomas y una melodía de coronación. |
 | 🎼 **Música** | Chiptune original: una melodía por reino, una por jefe una fanfarria alegre en el menú. Cada poder, animal, trampa y evento tiene su propio efecto. |
 
@@ -95,6 +97,8 @@ flowchart LR
 public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/sprites.js    personajes, animales y jefes dibujados por código
   js/mundos.js     fondos, texturas y los cinco mapas
+  admin.html, privacidad.html  panel y privacidad
+  js/cuenta.js     cuenta, añadir a inicio y tiempo de juego
   js/juego.js      física, reglas, dibujo y pantallas
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
@@ -111,6 +115,8 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   musica/          las diecinueve melodías
   js/efectos.js    efectos de sonido
 servidor/index.js     Worker y Durable Object de las salas
+servidor/cuentas.js   Google, sesiones, unión de progresos y tiempo de juego
+servidor/admin.js     datos del panel
 servidor/progreso.js  lectura y guardado en D1
 servidor/salud.js     autoprueba en /salud: sala, mensajes y D1
 migrations/           tablas de D1
@@ -129,6 +135,21 @@ npm run deploy
 Para que cada cambio se publique solo: panel de Cloudflare → **Workers & Pages → Create → Import a repository** y elegir este repo. Comando de despliegue: `npx wrangler d1 migrations apply luzdelrey --remote && npx wrangler deploy`. El Worker debe llamarse `luzdelrey`.
 
 La vista previa de WhatsApp usa el dominio desde el que se abre, así que funciona igual con un dominio propio.
+
+## 👤 Cuentas y panel
+
+El engranaje al pie del menú abre `/admin`: jugadores en este momento, actividad de 30 días, avance por reino y expedición, mascotas más queridas, y el registro de usuarios con búsqueda, detalle y descarga en CSV.
+
+Se activa con dos variables secretas del Worker:
+
+| Variable | Qué es |
+|---|---|
+| `GOOGLE_CLIENT_ID` | ID de cliente OAuth de tipo *Aplicación web*. URI de redirección: `https://TU-DOMINIO/auth/vuelta` |
+| `ADMINS` | Correos que pueden abrir el panel, separados por comas |
+
+- **Sin contraseñas:** Google devuelve un `id_token` firmado y el Worker comprueba firma, emisor, destinatario, vencimiento y nonce. No hace falta el secreto de cliente.
+- **Sesión:** cookie `HttpOnly`; en D1 solo queda su huella SHA-256.
+- **Datos:** `/privacidad` explica qué se guarda, y cada persona puede eliminar su cuenta desde el juego.
 
 ## 🧪 Pruebas
 
@@ -153,6 +174,7 @@ npm test
 | `portada.cjs` | La portada espera el toque, suena su melodía y «Comenzar» pasa al menú |
 | `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
+| `cuentas.cjs` | Entra con un Google de mentira, une progresos entre teléfonos, rechaza credenciales falsas y recorre el panel |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 
 ---

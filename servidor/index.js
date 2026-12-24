@@ -1,8 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { guardar, leer, limpiar, unir } from './progreso.js';
 import { salud } from './salud.js';
-
-const CODIGO = /^[A-HJ-NP-Z2-9]{6}$/, CLAVE = /^[A-HJ-NP-Z2-9]{10}$/;
+import { admin } from './admin.js';
+import { CLAVE, CODIGO } from './comun.js';
+import { auth, claveReal, cuenta, pulso } from './cuentas.js';
 
 export default {
   async fetch(req, env) {
@@ -14,7 +15,13 @@ export default {
       if (origen && new URL(origen).host !== url.host) return new Response('Origen no permitido', { status: 403 });
       return env.SALAS.get(env.SALAS.idFromName(codigo)).fetch(req);
     }
-    if (ruta === 'api') return personal(req, env, url);
+    if (ruta === 'auth' || ruta === 'api') try {
+      if (ruta === 'auth') return await auth(req, env, url);
+      if (codigo === 'cuenta') return await cuenta(req, env, url);
+      if (codigo === 'pulso') return await pulso(req, env, url);
+      if (codigo === 'admin') return await admin(req, env, url);
+      return await personal(req, env, url);
+    } catch (e) { console.error(ruta, codigo, e); return Response.json({ error: 'Algo falló' }, { status: 500 }); }
     if (ruta === 'salud') return salud(env);
     if (ruta === 's' && !CODIGO.test(codigo || '')) return Response.redirect(url.origin + '/', 302);
     // La portada sale con direcciones absolutas para que WhatsApp muestre la vista previa.
@@ -37,11 +44,11 @@ async function personal(req, env, url) {
   if (que !== 'progreso' || !CLAVE.test(clave || '')) return json({ error: 'Clave no válida' }, 400);
   if (origen && new URL(origen).host !== url.host) return json({ error: 'Origen no permitido' }, 403);
   try {
-    const antes = await leer(env.DB, 'J-' + clave); if (req.method === 'GET') return json({ V: antes });
+    const mia = await claveReal(env.DB, clave), antes = await leer(env.DB, 'J-' + mia); if (req.method === 'GET') return json({ V: antes });
     if (req.method !== 'PUT') return json({ error: 'Método no permitido' }, 405);
     const t = await req.text(); if (t.length > 8192) return json({ error: 'Demasiado grande' }, 413);
     let V; try { V = limpiar(JSON.parse(t)); } catch { return json({ error: 'Datos no válidos' }, 400); }
-    const junto = unir(antes, V); if (JSON.stringify(junto) !== JSON.stringify(antes)) await guardar(env.DB, 'J-' + clave, junto); return json({ V: junto });
+    const junto = unir(antes, V); if (JSON.stringify(junto) !== JSON.stringify(antes)) await guardar(env.DB, 'J-' + mia, junto); return json({ V: junto });
   } catch (e) { console.error('progreso', e); return json({ error: 'No se pudo guardar' }, 500); }
 }
 

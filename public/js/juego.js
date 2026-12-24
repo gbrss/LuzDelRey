@@ -12,6 +12,7 @@ const keys = {}; let G = null, T = 0, mode = 'home', home = null, cam = 0, shake
 /* ---------- estado ---------- */
 /** lv reino, e etapa (0 a 2). o: { c: lo que viene de la etapa anterior, dif, niv, reto } */
 function newGame(lv, e = 0, o = {}) {
+  CTA.p++;
   o = { ...o, dif: o.dif ?? OPC.dif, niv: o.niv ?? nivel() }; ev('ir', lv, e, o); stopVoice(); closePick(); screen = ''; scene = null; vista = true; INI.lv = null;
   for (const k in keys) keys[k] = false; if (VJ) { guardaV(); VJ = null; } quitaBotonesV();
   const L = build(lv, e, o.reto), hay = !L.boss.no, D = DIF[o.dif], bh = Math.max(2, BOSS[lv].hp + D.hp), c = o.c || {};
@@ -390,6 +391,7 @@ function homeScreen() {
   const x = el('div', '', 'two jg', c); btn('Expediciones', viajesScreen, 'viajes', x); btn('Mi reino', entrarCasa, 'reino', x);
   const t = el('div', '', 'seis', c); if (NET.on) btn('Sala ' + NET.code, roomScreen, '', t); btn(V.reto.d === hoy() ? 'Reto del día ✓' : 'Reto del día', retoScreen, '', t); btn('Personalizar', custom, '', t); btn('Mis mascotas', album, '', t); btn('Cómo jugar', help, '', t);
   btn('Opciones', openOpc, '', t); if (t.children.length === 5) t.classList.add('cinco');
+  pieHome(c);
 }
 function soloScreen() { show(); el('h2', 'Jugar solo'); const c = el('div', '', 'col'); el('p', '¿A quién mueves tú? El juego mueve a tu pareja: te sigue, coopera y te rescata.', '', c); const w = el('div', '', 'two', c); NAMES.forEach((n, i) => { const b = btn('', () => { SOLO.on = true; SOLO.me = i; mapScreen(); }, 'who', w); b.append(portrait(i)); el('div', n, '', b); }); el('p', '¡Ven! lo llama a tu lado, ¡Espera! lo deja quieto y ¡Salta! lo hace saltar.', '', c); btn('Volver', homeScreen, '', c); }
 /* ---------- computador ---------- */
@@ -585,3 +587,4 @@ requestAnimationFrame(() => requestAnimationFrame(() => { const c = $('carga'); 
 let last = performance.now(), acc = 0;
 function loop(t) { acc += Math.min(.1, (t - last) / 1000); last = t; let n = 0; while (acc > 1 / 60 && n++ < 6) { step(1 / 60); acc -= 1 / 60; } if (n > 6) acc = 0; draw(); if (!window.NOLOOP) requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+cargaCuenta();

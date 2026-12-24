@@ -33,7 +33,7 @@ const nube = (o, k = NUBE.key) => fetch('/api/progreso/' + k, o).then(async r =>
 const hayAvance = () => total() > 0 || V.pets.length > 0 || V.name !== 'Nuestro Reino';
 function syncV() { if (!ONLINE) return; store.set('ldr-pend', '1'); clearTimeout(NUBE.t); NUBE.t = setTimeout(pushV, 700); }
 async function pushV() {
-  clearTimeout(NUBE.t); if (!ONLINE || !hayAvance()) return; if (!NUBE.key) store.set('ldr-clave', NUBE.key = newKey());
+  clearTimeout(NUBE.t); if (!ONLINE || !hayAvance()) return; if (!NUBE.key) store.set('ldr-clave', NUBE.key = store.get('ldr-visita') || newKey());
   const enviado = JSON.stringify(V); try { await nube({ method: 'PUT', body: enviado, keepalive: true }); NUBE.st = 'ok'; if (JSON.stringify(V) === enviado) store.set('ldr-pend', ''); } catch (e) { NUBE.st = 'espera'; } nubeLabel();
 }
 async function pullV() { if (!ONLINE) return; if (store.get('ldr-pend') === '1' || !NUBE.key) return pushV(); try { const v = await nube(); NUBE.st = 'ok'; if (v) { mergeV(v); try { localStorage.setItem('frutos2', JSON.stringify(V)); } catch (e) {} if (mode === 'home' && box.className === 'home') homeScreen(); } } catch (e) { NUBE.st = 'espera'; } }

@@ -1,0 +1,10 @@
+export const CLAVE = /^[A-HJ-NP-Z2-9]{10}$/, CODIGO = /^[A-HJ-NP-Z2-9]{6}$/;
+export const json = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Control': 'no-store' } });
+export const ajeno = (req, url) => { const o = req.headers.get('Origin'); if (!o) return false; try { return new URL(o).host !== url.host; } catch { return true; } };
+export const hoy = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(d);
+export const galleta = (req, n) => { for (const c of (req.headers.get('Cookie') || '').split(';')) { const i = c.indexOf('='); if (c.slice(0, i).trim() === n) return c.slice(i + 1).trim(); } return ''; };
+export const azar = (n = 32) => b64(crypto.getRandomValues(new Uint8Array(n)));
+export const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const de64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+export const huella = async t => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+export const nuevaClave = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(10))].map(v => A[v % 32]).join(''); };
