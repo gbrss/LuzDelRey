@@ -52,6 +52,7 @@ Juan Luis y Janira cruzan cinco reinos con sus ocho gatos y dos perras. El Cread
 | 🐱 **Los hijos de Aurora** | Serafiel, Sariel, Querubiel y Jofiel. De cada uno hay un recuerdo de bebé escondido, que se abre en su ficha. |
 | 📅 **Reto del día** | Un mapa nuevo cada día, igual para todos, con racha. |
 | 🔊 **La voz** | Al comenzar la partida, una voz profunda cuenta la historia y las reglas, y entre reino y reino sigue el relato hasta el final. En línea la oyen los dos. En *Cómo jugar* lee las instrucciones, una por una. |
+| 🕹 **Controles** | Palanca y botones en el teléfono, teclas en el computador y mando en ambos. En automático se adapta a lo que cada uno usa, y en *Opciones → Controles* se elige: palanca, botones o solo teclas. |
 | 👤 **Cuenta** | Con Google, el progreso sigue a cada persona en cualquier teléfono. Al entrar se suma lo que ya había, y también se puede jugar sin cuenta. |
 | 📲 **En la pantalla de inicio** | Desde *Opciones* se añade el juego junto a las demás aplicaciones. |
 | 🌅 **Portada** | El primer toque despierta la luz, el León, las palomas y una melodía de coronación. |
@@ -99,6 +100,7 @@ public/            juego (HTML, JavaScript y sonido, sin compilación)
   js/mundos.js     fondos, texturas y los cinco mapas
   admin.html, privacidad.html  panel y privacidad
   js/cuenta.js     cuenta, añadir a inicio y tiempo de juego
+  js/controles.js  palanca, teclas, mando y avisos
   js/juego.js      física, reglas, dibujo y pantallas
   js/red.js        partida en línea
   js/companero.js  compañero automático del modo individual
@@ -175,6 +177,7 @@ npm test
 | `musica.cjs` | La música se repite sin cortes, resiste un juego trabado y vuelve si el teléfono la pausa |
 | `en-linea.cjs` | Dos navegadores terminan los cinco reinos en línea, con 70 ms de retraso por envío |
 | `version.cjs` | Abre desde lo guardado, sin internet, y pasa a la versión nueva en la misma apertura |
+| `controles.cjs` | Palanca, teclado, ratón y mando; revisa en 12 tamaños de pantalla que nada tape a los personajes |
 | `cuentas.cjs` | Entra con un Google de mentira, une progresos entre teléfonos, rechaza credenciales falsas y recorre el panel |
 | `cortes.cjs`, `guardado.cjs` | Sala llena, pausa, regreso a media partida, cambio de anfitrión, guardado con y sin sala, y recuperación por código |
 

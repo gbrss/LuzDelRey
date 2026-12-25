@@ -3,7 +3,7 @@ const DIF = [
   { n: 'Suave', d: 'Los frutos duran más y los malos van lento.', drain: 80, foe: .75, down: 22, hp: -1, jefe: .85, inv: 2.3 },
   { n: 'Normal', d: 'Como fue pensado.', drain: 45, foe: 1, down: 15, hp: 0, jefe: 1, inv: 1.7 },
   { n: 'Valiente', d: 'Menos tiempo para rescatar y jefes más duros.', drain: 32, foe: 1.25, down: 11, hp: 1, jefe: 1.15, inv: 1.4 }];
-const OPC = { mus: 10, fx: 10, voz: 10, vib: true, dif: 1 };
+const OPC = { mus: 10, fx: 10, voz: 10, vib: true, dif: 1, ctl: 'auto' };
 try { if (localStorage.getItem('frutos-snd') === '0') OPC.mus = 0; Object.assign(OPC, JSON.parse(localStorage.getItem('ldr-op') || '{}')); } catch (e) {}
 const saveOpc = () => store.set('ldr-op', JSON.stringify(OPC));
 const vib = p => { if (OPC.vib && navigator.vibrate && TOUCH.matches) try { navigator.vibrate(p); } catch (e) {} };
@@ -57,15 +57,16 @@ function pasaEtapa() { if (!auth()) return; const n = { m: G.meters, d: G.downs,
 /* ---------- opciones emergentes ---------- */
 function caja(titulo, cls) { const E = $('elige'); for (const k in keys) press(k, false); PICK.open = true; E.innerHTML = ''; E.style.display = 'grid'; const c = el('div', '', 'caja ' + (cls || ''), E); c.onclick = e => e.stopPropagation(); el('h2', titulo, '', c); return c; }
 function openOpc() {
-  const c = caja('Opciones', 'opc'); PICK.ver = openOpc; const G_ = mode === 'play';
-  const barra = (n, k) => { const l = el('label', '', 'vol', c); el('span', n, '', l); const i = el('input', '', '', l), v = el('b', OPC[k] * 10 + '%', '', l); i.type = 'range'; i.min = 0; i.max = 10; i.value = OPC[k]; i.setAttribute('aria-label', 'Volumen de ' + n.toLowerCase()); i.oninput = () => { OPC[k] = +i.value; v.textContent = OPC[k] * 10 + '%'; volumen(); saveOpc(); }; i.onchange = () => { audio(); if (k === 'fx') sfx('fruit'); }; };
+  const c = caja('Opciones', 'opc prin'), G_ = mode === 'play'; PICK.ver = openOpc; if (G_ && G.mision) el('p', 'Misión: ' + G.mision, 'mision', c); const m_ = el('div', '', 'cols', c), A = el('div', '', 'lado', m_), B = el('div', '', 'lado', m_);
+  const barra = (n, k) => { const l = el('label', '', 'vol', A); el('span', n, '', l); const i = el('input', '', '', l), v = el('b', OPC[k] * 10 + '%', '', l); i.type = 'range'; i.min = 0; i.max = 10; i.value = OPC[k]; i.setAttribute('aria-label', 'Volumen de ' + n.toLowerCase()); i.oninput = () => { OPC[k] = +i.value; v.textContent = OPC[k] * 10 + '%'; volumen(); saveOpc(); }; i.onchange = () => { audio(); if (k === 'fx') sfx('fruit'); }; };
   barra('Música', 'mus'); barra('Efectos', 'fx'); barra('Voz', 'voz');
-  const t = el('div', '', 'two', c); if (navigator.vibrate && TOUCH.matches) { const b = btn('Vibración: ' + (OPC.vib ? 'sí' : 'no'), () => { OPC.vib = !OPC.vib; saveOpc(); b.textContent = 'Vibración: ' + (OPC.vib ? 'sí' : 'no'); vib(60); }, '', t); }
+  const t = el('div', '', 'two', A); if (navigator.vibrate && TOUCH.matches) { const b = btn('Vibración: ' + (OPC.vib ? 'sí' : 'no'), () => { OPC.vib = !OPC.vib; saveOpc(); b.textContent = 'Vibración: ' + (OPC.vib ? 'sí' : 'no'); vib(60); }, '', t); }
   if (TOUCH.matches) btn(LAND.matches ? 'Ver en vertical' : 'Ver en horizontal', rotate, '', t).id = 'girar'; else btn('Pantalla completa', () => fullScreen(), '', t);
   btn('Cómo jugar', () => { const d = caja('Cómo jugar', 'opc'); botonLee(d); LEE.ps = RULES.map((q, i) => el('p', i + 1 + '. ' + q, 'lee', d)); btn('Volver', openOpc, '', d); }, '', t); btn('Nivel espiritual', verNivel, '', t); if (t.children.length % 2) t.lastChild.style.gridColumn = '1/-1';
-  if (ONLINE && mode !== 'play' && mode !== 'viaje') btn(CTA.yo ? 'Mi cuenta: ' + CTA.yo.nombre.split(' ')[0] : 'Guardar mi progreso en una cuenta', cajaCuenta, 'cta', c);
-  if (ONLINE && !INST.ya) btn('Añadir a la pantalla de inicio', instalar, 'inst', c);
-  el('h3', 'Dificultad', '', c); const f = el('div', '', 'tres', c), nota = el('p', DIF[OPC.dif].d, '', c); DIF.forEach((d, i) => { const b = btn(d.n, () => { OPC.dif = i; saveOpc(); [...f.children].forEach((e, k) => e.setAttribute('aria-pressed', k === i)); nota.textContent = d.d; if (G_) { G.dif = i; ev('dif', i); } }, '', f); b.setAttribute('aria-pressed', (G_ ? G.dif : OPC.dif) === i); });
+  if (ONLINE && mode !== 'play' && mode !== 'viaje') btn(CTA.yo ? 'Mi cuenta: ' + CTA.yo.nombre.split(' ')[0] : 'Guardar mi progreso en una cuenta', cajaCuenta, 'cta', B);
+  if (ONLINE && !INST.ya) btn('Añadir a la pantalla de inicio', instalar, 'inst', B);
+  btn('Controles: ' + ({ palanca: 'palanca', botones: 'botones', teclado: 'solo teclas' }[OPC.ctl] || 'automático'), menuControles, 'cta', B);
+  el('h3', 'Dificultad', '', B); const f = el('div', '', 'tres', B), nota = el('p', DIF[OPC.dif].d, '', B); DIF.forEach((d, i) => { const b = btn(d.n, () => { OPC.dif = i; saveOpc(); [...f.children].forEach((e, k) => e.setAttribute('aria-pressed', k === i)); nota.textContent = d.d; if (G_) { G.dif = i; ev('dif', i); } }, '', f); b.setAttribute('aria-pressed', (G_ ? G.dif : OPC.dif) === i); });
   if (G_) { if (NET.on) el('p', 'En línea la partida sigue mientras miras esto.', 'nota', c); const q = el('div', '', 'two', c), r = btn('Reiniciar etapa', () => { if (r.dataset.si) { closePick(); newGame(G.lv, G.e, { ...G.o, dif: G.dif }); } else { r.dataset.si = 1; r.textContent = '¿Seguro? Toca otra vez'; } }, '', q); btn('Ir al menú', () => { closePick(); if (!G.win) homeScreen(); }, '', q); }
   if (mode === 'viaje') btn('Ir al menú', () => { closePick(); if (!VJ?.fin) homeScreen(); }, '', c);
   btn(G_ || mode === 'viaje' ? 'SEGUIR JUGANDO' : 'LISTO', closePick, 'go', c);

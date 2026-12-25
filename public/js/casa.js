@@ -42,9 +42,10 @@ const AMIGO = ['¡Qué lindo está todo!', 'Gracias por no rendirse.', 'Su luz l
 function entrarCasa() {
   if (mode === 'play' || mode === 'viaje') return; quitaBotonesV(); closePick(); show(); box.style.display = 'none'; const me = yoCasa(); for (const k in keys) keys[k] = false;
   CASA = { me, t: 0, P: [0, 1].map(i => ({ i, x: 600 + i * 40, y: GY, vx: 0, vy: 0, face: i ? -1 : 1, on: 1, idle: 0 })), o: null, parts: [], ball: null, pone: null, tp: 0, luz: 0, cd: {}, A: V.pets.map((id, k) => ({ id, x: 150 + k * 127 % (CW - 300), y: 0, d: k % 2 ? 1 : -1, st: 'idle', t: 1 + k % 4, idle: 0 })) };
-  mode = 'casa'; mainEl.className = 'online casa j' + me; cam = 620 - vw / 2; music(3, 0); casaButtons(); sizeNow(); say(V.pets.length ? 'Acérquense a una mascota y toquen Mimar.' : 'Su reino los espera. Cuando rescaten mascotas, vivirán aquí.');
+  mode = 'casa'; mainEl.className = 'online casa j' + me; cam = 620 - vw / 2; music(3, 0); casaButtons(); sizeNow(); guiaTeclas(); say(V.pets.length ? 'Acérquense a una mascota y toquen Mimar.' : 'Su reino los espera. Cuando rescaten mascotas, vivirán aquí.');
 }
 function casaButtons() {
+  lema();
   document.querySelectorAll('.dar').forEach(b => { b.textContent = CASA.pone ? 'Poner' : 'Mimar'; }); document.querySelectorAll('.pow').forEach(b => { b.textContent = CASA.pone ? 'Cancelar' : 'Adornar'; });
   document.querySelectorAll('.cam').forEach((b, i) => { b.innerHTML = ''; el('span', NAMES[i], '', b); el('em', 'Llamar mascota', '', b); });
 }
@@ -120,7 +121,7 @@ function stepCasa(dt) {
 }
 
 /* ---------- dibujo ---------- */
-const casaOy = () => vh - (GY + (LAND.matches ? 58 : 74));
+const casaOy = () => vh - (GY + pie(46));
 function drawCasa() {
   const C = CASA, F = C.solo != null, si = F ? C.lv : SKY[V.sky][2], pal = THEMES[F ? C.lv : GND[V.ground][2]].g, oy = F ? fichaOy() : casaOy(), me = C.P[C.me]; if (F) cam = 588 - vw / 2; else if (!C.pose) cam += (Math.max(0, Math.min(CW - vw, me.x + me.face * 20 - vw / 2)) - cam) * .09; const cx = Math.round(CW < vw ? (CW - vw) / 2 : cam); backdrop(si, cx, oy + GY); x2.save(); x2.translate(-cx, oy); if (F) fondoFicha(C, pal);
   const vis = x => x > cx - 110 && x < cx + vw + 110; if (!F) pintaLugar(vis);
